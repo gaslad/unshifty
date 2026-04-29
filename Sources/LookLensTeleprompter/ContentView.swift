@@ -29,6 +29,12 @@ struct ContentView: View {
                 )
                 .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
 
+                if !library.isInlineEditing {
+                    EdgeChromeOverlay(lensSize: lensSize)
+                        .frame(width: lensSize.width, height: lensSize.height)
+                        .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
+                }
+
                 controlsLayer(
                     lensLimits: lensLimits,
                     maxPanelHeight: max(280, proxy.size.height - 48)

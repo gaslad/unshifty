@@ -5,8 +5,7 @@ struct TeleprompterViewport: View {
     @EnvironmentObject private var playback: PlaybackEngine
     @EnvironmentObject private var library: ScriptLibrary
     @EnvironmentObject private var lens: LensSettings
-    @State private var chromeVisible = true
-    @State private var lastPointerActivity = Date()
+    @EnvironmentObject private var chrome: ChromeVisibility
     @State private var dragResizeStart: CGSize?
     @State private var pinchResizeStart: CGSize?
     @State private var isInlineEditing = false
@@ -64,7 +63,7 @@ struct TeleprompterViewport: View {
         }
         .frame(width: activeViewportSize.width, height: activeViewportSize.height)
         .accessibilityLabel("Centered teleprompter reading box")
-        .animation(.easeOut(duration: 0.22), value: chromeVisible)
+        .animation(.easeOut(duration: 0.22), value: chrome.isVisible)
         .onContinuousHover { phase in
             switch phase {
             case .active:
@@ -80,17 +79,6 @@ struct TeleprompterViewport: View {
                     beginInlineEditing(at: value.location)
                 }
         )
-        .task {
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(1))
-
-                guard Date().timeIntervalSince(lastPointerActivity) >= 5 else {
-                    continue
-                }
-
-                chromeVisible = false
-            }
-        }
         .onAppear {
             cachedTotalHeight = appearance.totalContentHeight(in: library.renderedLines)
             playback.configureResetOffset(resetAnchorOffset)
@@ -154,14 +142,14 @@ struct TeleprompterViewport: View {
                 Circle()
                     .stroke(.red, style: progressStroke)
                     .shadow(color: .red.opacity(0.60), radius: 5, x: 0, y: 0)
-                    .opacity((chromeVisible && !lens.lensLocked) ? 1 : 0)
+                    .opacity((chrome.isVisible && !lens.lensLocked) ? 1 : 0)
 
                 Circle()
                     .fill(.clear)
                     .contentShape(Circle())
                     .simultaneousGesture(lensCircleDragResizeGesture(diameter: diameter))
                     .simultaneousGesture(lensCirclePinchResizeGesture(diameter: diameter))
-                    .allowsHitTesting(chromeVisible && !lens.lensLocked)
+                    .allowsHitTesting(chrome.isVisible && !lens.lensLocked)
             }
         }
         .frame(width: diameter, height: diameter)
@@ -186,8 +174,7 @@ struct TeleprompterViewport: View {
     }
 
     private func registerPointerActivity() {
-        lastPointerActivity = Date()
-        chromeVisible = true
+        chrome.register()
     }
 
     private func beginInlineEditing(at tapLocation: CGPoint) {
