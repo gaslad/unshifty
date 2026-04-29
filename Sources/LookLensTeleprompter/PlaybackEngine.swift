@@ -1,0 +1,105 @@
+import Combine
+import Foundation
+import SwiftUI
+
+@MainActor
+final class PlaybackEngine: ObservableObject {
+    @Published private(set) var isPlaying = false
+    @Published var speed: Double = 42
+    @Published var countdownEnabled = true
+    @Published var countdownSeconds: Int = 3
+
+    private var accumulatedOffset: CGFloat = 0
+    private var playbackStartDate: Date?
+    private var cancellables = Set<AnyCancellable>()
+
+    init() {
+        speed = Persistence.read(Keys.speed, default: speed)
+        countdownEnabled = Persistence.read(Keys.countdownEnabled, default: countdownEnabled)
+        countdownSeconds = Persistence.read(Keys.countdownSeconds, default: countdownSeconds)
+
+        $speed.dropFirst().sink { Persistence.write($0, forKey: Keys.speed) }.store(in: &cancellables)
+        $countdownEnabled.dropFirst().sink { Persistence.write($0, forKey: Keys.countdownEnabled) }.store(in: &cancellables)
+        $countdownSeconds.dropFirst().sink { Persistence.write($0, forKey: Keys.countdownSeconds) }.store(in: &cancellables)
+    }
+
+    func currentOffset(at date: Date) -> CGFloat {
+        guard isPlaying, let playbackStartDate else {
+            return accumulatedOffset
+        }
+
+        if date < playbackStartDate {
+            return accumulatedOffset
+        }
+
+        return accumulatedOffset + CGFloat(date.timeIntervalSince(playbackStartDate) * speed)
+    }
+
+    func togglePlayback(at date: Date = Date()) {
+        if isPlaying {
+            accumulatedOffset = currentOffset(at: date)
+            playbackStartDate = nil
+            isPlaying = false
+        } else {
+            // Countdown is for the initial start of a take (or after Reset). Resuming
+            // from a mid-script pause should begin immediately so the talent doesn't
+            // sit through another 3-second lead-in every time they tap Space.
+            let isFromStart = accumulatedOffset == 0
+            let leadIn = (isFromStart && countdownEnabled) ? max(0, countdownSeconds) : 0
+            playbackStartDate = leadIn > 0 ? date.addingTimeInterval(TimeInterval(leadIn)) : date
+            isPlaying = true
+        }
+    }
+
+    func resetScroll(at date: Date = Date()) {
+        objectWillChange.send()
+        accumulatedOffset = 0
+        if isPlaying {
+            let leadIn = countdownEnabled ? max(0, countdownSeconds) : 0
+            playbackStartDate = leadIn > 0 ? date.addingTimeInterval(TimeInterval(leadIn)) : date
+        } else {
+            playbackStartDate = nil
+        }
+    }
+
+    func setSpeed(_ newValue: Double, at date: Date = Date()) {
+        let frozenOffset = currentOffset(at: date)
+        accumulatedOffset = frozenOffset
+        speed = clamped(newValue, to: 0...220)
+        if isPlaying, let start = playbackStartDate, date >= start {
+            // Already past countdown; restart the clock from now so speed change is smooth.
+            playbackStartDate = date
+        }
+    }
+
+    func adjustSpeed(by delta: Double) {
+        setSpeed(speed + delta)
+    }
+
+    func nudge(by delta: CGFloat, at date: Date = Date()) {
+        let current = currentOffset(at: date)
+        accumulatedOffset = max(0, current + delta)
+        if isPlaying {
+            playbackStartDate = date
+        }
+    }
+
+    func setOffset(_ offset: CGFloat, at date: Date = Date()) {
+        accumulatedOffset = max(0, offset)
+        if isPlaying {
+            playbackStartDate = date
+        }
+    }
+
+    /// Returns the integer seconds remaining in the lead-in, or `nil` if not counting down.
+    func countdownRemaining(at date: Date) -> Int? {
+        guard isPlaying, let start = playbackStartDate, date < start else { return nil }
+        return max(1, Int(ceil(start.timeIntervalSince(date))))
+    }
+
+    private enum Keys {
+        static let speed = "playback.speed"
+        static let countdownEnabled = "playback.countdownEnabled"
+        static let countdownSeconds = "playback.countdownSeconds"
+    }
+}

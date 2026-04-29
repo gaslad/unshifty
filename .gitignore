@@ -1,0 +1,16 @@
+.build/
+dist/
+.DS_Store
+.task-scoper-map.md
+
+# Claude Code — user-local permission cache, not project-shared.
+.claude/settings.local.json
+
+# Xcode user state, in case anyone opens the package in Xcode.
+.swiftpm/xcode/xcuserdata/
+**/xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# Editor scratch files.
+*.swp
+*~

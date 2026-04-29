@@ -1,0 +1,123 @@
+# LookLens Teleprompter
+
+Native macOS teleprompter built with SwiftUI and AppKit.
+
+## Run
+
+```sh
+swift run
+```
+
+The window opens full-screen on first launch. Toggle **Float Above Other Apps** to switch to a translucent floating window that stays on top of other apps — useful for reading copy over a video call or recording app. Lower **Background Opacity** to make the background see-through while the text stays fully opaque.
+
+## Build a macOS app bundle
+
+```sh
+./scripts/build-app.sh
+open "dist/LookLens Teleprompter.app"
+```
+
+The same build command also creates:
+
+```text
+dist/LookLens Launcher.app
+```
+
+Use the launcher from the Dock when you want a clean restart. It closes any running `LookLens Teleprompter` process, rebuilds the current app bundle from this repo, and opens a fresh instance.
+
+Both app bundles are built as native Apple silicon `arm64` executables.
+
+### Hardened Runtime + notarization
+
+The build script signs and (optionally) notarizes when these environment variables are set:
+
+```sh
+export DEVELOPER_ID_APPLICATION="Developer ID Application: Your Name (TEAMID)"
+export NOTARYTOOL_PROFILE="LookLensNotary"   # created via `xcrun notarytool store-credentials`
+
+./scripts/build-app.sh
+```
+
+If `DEVELOPER_ID_APPLICATION` is unset, builds remain unsigned (current dev workflow). If only that variable is set, the build signs with the Hardened Runtime but skips notarization.
+
+Entitlements live at `Resources/Teleprompter.entitlements` (currently empty — the app needs no special permissions).
+
+## Keyboard shortcuts
+
+### Playback
+- `Space` — play / pause (works as long as you're not typing in the editor)
+- `⌘P` — play / pause (menu equivalent)
+- `⌘R` — reset scroll
+- `[` / `]` — slower / faster
+- `↓` / `↑` — nudge forward / back one line
+- `Page Down` / `Page Up` — page forward / back
+- `Shift+↓` / `Shift+↑` — jump to next / previous heading
+
+### Appearance
+- `⌘+` / `⌘-` — larger / smaller text
+- `F` — toggle edge fade
+- `H` — toggle controls
+
+### Mirroring
+- `M` — horizontal flip (for beamsplitter rigs)
+- `Shift+M` — vertical flip (for overhead reflector setups)
+
+### Window
+- `Shift+O` — toggle floating overlay mode
+- `Window > Move to Display` — pick which screen the prompter renders on
+
+### Scripts
+- `⌘N` — new script
+- `⌘O` — import a Markdown file
+- `⌘S` — save current script
+- `⌘E` — open the dedicated script editor window
+
+### Global hotkeys (when enabled in controls)
+
+These fire even when LookLens isn't focused — useful during a take where another app is on top.
+
+- `⌘⌥Space` — play / pause
+- `⌘⌥R` — reset scroll
+
+## Menu bar item
+
+Enable **Menu Bar Item** in the controls to add a small icon to the macOS menu bar. The icon reflects play state; click it for quick access to play/pause, reset, slower/faster, and a "Show Controls & Bring Forward" command.
+
+## Game controllers and presenter remotes
+
+Most off-the-shelf presenter remotes (Logitech R400, Kensington Wireless Presenter, etc.) and many USB foot pedals emulate a keyboard and trigger the existing shortcuts without any extra setup. For Bluetooth game controllers (Xbox Wireless, DualShock, DualSense) and HID gamepads that don't emulate a keyboard, enable **Game Controller** in the controls. Mapping:
+
+- `A` button — play / pause
+- `B` button — reset
+- `D-pad up` / `D-pad down` — nudge back / forward
+
+When a controller connects the toggle label updates to show its name.
+
+## Scripts
+
+The script editor accepts Markdown:
+
+- headings with `#`
+- bold with `**text**`
+- italics with `_text_`
+- ordered and unordered lists with `1.` / `-` / `*` / `+`
+- blockquotes with `> `
+- horizontal rules with `---`, `***`, or `___`
+- pause cues with `[pause:3]`, `[pause:3s]`, or `[pause:3sec]`
+
+Two ways to manage scripts:
+
+1. **Inline editor** — collapsible "Markdown Script" disclosure in the controls panel.
+2. **Dedicated editor window** — `⌘E` or **Open in Editor…** from the script picker menu. Two-pane layout with a sidebar for switching between scripts; supports drag-and-drop import and right-click duplicate / export / delete.
+
+Saved scripts persist at:
+
+```text
+~/Library/Application Support/LookLens Teleprompter/scripts.json
+```
+
+All other settings (font, lens size, fade, mirror, eye line, hotkey toggles, etc.) persist via `UserDefaults` under the `appearance.*`, `lens.*`, `playback.*`, `globalHotkeys.*`, `menuBar.*`, and `remoteControl.*` keys.
+
+## Chrome
+
+The reading box frame and resize handles stay subtle while the pointer is active, then fade after 5 seconds of pointer inactivity. Move the pointer over the reading box to show them again. Toggle **Lock Lens Box** to disable the resize handles entirely during a take.

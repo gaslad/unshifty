@@ -1,0 +1,7 @@
+2026-04-28T19:05 | codex | looklens-teleprompter-app | built initial native macOS teleprompter app
+2026-04-28T19:32 | codex | looklens-teleprompter-app | added opacity overlay, markdown, and script storage
+2026-04-28T19:40 | codex | looklens-teleprompter-app | added restart launcher, icon, and auto-hiding chrome
+2026-04-28T19:56 | codex | looklens-teleprompter-app | rebuilt app and launcher as native arm64
+2026-04-28T22:08 | claude | looklens-teleprompter-app | landed runtime smoke-test fixes, settings persistence, regression tests (25 passing), and full doc refresh
+2026-04-29T11:40 | claude | looklens-teleprompter-app | settings UI overhaul: hover-reveal icons, 4 collapsible sections, Scripts promoted, Reading Guide removed
+2026-04-29T14:30 | codex | looklens-teleprompter-app | added ScriptLibrary URL injection and regression tests
