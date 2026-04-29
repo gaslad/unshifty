@@ -68,12 +68,12 @@ struct LookLensTeleprompterApp: App {
             )
         }
 
-        WindowGroup("Scripts", id: "script-editor") {
+        Window("Scripts", id: "script-editor") {
             ScriptEditorView()
                 .environmentObject(library)
-                .frame(minWidth: 720, minHeight: 480)
+                .frame(minWidth: 840, minHeight: 620)
         }
-        .defaultSize(width: 920, height: 580)
+        .defaultSize(width: 880, height: 680)
         .windowToolbarStyle(.unified)
     }
 }

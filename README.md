@@ -70,7 +70,8 @@ Entitlements live at `Resources/Teleprompter.entitlements` (currently empty — 
 - `⌘N` — new script
 - `⌘O` — import a Markdown file
 - `⌘S` — save current script
-- `⌘E` — open the dedicated script editor window
+- `⌘E` — open the Scripts window
+- `⌘1` … `⌘9` — switch to one of the first nine scripts
 
 ### Global hotkeys (when enabled in controls)
 
@@ -105,10 +106,11 @@ The script editor accepts Markdown:
 - horizontal rules with `---`, `***`, or `___`
 - pause cues with `[pause:3]`, `[pause:3s]`, or `[pause:3sec]`
 
-Two ways to manage scripts:
+Open the dedicated Scripts window with `⌘E`, the book icon in the controls, or **Open Scripts…** from the script chip. The window has a searchable sidebar, Recent / A–Z sorting, hover-revealed Duplicate / Export / Delete buttons, and a Markdown editor pane.
 
-1. **Inline editor** — collapsible "Markdown Script" disclosure in the controls panel.
-2. **Dedicated editor window** — `⌘E` or **Open in Editor…** from the script picker menu. Two-pane layout with a sidebar for switching between scripts; supports drag-and-drop import and right-click duplicate / export / delete.
+Single-clicking a sidebar row previews and edits that script without changing teleprompter playback. Double-click a row, use the **Use in Teleprompter** toolbar button, choose a script from the controls chip, or press `⌘1` … `⌘9` to make a script active for playback. The active script is marked in the sidebar and switching scripts resets playback to the top.
+
+Drag a Markdown file into the editor or use `⌘O` / **Import** to import. Use **Export** from the Scripts window or row actions to write a script back out as Markdown. Deleting the last script leaves the library empty and shows the empty state; LookLens does not auto-create a demo script.
 
 Saved scripts persist at:
 
@@ -116,7 +118,7 @@ Saved scripts persist at:
 ~/Library/Application Support/LookLens Teleprompter/scripts.json
 ```
 
-All other settings (font, lens size, fade, mirror, eye line, hotkey toggles, etc.) persist via `UserDefaults` under the `appearance.*`, `lens.*`, `playback.*`, `globalHotkeys.*`, `menuBar.*`, and `remoteControl.*` keys.
+All other settings (font, lens size, fade, mirror mode, section expansion state, hotkey toggles, etc.) persist via `UserDefaults` under the `appearance.*`, `lens.*`, `playback.*`, `settings.section.*`, `globalHotkeys.*`, `menuBar.*`, and `remoteControl.*` keys.
 
 ## Chrome
 

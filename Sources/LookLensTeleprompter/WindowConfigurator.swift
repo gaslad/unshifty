@@ -32,7 +32,9 @@ struct WindowConfigurator: NSViewRepresentable {
             window.title = "LookLens Teleprompter"
             window.titleVisibility = .hidden
             window.titlebarAppearsTransparent = true
-            window.isMovableByWindowBackground = true
+            // Dragging the dark stage should not move the whole app window:
+            // the main direct-manipulation gesture is lens-box resizing.
+            window.isMovableByWindowBackground = false
             window.isOpaque = false
             window.backgroundColor = .clear
             coordinator.didApplyChrome = true
@@ -41,7 +43,7 @@ struct WindowConfigurator: NSViewRepresentable {
         if overlayMode {
             applyOverlayMode(to: window, coordinator: coordinator)
         } else {
-            applyFullScreenMode(to: window, coordinator: coordinator)
+            applyWindowMode(to: window, coordinator: coordinator)
         }
 
         window.ignoresMouseEvents = clickThrough
@@ -78,11 +80,11 @@ struct WindowConfigurator: NSViewRepresentable {
         }
     }
 
-    private func applyFullScreenMode(to window: NSWindow, coordinator: Coordinator) {
+    private func applyWindowMode(to window: NSWindow, coordinator: Coordinator) {
         window.level = .normal
         window.hasShadow = true
+        window.styleMask.insert(.resizable)
         window.collectionBehavior = [
-            .fullScreenPrimary,
             .fullScreenAllowsTiling,
             .managed
         ]
@@ -93,8 +95,20 @@ struct WindowConfigurator: NSViewRepresentable {
 
         coordinator.lastOverlayMode = false
 
-        if !window.styleMask.contains(.fullScreen) {
+        if window.styleMask.contains(.fullScreen) {
+            coordinator.observeOnce(
+                name: NSWindow.didExitFullScreenNotification,
+                on: window
+            ) { [weak window] in
+                guard let window else { return }
+                Self.centerStandardWindow(window)
+            }
             window.toggleFullScreen(nil)
+            return
+        }
+
+        if Self.windowFillsScreen(window) {
+            Self.centerStandardWindow(window)
         }
     }
 
@@ -102,6 +116,25 @@ struct WindowConfigurator: NSViewRepresentable {
         let screen = window.screen ?? NSScreen.main
         guard let frame = screen?.frame else { return }
         window.setFrame(frame, display: true, animate: false)
+    }
+
+    private static func windowFillsScreen(_ window: NSWindow) -> Bool {
+        guard let screenFrame = (window.screen ?? NSScreen.main)?.frame else { return false }
+        return abs(window.frame.width - screenFrame.width) < 2
+            && abs(window.frame.height - screenFrame.height) < 2
+    }
+
+    private static func centerStandardWindow(_ window: NSWindow) {
+        guard let visibleFrame = (window.screen ?? NSScreen.main)?.visibleFrame else { return }
+
+        let width = min(max(1100, window.minSize.width), visibleFrame.width * 0.9)
+        let height = min(max(720, window.minSize.height), visibleFrame.height * 0.85)
+        let origin = CGPoint(
+            x: visibleFrame.midX - width / 2,
+            y: visibleFrame.midY - height / 2
+        )
+
+        window.setFrame(CGRect(origin: origin, size: CGSize(width: width, height: height)), display: true, animate: false)
     }
 
     final class Coordinator {

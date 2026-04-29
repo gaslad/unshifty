@@ -10,6 +10,7 @@ final class PlaybackEngine: ObservableObject {
     @Published var countdownSeconds: Int = 3
 
     private var accumulatedOffset: CGFloat = 0
+    private var resetOffset: CGFloat = 0
     private var playbackStartDate: Date?
     private var cancellables = Set<AnyCancellable>()
 
@@ -44,7 +45,7 @@ final class PlaybackEngine: ObservableObject {
             // Countdown is for the initial start of a take (or after Reset). Resuming
             // from a mid-script pause should begin immediately so the talent doesn't
             // sit through another 3-second lead-in every time they tap Space.
-            let isFromStart = accumulatedOffset == 0
+            let isFromStart = abs(accumulatedOffset - resetOffset) < 0.5
             let leadIn = (isFromStart && countdownEnabled) ? max(0, countdownSeconds) : 0
             playbackStartDate = leadIn > 0 ? date.addingTimeInterval(TimeInterval(leadIn)) : date
             isPlaying = true
@@ -53,12 +54,29 @@ final class PlaybackEngine: ObservableObject {
 
     func resetScroll(at date: Date = Date()) {
         objectWillChange.send()
-        accumulatedOffset = 0
+        accumulatedOffset = resetOffset
         if isPlaying {
             let leadIn = countdownEnabled ? max(0, countdownSeconds) : 0
             playbackStartDate = leadIn > 0 ? date.addingTimeInterval(TimeInterval(leadIn)) : date
         } else {
             playbackStartDate = nil
+        }
+    }
+
+    var currentResetOffset: CGFloat {
+        resetOffset
+    }
+
+    func configureResetOffset(_ offset: CGFloat, at date: Date = Date()) {
+        let clampedOffset = max(0, offset)
+        let previousResetOffset = resetOffset
+        let current = currentOffset(at: date)
+        let wasAtResetPosition = abs(current - previousResetOffset) < 0.5
+
+        resetOffset = clampedOffset
+
+        if wasAtResetPosition || (!isPlaying && accumulatedOffset < clampedOffset) {
+            accumulatedOffset = clampedOffset
         }
     }
 

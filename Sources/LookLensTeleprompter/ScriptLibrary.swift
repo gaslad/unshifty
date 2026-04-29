@@ -3,6 +3,11 @@ import SwiftUI
 
 @MainActor
 final class ScriptLibrary: ObservableObject {
+    struct EditorOpenRequest: Equatable {
+        let id = UUID()
+        let scriptID: UUID
+    }
+
     @Published var scripts: [PromptScript] = []
     @Published var selectedScriptID: UUID?
     @Published var scriptTitle: String = ""
@@ -10,6 +15,8 @@ final class ScriptLibrary: ObservableObject {
         didSet { scheduleRender() }
     }
     @Published private(set) var renderedLines: [RenderedMarkdownLine] = []
+    @Published var editorOpenRequest: EditorOpenRequest?
+    @Published var isInlineEditing = false
 
     /// Called whenever the active script changes (selection or reset). The app wires this
     /// to `PlaybackEngine.resetScroll()` so playback returns to the top of new content.
@@ -100,6 +107,15 @@ final class ScriptLibrary: ObservableObject {
         scripts.insert(copy, at: 0)
         selectScript(copy.id, shouldSaveCurrent: false)
         persistScripts()
+    }
+
+    func requestEditorOpen(for id: UUID) {
+        editorOpenRequest = EditorOpenRequest(scriptID: id)
+    }
+
+    func requestEditorOpenForSelectedScript() {
+        guard let selectedScriptID else { return }
+        requestEditorOpen(for: selectedScriptID)
     }
 
     @discardableResult

@@ -7,6 +7,13 @@ struct TeleprompterViewport: View {
     @EnvironmentObject private var lens: LensSettings
     @State private var chromeVisible = true
     @State private var lastPointerActivity = Date()
+    @State private var dragResizeStart: CGSize?
+    @State private var pinchResizeStart: CGSize?
+    @State private var isInlineEditing = false
+    @State private var inlineEditorScrollOffset: CGFloat = 0
+    @State private var inlineEditorInitialScrollOffset: CGFloat = 0
+    @State private var inlineEditorInitialCaretPoint: CGPoint?
+    @State private var inlineEditEntryPlaybackOffset: CGFloat = 0
     /// Cached total height. Computed once when content/font changes; the HUD reads
     /// it 60–120 times per second so we don't want it inside the TimelineView body.
     @State private var cachedTotalHeight: CGFloat = 0
@@ -14,64 +21,48 @@ struct TeleprompterViewport: View {
     let maxLensSize: CGSize
 
     var body: some View {
+        let activeViewportSize = isInlineEditing ? inlineEditorFrameSize : lensSize
+
         ZStack {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(.black.opacity(0.16))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .stroke(appearance.textColor.opacity(chromeVisible ? 0.24 : 0), lineWidth: 1)
-                }
-                .animation(.easeOut(duration: 0.22), value: chromeVisible)
+                .fill(.clear)
 
-            TimelineView(.animation) { context in
-                ScriptScroller(
-                    offset: playback.currentOffset(at: context.date),
-                    lensSize: lensSize
+            if isInlineEditing {
+                inlineEditor
+            } else {
+                TimelineView(.animation) { context in
+                    ScriptScroller(
+                        offset: playback.currentOffset(at: context.date),
+                        lensSize: lensSize
+                    )
+                }
+                .frame(width: lensSize.width, height: lensSize.height)
+                .clipped()
+                .mask {
+                    fadeMask
+                }
+                .scaleEffect(
+                    x: lens.mirrorHorizontal ? -1 : 1,
+                    y: lens.mirrorVertical ? -1 : 1
                 )
             }
-            .frame(width: lensSize.width, height: lensSize.height)
-            .clipped()
-            .mask {
-                fadeMask
-            }
-            .scaleEffect(
-                x: lens.mirrorHorizontal ? -1 : 1,
-                y: lens.mirrorVertical ? -1 : 1
-            )
 
-            TimelineView(.animation) { context in
-                if let count = playback.countdownRemaining(at: context.date) {
-                    countdownView(count: count)
+            if !isInlineEditing {
+                TimelineView(.animation) { context in
+                    if let count = playback.countdownRemaining(at: context.date) {
+                        countdownView(count: count)
+                    }
                 }
-            }
-            .allowsHitTesting(false)
-
-            if appearance.hudEnabled {
-                // 10 Hz is plenty for a progress bar + M:SS readout. Running
-                // this at display rate (the .animation schedule) thrashes
-                // SwiftUI's diff for no perceptible benefit and is what made
-                // the HUD feel choppy under load.
-                TimelineView(.periodic(from: .now, by: 0.1)) { context in
-                    hudView(at: context.date)
-                }
-                .frame(width: lensSize.width, height: 22)
-                .offset(y: -(lensSize.height / 2 + 18))
                 .allowsHitTesting(false)
-            }
 
-            ForEach(resizeHandleAlignments, id: \.id) { handle in
-                ResizeHandle(
-                    alignment: handle.alignment,
-                    horizontalMultiplier: handle.hMul,
-                    verticalMultiplier: handle.vMul,
-                    lensSize: lensSize,
-                    maxLensSize: maxLensSize
-                )
-                .opacity((chromeVisible && !lens.lensLocked) ? 1 : 0)
-                .allowsHitTesting(chromeVisible && !lens.lensLocked)
+                TimelineView(.animation) { context in
+                    if appearance.hudEnabled {
+                        lensCircleOverlay(at: context.date)
+                    }
+                }
             }
         }
-        .frame(width: lensSize.width, height: lensSize.height)
+        .frame(width: activeViewportSize.width, height: activeViewportSize.height)
         .accessibilityLabel("Centered teleprompter reading box")
         .animation(.easeOut(duration: 0.22), value: chromeVisible)
         .onContinuousHover { phase in
@@ -82,6 +73,13 @@ struct TeleprompterViewport: View {
                 break
             }
         }
+        .gesture(
+            SpatialTapGesture(count: 2)
+                .onEnded { value in
+                    guard !isInlineEditing else { return }
+                    beginInlineEditing(at: value.location)
+                }
+        )
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1))
@@ -95,44 +93,80 @@ struct TeleprompterViewport: View {
         }
         .onAppear {
             cachedTotalHeight = appearance.totalContentHeight(in: library.renderedLines)
+            playback.configureResetOffset(resetAnchorOffset)
         }
         .onChange(of: library.renderedLines) {
             cachedTotalHeight = appearance.totalContentHeight(in: library.renderedLines)
+            playback.configureResetOffset(resetAnchorOffset)
         }
         .onChange(of: appearance.fontSize) {
             cachedTotalHeight = appearance.totalContentHeight(in: library.renderedLines)
+            playback.configureResetOffset(resetAnchorOffset)
+        }
+        .onChange(of: playback.isPlaying) { _, isPlaying in
+            if isPlaying, isInlineEditing {
+                endInlineEditing(syncVisibleRegion: true)
+            }
+        }
+        .onChange(of: library.selectedScriptID) { _, newID in
+            if newID == nil, isInlineEditing {
+                library.isInlineEditing = false
+                isInlineEditing = false
+            }
+        }
+        .onExitCommand {
+            guard isInlineEditing else { return }
+            endInlineEditing(syncVisibleRegion: true)
         }
     }
 
     @ViewBuilder
-    private func hudView(at date: Date) -> some View {
-        let total = cachedTotalHeight
-        let current = playback.currentOffset(at: date)
-        let progress: Double = total > 0 ? min(1, max(0, Double(current) / Double(total))) : 0
-        let elapsed = playback.speed > 0 ? Double(current) / playback.speed : 0
-        let remaining = playback.speed > 0 ? max(0, Double(total - current) / playback.speed) : 0
+    private func lensCircleOverlay(at date: Date) -> some View {
+        let diameter = min(lensSize.width, lensSize.height) * circleHUDScale
+        let dotSize: CGFloat = 12
+        let radius = max(1, diameter / 2 - progressStroke.lineWidth / 2)
+        let progress = circularProgress(at: date)
+        let angle = (progress * 360) - 90
+        let radians = angle * .pi / 180
+        let dotOffset = CGSize(
+            width: cos(radians) * radius,
+            height: sin(radians) * radius
+        )
 
-        HStack(spacing: 10) {
-            Text(formatTime(elapsed))
-                .frame(width: 48, alignment: .trailing)
+        ZStack {
+            if playback.isPlaying {
+                if appearance.hudEnabled && progress > 0 {
+                    Circle()
+                        .trim(from: 0, to: progress)
+                        .stroke(.red, style: progressStroke)
+                        .rotationEffect(.degrees(-90))
+                        .shadow(color: .red.opacity(0.70), radius: 4, x: 0, y: 0)
+                }
 
-            ProgressView(value: progress)
-                .progressViewStyle(.linear)
-                .tint(appearance.textColor.opacity(0.85))
+                if appearance.hudEnabled {
+                    Circle()
+                        .fill(.red)
+                        .frame(width: dotSize, height: dotSize)
+                        .shadow(color: .red.opacity(0.60), radius: 5, x: 0, y: 0)
+                        .offset(dotOffset)
+                }
+            } else {
+                Circle()
+                    .stroke(.red, style: progressStroke)
+                    .shadow(color: .red.opacity(0.60), radius: 5, x: 0, y: 0)
+                    .opacity((chromeVisible && !lens.lensLocked) ? 1 : 0)
 
-            Text("-\(formatTime(remaining))")
-                .frame(width: 48, alignment: .leading)
+                Circle()
+                    .fill(.clear)
+                    .contentShape(Circle())
+                    .simultaneousGesture(lensCircleDragResizeGesture(diameter: diameter))
+                    .simultaneousGesture(lensCirclePinchResizeGesture(diameter: diameter))
+                    .allowsHitTesting(chromeVisible && !lens.lensLocked)
+            }
         }
-        .font(.system(size: 11, weight: .medium, design: .monospaced))
-        .foregroundStyle(appearance.textColor.opacity(0.75))
-        .padding(.horizontal, 10)
-        .padding(.vertical, 4)
-        .background(.black.opacity(0.35), in: Capsule())
-    }
-
-    private func formatTime(_ seconds: Double) -> String {
-        let s = Int(max(0, seconds.rounded()))
-        return String(format: "%d:%02d", s / 60, s % 60)
+        .frame(width: diameter, height: diameter)
+        .animation(.linear(duration: 0.12), value: progress)
+        .animation(.easeOut(duration: 0.18), value: playback.isPlaying)
     }
 
     @ViewBuilder
@@ -156,23 +190,126 @@ struct TeleprompterViewport: View {
         chromeVisible = true
     }
 
+    private func beginInlineEditing(at tapLocation: CGPoint) {
+        guard library.selectedScriptID != nil else { return }
+
+        let currentOffset = playback.currentOffset(at: Date())
+        let topVisibleOffset = max(0, currentOffset - lensSize.height)
+        let clampedTap = CGPoint(
+            x: max(0, min(lensSize.width, tapLocation.x)),
+            y: max(0, min(lensSize.height, tapLocation.y))
+        )
+
+        if playback.isPlaying {
+            playback.togglePlayback()
+        }
+
+        inlineEditEntryPlaybackOffset = currentOffset
+        inlineEditorInitialScrollOffset = topVisibleOffset
+        inlineEditorScrollOffset = topVisibleOffset
+        inlineEditorInitialCaretPoint = clampedTap
+        isInlineEditing = true
+        library.isInlineEditing = true
+        registerPointerActivity()
+    }
+
+    private func endInlineEditing(syncVisibleRegion: Bool) {
+        if syncVisibleRegion {
+            playback.setOffset(max(0, inlineEditEntryPlaybackOffset))
+        }
+        inlineEditorInitialCaretPoint = nil
+        isInlineEditing = false
+        library.isInlineEditing = false
+        NSApp.keyWindow?.makeFirstResponder(nil)
+        registerPointerActivity()
+    }
+
+    private func circularProgress(at date: Date) -> Double {
+        appearance.playbackProgress(
+            in: library.renderedLines,
+            lensHeight: lensSize.height,
+            currentOffset: playback.currentOffset(at: date),
+            resetOffset: playback.currentResetOffset
+        )
+    }
+
+    private var progressStroke: StrokeStyle {
+        StrokeStyle(lineWidth: 4, lineCap: .round)
+    }
+
+    private var circleHUDScale: CGFloat {
+        1.1
+    }
+
+    private var resetAnchorOffset: CGFloat {
+        appearance.resetAnchorOffset(in: library.renderedLines, lensHeight: lensSize.height)
+    }
+
+    private func lensCircleDragResizeGesture(diameter: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 4)
+            .onChanged { value in
+                guard !lens.lensLocked else { return }
+                let start = dragResizeStart ?? CGSize(width: diameter, height: diameter)
+                dragResizeStart = start
+
+                let center = CGPoint(x: diameter / 2, y: diameter / 2)
+                let startDistance = distance(from: value.startLocation, to: center)
+                let currentDistance = distance(from: value.location, to: center)
+                resizeCircularLens(diameter: start.width + (currentDistance - startDistance) * 2)
+                registerPointerActivity()
+            }
+            .onEnded { _ in
+                dragResizeStart = nil
+            }
+    }
+
+    private func lensCirclePinchResizeGesture(diameter: CGFloat) -> some Gesture {
+        MagnificationGesture()
+            .onChanged { scale in
+                guard !lens.lensLocked else { return }
+                let start = pinchResizeStart ?? CGSize(width: diameter, height: diameter)
+                pinchResizeStart = start
+
+                resizeCircularLens(diameter: start.width * scale)
+                registerPointerActivity()
+            }
+            .onEnded { _ in
+                pinchResizeStart = nil
+            }
+    }
+
+    private func resizeCircularLens(diameter: CGFloat) {
+        let maxDiameter = min(maxLensSize.width, maxLensSize.height)
+        let clampedDiameter = min(max(diameter, 220), maxDiameter)
+        lens.resizeLens(
+            width: clampedDiameter,
+            height: clampedDiameter,
+            maxSize: CGSize(width: maxDiameter, height: maxDiameter)
+        )
+    }
+
+    private func distance(from point: CGPoint, to center: CGPoint) -> CGFloat {
+        hypot(point.x - center.x, point.y - center.y)
+    }
+
     @ViewBuilder
     private var fadeMask: some View {
         if appearance.fadeEnabled {
             // Gradient stop math: each edge has two transition stops sandwiching
             // a "knee" at 40% of its depth (the original 0.08/0.92 values were
             // 40% of the original 0.20/0.80 fully-opaque stops).
-            let top = max(0, min(0.45, appearance.topFadeDepth))
-            let bottom = max(0, min(0.45, appearance.bottomFadeDepth))
+            let top = max(0, min(0.9, appearance.topFadeDepth))
+            let bottom = max(0, min(0.9, appearance.bottomFadeDepth))
             let topKnee = top * 0.4
             let bottomKnee = 1 - bottom * 0.4
-            let bottomStart = 1 - bottom
+            let topOpaqueStop = min(top, 1 - bottom)
+            let bottomStart = max(top, 1 - bottom)
 
             LinearGradient(
                 stops: [
                     .init(color: .clear, location: 0),
                     .init(color: .black.opacity(0.35), location: topKnee),
-                    .init(color: .black, location: top),
+                    .init(color: .black, location: topOpaqueStop),
                     .init(color: .black, location: bottomStart),
                     .init(color: .black.opacity(0.35), location: bottomKnee),
                     .init(color: .clear, location: 1)
@@ -185,21 +322,70 @@ struct TeleprompterViewport: View {
         }
     }
 
-    private struct HandleSpec: Identifiable {
-        let id: String
-        let alignment: Alignment
-        let hMul: CGFloat
-        let vMul: CGFloat
+    private var inlineEditor: some View {
+        let editorWidth = inlineEditorFrameSize.width
+        let editorHeight = inlineEditorFrameSize.height
+
+        return InlineLensTextEditor(
+            text: inlineScriptBinding,
+            scrollOffset: $inlineEditorScrollOffset,
+            fontSize: editTextFontSize,
+            fontDesign: appearance.fontDesign,
+            fontWeight: .regular,
+            lineSpacing: editTextLineHeight,
+            textAlignment: appearance.textAlignment,
+            textColor: appearance.textColor,
+            visibleWidth: editorWidth,
+            textPadding: editTextPadding,
+            initialScrollOffset: inlineEditorInitialScrollOffset,
+            initialCaretViewportPoint: inlineEditorInitialCaretPoint,
+            horizontalVisualOffset: alignmentCompensation
+        )
+        .frame(width: editorWidth, height: editorHeight)
+        .offset(x: alignmentCompensation)
+        .frame(width: editorWidth, height: editorHeight)
+        .clipped()
+        .mask {
+            fadeMask
+        }
     }
 
-    private var resizeHandleAlignments: [HandleSpec] {
-        [
-            .init(id: "tl", alignment: .topLeading, hMul: -1, vMul: -1),
-            .init(id: "tr", alignment: .topTrailing, hMul: 1, vMul: -1),
-            .init(id: "bl", alignment: .bottomLeading, hMul: -1, vMul: 1),
-            .init(id: "br", alignment: .bottomTrailing, hMul: 1, vMul: 1)
-        ]
+    private var inlineScriptBinding: Binding<String> {
+        Binding(
+            get: { library.script },
+            set: { newValue in
+                if let selectedScriptID = library.selectedScriptID {
+                    library.updateScript(id: selectedScriptID, markdown: newValue)
+                } else {
+                    library.script = newValue
+                }
+            }
+        )
     }
+
+    private var editTextFontSize: CGFloat { CGFloat(appearance.fontSize) }
+    private var editTextLineHeight: CGFloat { editTextFontSize * 1.5 }
+    private var editTextPadding: CGFloat { 16 }
+    private var inlineEditorFrameSize: CGSize {
+        CGSize(
+            width: min(600, maxLensSize.width),
+            height: min(800, maxLensSize.height)
+        )
+    }
+
+    private var alignmentCompensation: CGFloat {
+        let spaceWidth = editTextFontSize * 0.62
+        let offset = spaceWidth * 3
+        switch appearance.textAlignment {
+        case .leading:
+            return offset
+        case .trailing:
+            return -offset
+        case .center:
+            return 0
+        }
+    }
+
 }
 
 private struct ScriptScroller: View {
@@ -214,7 +400,12 @@ private struct ScriptScroller: View {
 
         ZStack(alignment: .top) {
             VStack(spacing: 0) {
-                MarkdownScriptView(lines: library.renderedLines, contentWidth: contentWidth)
+                MarkdownScriptView(
+                    lines: library.renderedLines,
+                    contentWidth: contentWidth,
+                    lensHeight: lensSize.height
+                )
+                    .offset(x: alignmentCompensation)
                     .opacity(library.script.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.45 : 1)
 
                 Color.clear
@@ -224,8 +415,24 @@ private struct ScriptScroller: View {
             .offset(y: startY - offset)
         }
         .frame(width: lensSize.width, height: lensSize.height)
+        .coordinateSpace(name: "lensViewport")
         .clipped()
         .accessibilityHidden(true)
+    }
+}
+
+private extension ScriptScroller {
+    var alignmentCompensation: CGFloat {
+        let spaceWidth = CGFloat(appearance.fontSize) * 0.32
+        let offset = spaceWidth * 3
+        switch appearance.textAlignment {
+        case .leading:
+            return offset
+        case .trailing:
+            return -offset
+        case .center:
+            return 0
+        }
     }
 }
 
@@ -233,11 +440,13 @@ private struct MarkdownScriptView: View {
     @EnvironmentObject private var appearance: Appearance
     let lines: [RenderedMarkdownLine]
     let contentWidth: CGFloat
+    let lensHeight: CGFloat
 
     var body: some View {
         VStack(alignment: appearance.textAlignment.horizontalAlignment, spacing: appearance.lineSpacing) {
             ForEach(lines) { line in
                 lineView(line)
+                    .cinematicLensPerspective(lensHeight: lensHeight)
             }
         }
         .frame(width: contentWidth, alignment: appearance.textAlignment.frameAlignment)
@@ -330,40 +539,51 @@ private struct MarkdownScriptView: View {
     }
 }
 
-private struct ResizeHandle: View {
-    @EnvironmentObject private var lens: LensSettings
-    @State private var dragStart: CGSize?
+private extension View {
+    func cinematicLensPerspective(lensHeight: CGFloat) -> some View {
+        visualEffect { content, proxy in
+            content
+                .scaleEffect(
+                    x: LensPerspective.horizontalScale(frame: proxy.frame(in: .named("lensViewport")), lensHeight: lensHeight),
+                    y: LensPerspective.verticalScale(frame: proxy.frame(in: .named("lensViewport")), lensHeight: lensHeight),
+                    anchor: .center
+                )
+                .rotation3DEffect(
+                    .degrees(LensPerspective.rotation(frame: proxy.frame(in: .named("lensViewport")), lensHeight: lensHeight)),
+                    axis: (x: 1, y: 0, z: 0),
+                    anchor: .center,
+                    perspective: 0.55
+                )
+                .opacity(LensPerspective.opacity(frame: proxy.frame(in: .named("lensViewport")), lensHeight: lensHeight))
+        }
+    }
+}
 
-    let alignment: Alignment
-    let horizontalMultiplier: CGFloat
-    let verticalMultiplier: CGFloat
-    let lensSize: CGSize
-    let maxLensSize: CGSize
+private enum LensPerspective {
+    static func rotation(frame: CGRect, lensHeight: CGFloat) -> Double {
+        -Double(normalizedY(frame: frame, lensHeight: lensHeight) * edgeAmount(frame: frame, lensHeight: lensHeight) * 38)
+    }
 
-    var body: some View {
-        Circle()
-            .fill(.white.opacity(0.88))
-            .frame(width: 10, height: 10)
-            .overlay {
-                Circle()
-                    .stroke(.black.opacity(0.45), lineWidth: 1)
-            }
-            .padding(10)
-            .gesture(
-                DragGesture()
-                    .onChanged { value in
-                        let start = dragStart ?? lensSize
-                        dragStart = start
+    static func horizontalScale(frame: CGRect, lensHeight: CGFloat) -> CGFloat {
+        1 - edgeAmount(frame: frame, lensHeight: lensHeight) * 0.14
+    }
 
-                        let width = start.width + value.translation.width * horizontalMultiplier * 2
-                        let height = start.height + value.translation.height * verticalMultiplier * 2
+    static func verticalScale(frame: CGRect, lensHeight: CGFloat) -> CGFloat {
+        1 - edgeAmount(frame: frame, lensHeight: lensHeight) * 0.06
+    }
 
-                        lens.resizeLens(width: width, height: height, maxSize: maxLensSize)
-                    }
-                    .onEnded { _ in
-                        dragStart = nil
-                    }
-            )
-            .frame(width: lensSize.width, height: lensSize.height, alignment: alignment)
+    static func opacity(frame: CGRect, lensHeight: CGFloat) -> Double {
+        Double(1 - edgeAmount(frame: frame, lensHeight: lensHeight) * 0.28)
+    }
+
+    private static func normalizedY(frame: CGRect, lensHeight: CGFloat) -> CGFloat {
+        let centerY = max(1, lensHeight / 2)
+        return (frame.midY - centerY) / centerY
+    }
+
+    private static func edgeAmount(frame: CGRect, lensHeight: CGFloat) -> CGFloat {
+        let centerFlatZone: CGFloat = 0.24
+        let distanceFromCenter = min(1, abs(normalizedY(frame: frame, lensHeight: lensHeight)))
+        return max(0, min(1, (distanceFromCenter - centerFlatZone) / (1 - centerFlatZone)))
     }
 }

@@ -10,6 +10,7 @@ struct ControlOverlay: View {
     @EnvironmentObject private var remote: RemoteControlManager
     @Environment(\.openWindow) private var openWindow
     let maxLensSize: CGSize
+    let maxPanelHeight: CGFloat
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -19,42 +20,49 @@ struct ControlOverlay: View {
 
             Divider()
 
-            SettingsSection(
-                title: "Display",
-                icon: "paintbrush.pointed",
-                storageKey: "settings.section.display.expanded",
-                defaultExpanded: true
-            ) {
-                displaySection
-            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    SettingsSection(
+                        title: "Display",
+                        icon: "paintbrush.pointed",
+                        storageKey: "settings.section.display.expanded",
+                        defaultExpanded: true
+                    ) {
+                        displaySection
+                    }
 
-            SettingsSection(
-                title: "Window",
-                icon: "macwindow",
-                storageKey: "settings.section.window.expanded"
-            ) {
-                windowSection
-            }
+                    SettingsSection(
+                        title: "Window",
+                        icon: "macwindow",
+                        storageKey: "settings.section.window.expanded"
+                    ) {
+                        windowSection
+                    }
 
-            SettingsSection(
-                title: "Mirror & HUD",
-                icon: "arrow.left.and.right.righttriangle.left.righttriangle.right",
-                storageKey: "settings.section.mirror.expanded"
-            ) {
-                mirrorSection
-            }
+                    SettingsSection(
+                        title: "Mirror & HUD",
+                        icon: "arrow.left.and.right.righttriangle.left.righttriangle.right",
+                        storageKey: "settings.section.mirror.expanded"
+                    ) {
+                        mirrorSection
+                    }
 
-            SettingsSection(
-                title: "System",
-                icon: "gearshape",
-                storageKey: "settings.section.system.expanded"
-            ) {
-                systemSection
+                    SettingsSection(
+                        title: "System",
+                        icon: "gearshape",
+                        storageKey: "settings.section.system.expanded"
+                    ) {
+                        systemSection
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .scrollIndicators(.visible)
         }
         .padding(14)
         .frame(width: 320)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .frame(maxHeight: maxPanelHeight, alignment: .top)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .stroke(.primary.opacity(0.15), lineWidth: 1)
@@ -80,6 +88,7 @@ struct ControlOverlay: View {
             Spacer()
 
             Button {
+                library.requestEditorOpenForSelectedScript()
                 openWindow(id: "script-editor")
             } label: {
                 Image(systemName: "text.book.closed")
@@ -125,6 +134,7 @@ struct ControlOverlay: View {
                 library.createScript()
             }
             Button("Open Scripts…") {
+                library.requestEditorOpenForSelectedScript()
                 openWindow(id: "script-editor")
             }
         } label: {
@@ -244,23 +254,29 @@ struct ControlOverlay: View {
         }
 
         HStack(spacing: 12) {
-            ColorPicker("Background", selection: $appearance.backgroundColor, supportsOpacity: false)
-                .labelStyle(.iconOnly)
+            ColorPicker("", selection: $appearance.backgroundColor, supportsOpacity: false)
+                .labelsHidden()
                 .help("Background color")
+                .accessibilityLabel("Background color")
 
             Text("Background")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
 
             Spacer()
+
+            ColorPicker("", selection: $appearance.textColor, supportsOpacity: false)
+                .labelsHidden()
+                .help("Text color")
+                .accessibilityLabel("Text color")
 
             Text("Text")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-
-            ColorPicker("Text", selection: $appearance.textColor, supportsOpacity: false)
-                .labelStyle(.iconOnly)
-                .help("Text color")
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
         }
 
         HoverRevealRow(
@@ -284,7 +300,7 @@ struct ControlOverlay: View {
                 accessibilityLabel: "Top Fade",
                 value: "\(Int(appearance.topFadeDepth * 100))%"
             ) {
-                Slider(value: $appearance.topFadeDepth, in: 0...0.4, step: 0.01)
+                Slider(value: $appearance.topFadeDepth, in: 0...0.9, step: 0.01)
             }
 
             HoverRevealRow(
@@ -292,7 +308,7 @@ struct ControlOverlay: View {
                 accessibilityLabel: "Bottom Fade",
                 value: "\(Int(appearance.bottomFadeDepth * 100))%"
             ) {
-                Slider(value: $appearance.bottomFadeDepth, in: 0...0.4, step: 0.01)
+                Slider(value: $appearance.bottomFadeDepth, in: 0...0.9, step: 0.01)
             }
         }
     }
@@ -324,15 +340,6 @@ struct ControlOverlay: View {
             help: "Turns the prompter into a translucent full-screen window that stays above your other apps. Use this to read copy over a video call, recording app, or any other window."
         )
 
-        if lens.overlayMode {
-            HoverRevealToggle(
-                icon: "cursorarrow.click.2",
-                label: "Pass Clicks Through When Hidden",
-                isOn: $lens.clickThroughEnabled,
-                help: "Once you're floating above other apps and you press H to hide controls, the prompter stops capturing the mouse — clicks reach whichever app is behind it. Bring focus back with ⌘-Tab and press H again to restore controls."
-            )
-        }
-
         HoverRevealToggle(
             icon: lens.lensLocked ? "lock" : "lock.open",
             label: "Lock Lens Box",
@@ -361,9 +368,16 @@ struct ControlOverlay: View {
 
         HoverRevealToggle(
             icon: "chart.bar.horizontal.page",
-            label: "Progress Bar",
+            label: "Progress Circle",
             isOn: $appearance.hudEnabled,
-            help: "Show elapsed time, remaining time, and a progress bar above the lens."
+            help: "Show the circular red dot and trail around the lens while the script advances."
+        )
+
+        HoverRevealToggle(
+            icon: "chart.bar.horizontal.page",
+            label: "Progress Bar",
+            isOn: $appearance.progressBarEnabled,
+            help: "Show a flat red progress bar at the bottom of the main window while the script advances."
         )
     }
 

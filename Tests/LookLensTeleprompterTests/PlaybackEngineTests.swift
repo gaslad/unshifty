@@ -78,6 +78,25 @@ final class PlaybackEngineTests: XCTestCase {
         XCTAssertNotNil(engine.countdownRemaining(at: t2))
     }
 
+    func testResetScrollUsesConfiguredResetOffset() {
+        let engine = PlaybackEngine()
+        engine.configureResetOffset(72)
+
+        engine.resetScroll()
+
+        XCTAssertEqual(engine.currentOffset(at: Date()), 72, accuracy: 0.001)
+    }
+
+    func testConfigureResetOffsetKeepsIdleResetPositionAligned() {
+        let engine = PlaybackEngine()
+        engine.configureResetOffset(60)
+        engine.resetScroll()
+
+        engine.configureResetOffset(84)
+
+        XCTAssertEqual(engine.currentOffset(at: Date()), 84, accuracy: 0.001)
+    }
+
     // MARK: - Offset math
 
     func testCurrentOffsetWhilePlaying() {

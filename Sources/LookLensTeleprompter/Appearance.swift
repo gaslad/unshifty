@@ -9,7 +9,7 @@ final class Appearance: ObservableObject {
     @Published var textAlignment: PromptTextAlignment = .center
     @Published var fadeEnabled = true
     /// Fraction of the lens height occupied by the top fade-in band (0 = no fade
-    /// on this edge, 0.4 = very gradual). Independent per edge so users can set
+    /// on this edge, 0.9 = very gradual). Independent per edge so users can set
     /// a long top fade and a short bottom fade for stationary copy under camera.
     @Published var topFadeDepth: Double = 0.20
     @Published var bottomFadeDepth: Double = 0.20
@@ -17,6 +17,7 @@ final class Appearance: ObservableObject {
     @Published var backgroundOpacity: Double = 1
     @Published var textColor = Color.white
     @Published var hudEnabled = true
+    @Published var progressBarEnabled = true
 
     private var cancellables = Set<AnyCancellable>()
 
@@ -84,6 +85,31 @@ final class Appearance: ObservableObject {
         return positions
     }
 
+    func resetAnchorOffset(in lines: [RenderedMarkdownLine], lensHeight: CGFloat) -> CGFloat {
+        guard let firstVisibleLine = lines.first(where: { line in
+            if case .blank = line.style {
+                return false
+            }
+            return true
+        }) else {
+            return 0
+        }
+
+        return min(lensHeight, estimatedLineHeight(of: firstVisibleLine))
+    }
+
+    func playbackProgress(
+        in lines: [RenderedMarkdownLine],
+        lensHeight: CGFloat,
+        currentOffset: CGFloat,
+        resetOffset: CGFloat
+    ) -> Double {
+        let totalHeight = totalContentHeight(in: lines)
+        let completionOffset = max(1, totalHeight + lensHeight - resetOffset)
+        let current = min(completionOffset, max(0, currentOffset - resetOffset))
+        return Double(current / completionOffset)
+    }
+
     private func load() {
         fontSize = Persistence.read(Keys.fontSize, default: fontSize)
         fontDesign = Persistence.readEnum(Keys.fontDesign, default: fontDesign)
@@ -96,6 +122,7 @@ final class Appearance: ObservableObject {
         backgroundOpacity = Persistence.read(Keys.backgroundOpacity, default: backgroundOpacity)
         textColor = Persistence.readColor(Keys.textColor, default: textColor)
         hudEnabled = Persistence.read(Keys.hudEnabled, default: hudEnabled)
+        progressBarEnabled = Persistence.read(Keys.progressBarEnabled, default: progressBarEnabled)
     }
 
     private func bind() {
@@ -111,6 +138,7 @@ final class Appearance: ObservableObject {
         $backgroundOpacity.dropFirst().sink { Persistence.write($0, forKey: Keys.backgroundOpacity) }.store(in: &cancellables)
         $textColor.dropFirst().sink { Persistence.writeColor($0, forKey: Keys.textColor) }.store(in: &cancellables)
         $hudEnabled.dropFirst().sink { Persistence.write($0, forKey: Keys.hudEnabled) }.store(in: &cancellables)
+        $progressBarEnabled.dropFirst().sink { Persistence.write($0, forKey: Keys.progressBarEnabled) }.store(in: &cancellables)
     }
 
     private enum Keys {
@@ -125,5 +153,6 @@ final class Appearance: ObservableObject {
         static let backgroundOpacity = "appearance.backgroundOpacity"
         static let textColor = "appearance.textColor"
         static let hudEnabled = "appearance.hudEnabled"
+        static let progressBarEnabled = "appearance.progressBarEnabled"
     }
 }

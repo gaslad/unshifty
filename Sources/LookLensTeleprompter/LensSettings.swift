@@ -3,13 +3,15 @@ import SwiftUI
 
 @MainActor
 final class LensSettings: ObservableObject {
-    @Published var lensWidth: Double = 520
-    @Published var lensHeight: Double = 170
+    @Published var lensWidth: Double = 220
+    @Published var lensHeight: Double = 220
     /// Always reset to true on relaunch. The user expects controls visible when
     /// they bring the app back up — hiding controls is a per-take action.
     @Published var controlsVisible = true
+    /// Also per-session. Persisting overlay mode makes the app relaunch as a
+    /// screen-sized floating surface, which feels like the normal window is
+    /// stuck and cannot be resized.
     @Published var overlayMode = false
-    @Published var clickThroughEnabled = true
     @Published var lensLocked = false
     @Published var mirrorHorizontal = false
     @Published var mirrorVertical = false
@@ -22,7 +24,10 @@ final class LensSettings: ObservableObject {
     }
 
     var clickThroughActive: Bool {
-        overlayMode && clickThroughEnabled && !controlsVisible
+        // Keep the visible "Controls" affordance clickable. If the whole window
+        // ignores mouse events while controls are hidden, the user has to know
+        // the H shortcut or use the menu bar to recover.
+        false
     }
 
     func resizeLens(width: CGFloat, height: CGFloat, maxSize: CGSize) {
@@ -34,8 +39,6 @@ final class LensSettings: ObservableObject {
     private func load() {
         lensWidth = Persistence.read(Keys.lensWidth, default: lensWidth)
         lensHeight = Persistence.read(Keys.lensHeight, default: lensHeight)
-        overlayMode = Persistence.read(Keys.overlayMode, default: overlayMode)
-        clickThroughEnabled = Persistence.read(Keys.clickThroughEnabled, default: clickThroughEnabled)
         lensLocked = Persistence.read(Keys.lensLocked, default: lensLocked)
         mirrorHorizontal = Persistence.read(Keys.mirrorHorizontal, default: mirrorHorizontal)
         mirrorVertical = Persistence.read(Keys.mirrorVertical, default: mirrorVertical)
@@ -44,8 +47,6 @@ final class LensSettings: ObservableObject {
     private func bind() {
         $lensWidth.dropFirst().sink { Persistence.write($0, forKey: Keys.lensWidth) }.store(in: &cancellables)
         $lensHeight.dropFirst().sink { Persistence.write($0, forKey: Keys.lensHeight) }.store(in: &cancellables)
-        $overlayMode.dropFirst().sink { Persistence.write($0, forKey: Keys.overlayMode) }.store(in: &cancellables)
-        $clickThroughEnabled.dropFirst().sink { Persistence.write($0, forKey: Keys.clickThroughEnabled) }.store(in: &cancellables)
         $lensLocked.dropFirst().sink { Persistence.write($0, forKey: Keys.lensLocked) }.store(in: &cancellables)
         $mirrorHorizontal.dropFirst().sink { Persistence.write($0, forKey: Keys.mirrorHorizontal) }.store(in: &cancellables)
         $mirrorVertical.dropFirst().sink { Persistence.write($0, forKey: Keys.mirrorVertical) }.store(in: &cancellables)
@@ -54,8 +55,6 @@ final class LensSettings: ObservableObject {
     private enum Keys {
         static let lensWidth = "lens.width"
         static let lensHeight = "lens.height"
-        static let overlayMode = "lens.overlayMode"
-        static let clickThroughEnabled = "lens.clickThroughEnabled"
         static let lensLocked = "lens.lensLocked"
         static let mirrorHorizontal = "lens.mirrorHorizontal"
         static let mirrorVertical = "lens.mirrorVertical"

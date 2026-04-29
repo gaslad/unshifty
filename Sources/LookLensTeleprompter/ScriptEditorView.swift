@@ -8,11 +8,16 @@ struct ScriptEditorView: View {
     @State private var sortOption: SortOption = .recent
     @State private var pendingDeleteID: UUID?
     @State private var showDeleteConfirm = false
+    @FocusState private var focusedField: FocusField?
 
     enum SortOption: String, CaseIterable, Identifiable {
         case recent = "Recent"
         case alphabetical = "A–Z"
         var id: String { rawValue }
+    }
+
+    private enum FocusField {
+        case body
     }
 
     var body: some View {
@@ -26,9 +31,8 @@ struct ScriptEditorView: View {
         }
         .background(Color(nsColor: .windowBackgroundColor))
         .onAppear {
-            if editorPreviewID == nil {
-                editorPreviewID = library.selectedScriptID ?? library.scripts.first?.id
-            }
+            applyInitialPreviewSelection()
+            requestBodyFocus()
         }
         .onChange(of: library.selectedScriptID) { _, newID in
             // If the active script changed externally (e.g. via the chip in the
@@ -37,6 +41,11 @@ struct ScriptEditorView: View {
             if let newID, editorPreviewID == nil {
                 editorPreviewID = newID
             }
+        }
+        .onChange(of: library.editorOpenRequest) { _, request in
+            guard let request else { return }
+            editorPreviewID = request.scriptID
+            requestBodyFocus()
         }
         .alert("Delete script?", isPresented: $showDeleteConfirm) {
             Button("Cancel", role: .cancel) {
@@ -240,6 +249,7 @@ struct ScriptEditorView: View {
 
                 TextEditor(text: markdownBinding)
                     .font(.system(.body, design: .monospaced))
+                    .focused($focusedField, equals: .body)
                     .padding(.horizontal, 12)
                     .padding(.bottom, 12)
             }
@@ -267,6 +277,21 @@ struct ScriptEditorView: View {
     private var showUseInTeleprompter: Bool {
         guard let previewID = editorPreviewID else { return false }
         return previewID != library.selectedScriptID
+    }
+
+    private func applyInitialPreviewSelection() {
+        guard editorPreviewID == nil else { return }
+        if let request = library.editorOpenRequest {
+            editorPreviewID = request.scriptID
+        } else {
+            editorPreviewID = library.selectedScriptID ?? library.scripts.first?.id
+        }
+    }
+
+    private func requestBodyFocus() {
+        DispatchQueue.main.async {
+            focusedField = .body
+        }
     }
 
     // MARK: - Bindings

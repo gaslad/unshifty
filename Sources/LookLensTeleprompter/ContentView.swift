@@ -29,7 +29,43 @@ struct ContentView: View {
                 )
                 .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
 
-                controlsLayer(lensLimits: lensLimits)
+                controlsLayer(
+                    lensLimits: lensLimits,
+                    maxPanelHeight: max(280, proxy.size.height - 48)
+                )
+
+                if library.isInlineEditing {
+                    VStack {
+                        Text(library.scriptTitle.isEmpty ? "Untitled Script" : library.scriptTitle)
+                            .font(.system(size: appearance.fontSize, weight: .bold, design: appearance.fontDesign.design))
+                            .foregroundStyle(appearance.textColor)
+                            .lineLimit(1)
+                            .padding(.horizontal, 24)
+                            .padding(.top, 18)
+
+                        Spacer()
+                    }
+                }
+
+                if appearance.progressBarEnabled && playback.isPlaying && !library.isInlineEditing {
+                    VStack {
+                        Spacer()
+
+                        TimelineView(.animation) { context in
+                            bottomProgressBar(
+                                progress: appearance.playbackProgress(
+                                    in: library.renderedLines,
+                                    lensHeight: lensSize.height,
+                                    currentOffset: playback.currentOffset(at: context.date),
+                                    resetOffset: playback.currentResetOffset
+                                ),
+                                width: lensSize.width
+                            )
+                        }
+                        .padding(.bottom, 24)
+                    }
+                    .allowsHitTesting(false)
+                }
             }
             .background(
                 KeyboardEventMonitor { event in
@@ -73,13 +109,16 @@ struct ContentView: View {
     }
 
     @ViewBuilder
-    private func controlsLayer(lensLimits: LensLimits) -> some View {
+    private func controlsLayer(lensLimits: LensLimits, maxPanelHeight: CGFloat) -> some View {
         VStack {
             Spacer()
 
             HStack(alignment: .bottom) {
                 if lens.controlsVisible {
-                    ControlOverlay(maxLensSize: CGSize(width: lensLimits.width, height: lensLimits.height))
+                    ControlOverlay(
+                        maxLensSize: CGSize(width: lensLimits.width, height: lensLimits.height),
+                        maxPanelHeight: maxPanelHeight
+                    )
                 } else {
                     Button {
                         lens.controlsVisible = true
@@ -93,6 +132,22 @@ struct ContentView: View {
             }
         }
         .padding(24)
+    }
+
+    @ViewBuilder
+    private func bottomProgressBar(progress: Double, width: CGFloat) -> some View {
+        let clampedProgress = max(0, min(1, progress))
+        let lineWidth: CGFloat = 4
+
+        Path { path in
+            path.move(to: CGPoint(x: 0, y: lineWidth / 2))
+            path.addLine(to: CGPoint(x: width * clampedProgress, y: lineWidth / 2))
+        }
+        .stroke(.red, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+        .shadow(color: .red.opacity(0.70), radius: 4, x: 0, y: 0)
+        .frame(width: width, height: lineWidth)
+        .opacity(clampedProgress > 0 ? 1 : 0)
+        .animation(.linear(duration: 0.12), value: clampedProgress)
     }
 }
 

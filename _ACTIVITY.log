@@ -5,3 +5,15 @@
 2026-04-28T22:08 | claude | looklens-teleprompter-app | landed runtime smoke-test fixes, settings persistence, regression tests (25 passing), and full doc refresh
 2026-04-29T11:40 | claude | looklens-teleprompter-app | settings UI overhaul: hover-reveal icons, 4 collapsible sections, Scripts promoted, Reading Guide removed
 2026-04-29T14:30 | codex | looklens-teleprompter-app | added ScriptLibrary URL injection and regression tests
+2026-04-29T14:44 | codex | looklens-teleprompter-app | refreshed README for current Scripts workflow and settings
+2026-04-29T15:42 | codex | looklens-teleprompter-app | fixed controls panel overflow and color label wrapping
+2026-04-29T15:49 | codex | looklens-teleprompter-app | fixed normal window mode and controls recovery in source
+2026-04-29T16:38 | codex | looklens-teleprompter-app | made Scripts a single-window scene in source
+2026-04-29T16:50 | codex | looklens-teleprompter-app | rebuilt dist app bundle with latest UX fixes
+2026-04-29T18:08 | codex | looklens-teleprompter-app | added drag and pinch lens-box resizing
+2026-04-29T18:12 | codex | looklens-teleprompter-app | rebuilt dist app after isolating direct lens resize gestures from corner handles
+2026-04-29T18:28 | codex | looklens-teleprompter-app | replaced progress HUD timers with smooth red beam and rebuilt dist app
+2026-04-29T18:39 | codex | looklens-teleprompter-app | restyled progress HUD as red/gray line with red circular marker and rebuilt dist app
+2026-04-29T18:49 | codex | looklens-teleprompter-app | halved progress marker size and added center-flat cinematic text perspective
+2026-04-29T19:18 | codex | looklens-teleprompter-app | replaced lens resize dots with red camera corners and made lens background global
+2026-04-29T20:10 | codex | looklens-teleprompter-app | replaced lens frame and linear HUD with circular resize/progress control

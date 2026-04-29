@@ -22,7 +22,7 @@ struct TeleprompterCommands: Commands {
 
             Divider()
 
-            OpenScriptEditorButton()
+            OpenScriptEditorButton(library: library)
 
             Divider()
 
@@ -235,10 +235,12 @@ struct TeleprompterCommands: Commands {
 }
 
 private struct OpenScriptEditorButton: View {
+    @ObservedObject var library: ScriptLibrary
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         Button("Open Scripts…") {
+            library.requestEditorOpenForSelectedScript()
             openWindow(id: "script-editor")
         }
         .keyboardShortcut("e", modifiers: [.command])
