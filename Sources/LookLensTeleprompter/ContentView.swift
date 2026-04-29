@@ -6,6 +6,7 @@ struct ContentView: View {
     @EnvironmentObject private var lens: LensSettings
     @EnvironmentObject private var library: ScriptLibrary
     @EnvironmentObject private var playback: PlaybackEngine
+    @EnvironmentObject private var chrome: ChromeVisibility
 
     var body: some View {
         GeometryReader { proxy in
@@ -78,6 +79,11 @@ struct ContentView: View {
                     handleKeyEvent(event)
                 }
             )
+            .background(
+                ScrollWheelMonitor { event in
+                    handleScrollEvent(event)
+                }
+            )
             .onDrop(of: [.fileURL], isTargeted: nil) { providers in
                 handleDrop(providers: providers)
             }
@@ -99,6 +105,24 @@ struct ContentView: View {
         }
 
         return false
+    }
+
+    /// Cmd+scroll over the lens window adjusts playback speed. Plain scroll is
+    /// intentionally left alone so future direct-manipulation features (e.g.
+    /// position scrub) can claim it without breaking expectations.
+    private func handleScrollEvent(_ event: NSEvent) -> Bool {
+        guard event.modifierFlags.contains(.command) else { return false }
+        guard !currentResponderIsTextEditing() else { return false }
+
+        let raw = event.scrollingDeltaY
+        guard raw != 0 else { return false }
+        // Trackpads emit fine-grained deltas in points; mouse wheels emit
+        // larger line-quantised deltas. The same pixelsPerUnit feels right for
+        // both because trackpad events arrive in rapid succession.
+        let pixelsPerUnit: Double = 4
+        playback.adjustSpeed(by: Double(raw) / pixelsPerUnit)
+        chrome.register()
+        return true
     }
 
     private func handleDrop(providers: [NSItemProvider]) -> Bool {

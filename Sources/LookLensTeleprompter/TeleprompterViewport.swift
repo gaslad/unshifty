@@ -8,6 +8,7 @@ struct TeleprompterViewport: View {
     @EnvironmentObject private var chrome: ChromeVisibility
     @State private var dragResizeStart: CGSize?
     @State private var pinchResizeStart: CGSize?
+    @State private var fontPinchStart: Double?
     @State private var isInlineEditing = false
     @State private var inlineEditorScrollOffset: CGFloat = 0
     @State private var inlineEditorInitialScrollOffset: CGFloat = 0
@@ -44,6 +45,8 @@ struct TeleprompterViewport: View {
                     x: lens.mirrorHorizontal ? -1 : 1,
                     y: lens.mirrorVertical ? -1 : 1
                 )
+                .contentShape(Rectangle())
+                .simultaneousGesture(textPinchGesture)
             }
 
             if !isInlineEditing {
@@ -263,6 +266,22 @@ struct TeleprompterViewport: View {
             .onEnded { _ in
                 pinchResizeStart = nil
             }
+    }
+
+    /// Pinch on the text body (outside the HUD ring) resizes the script font.
+    /// The HUD ring uses `simultaneousGesture` on a circular hit-region, so a
+    /// pinch starting inside the ring resizes the lens; a pinch on the bare
+    /// text resizes the font.
+    private var textPinchGesture: some Gesture {
+        MagnificationGesture()
+            .onChanged { scale in
+                if fontPinchStart == nil { fontPinchStart = appearance.fontSize }
+                let start = fontPinchStart ?? appearance.fontSize
+                let next = start * Double(scale)
+                appearance.fontSize = max(18, min(120, next))
+                registerPointerActivity()
+            }
+            .onEnded { _ in fontPinchStart = nil }
     }
 
     private func resizeCircularLens(diameter: CGFloat) {
