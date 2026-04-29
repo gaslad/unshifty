@@ -7,6 +7,7 @@ struct ContentView: View {
     @EnvironmentObject private var library: ScriptLibrary
     @EnvironmentObject private var playback: PlaybackEngine
     @EnvironmentObject private var chrome: ChromeVisibility
+    @EnvironmentObject private var coachmarks: CoachmarksState
 
     var body: some View {
         GeometryReader { proxy in
@@ -68,7 +69,12 @@ struct ContentView: View {
                     }
                     .allowsHitTesting(false)
                 }
+
+                if coachmarks.visible {
+                    FirstRunCoachmarks()
+                }
             }
+            .animation(.easeOut(duration: 0.22), value: coachmarks.visible)
             .background(
                 KeyboardEventMonitor { event in
                     handleKeyEvent(event)

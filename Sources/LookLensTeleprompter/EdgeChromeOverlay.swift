@@ -14,6 +14,7 @@ struct EdgeChromeOverlay: View {
     @EnvironmentObject private var lens: LensSettings
     @EnvironmentObject private var playback: PlaybackEngine
     @EnvironmentObject private var chrome: ChromeVisibility
+    @EnvironmentObject private var coachmarks: CoachmarksState
 
     let lensSize: CGSize
 
@@ -23,6 +24,7 @@ struct EdgeChromeOverlay: View {
     @State private var speedStart: Double?
     @State private var hoveringBottomLeft = false
     @State private var hoveringBottomRight = false
+    @State private var bandHintActive = false
 
     private let edgeThickness: CGFloat = 24
     private let cornerInset: CGFloat = 10
@@ -41,6 +43,14 @@ struct EdgeChromeOverlay: View {
         .allowsHitTesting(chrome.isVisible)
         .onContinuousHover { phase in
             if case .active = phase { chrome.register() }
+        }
+        .onChange(of: chrome.isVisible) { _, newValue in
+            guard newValue else { return }
+            bandHintActive = true
+            Task {
+                try? await Task.sleep(for: .seconds(2))
+                bandHintActive = false
+            }
         }
     }
 
@@ -67,6 +77,7 @@ struct EdgeChromeOverlay: View {
         Rectangle()
             .fill(Color.clear)
             .frame(height: edgeThickness)
+            .overlay(alignment: .bottom) { horizontalHintLine }
             .contentShape(Rectangle())
             .gesture(topFadeDrag)
             .help("Drag down to widen the top fade.")
@@ -77,6 +88,7 @@ struct EdgeChromeOverlay: View {
         Rectangle()
             .fill(Color.clear)
             .frame(height: edgeThickness)
+            .overlay(alignment: .top) { horizontalHintLine }
             .contentShape(Rectangle())
             .gesture(bottomFadeDrag)
             .help("Drag up to widen the bottom fade.")
@@ -87,6 +99,7 @@ struct EdgeChromeOverlay: View {
         Rectangle()
             .fill(Color.clear)
             .frame(width: edgeThickness)
+            .overlay(alignment: .trailing) { verticalHintLine }
             .contentShape(Rectangle())
             .gesture(positionDrag)
             .help("Drag to scrub through the script.")
@@ -97,10 +110,31 @@ struct EdgeChromeOverlay: View {
         Rectangle()
             .fill(Color.clear)
             .frame(width: edgeThickness)
+            .overlay(alignment: .leading) { verticalHintLine }
             .contentShape(Rectangle())
             .gesture(speedDrag)
             .help("Drag up to speed up. Drag down to slow down.")
             .accessibilityLabel("Playback speed")
+    }
+
+    @ViewBuilder
+    private var horizontalHintLine: some View {
+        if bandHintActive {
+            Rectangle()
+                .stroke(Color.secondary.opacity(0.40), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
+                .frame(height: 1)
+                .transition(.opacity)
+        }
+    }
+
+    @ViewBuilder
+    private var verticalHintLine: some View {
+        if bandHintActive {
+            Rectangle()
+                .stroke(Color.secondary.opacity(0.40), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
+                .frame(width: 1)
+                .transition(.opacity)
+        }
     }
 
     private var topFadeDrag: some Gesture {
@@ -221,6 +255,12 @@ struct EdgeChromeOverlay: View {
                 isOn: appearance.progressBarEnabled,
                 label: "Progress bar"
             ) { appearance.progressBarEnabled.toggle() }
+
+            iconToggle(
+                symbol: "questionmark.circle",
+                isOn: false,
+                label: "Show gesture hints"
+            ) { coachmarks.show() }
         }
     }
 
