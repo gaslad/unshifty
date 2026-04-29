@@ -36,11 +36,6 @@ struct ContentView: View {
                         .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
                 }
 
-                controlsLayer(
-                    lensLimits: lensLimits,
-                    maxPanelHeight: max(280, proxy.size.height - 48)
-                )
-
                 if library.isInlineEditing {
                     VStack {
                         Text(library.scriptTitle.isEmpty ? "Untitled Script" : library.scriptTitle)
@@ -136,32 +131,6 @@ struct ContentView: View {
             }
         }
         return true
-    }
-
-    @ViewBuilder
-    private func controlsLayer(lensLimits: LensLimits, maxPanelHeight: CGFloat) -> some View {
-        VStack {
-            Spacer()
-
-            HStack(alignment: .bottom) {
-                if lens.controlsVisible {
-                    ControlOverlay(
-                        maxLensSize: CGSize(width: lensLimits.width, height: lensLimits.height),
-                        maxPanelHeight: maxPanelHeight
-                    )
-                } else {
-                    Button {
-                        lens.controlsVisible = true
-                    } label: {
-                        Label("Controls", systemImage: "slider.horizontal.3")
-                    }
-                    .buttonStyle(.borderedProminent)
-                }
-
-                Spacer()
-            }
-        }
-        .padding(24)
     }
 
     @ViewBuilder

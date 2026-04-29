@@ -11,12 +11,14 @@ extension View {
 
 private struct LensContextMenuModifier: ViewModifier {
     @EnvironmentObject private var appearance: Appearance
+    @EnvironmentObject private var playback: PlaybackEngine
 
     func body(content: Content) -> some View {
         content.contextMenu {
             textMenu
             backgroundMenu
             fadeMenu
+            countdownMenu
         }
     }
 
@@ -99,6 +101,32 @@ private struct LensContextMenuModifier: ViewModifier {
             }
         } label: {
             Label("Fade", systemImage: "square.dashed")
+        }
+    }
+
+    @ViewBuilder
+    private var countdownMenu: some View {
+        Menu {
+            Button("Off") { playback.countdownEnabled = false }
+            Divider()
+            Button("1 second") {
+                playback.countdownEnabled = true
+                playback.countdownSeconds = 1
+            }
+            Button("3 seconds") {
+                playback.countdownEnabled = true
+                playback.countdownSeconds = 3
+            }
+            Button("5 seconds") {
+                playback.countdownEnabled = true
+                playback.countdownSeconds = 5
+            }
+            Button("10 seconds") {
+                playback.countdownEnabled = true
+                playback.countdownSeconds = 10
+            }
+        } label: {
+            Label("Countdown", systemImage: "timer")
         }
     }
 }

@@ -37,7 +37,7 @@ struct LookLensTeleprompterApp: App {
                     globalHotkeys.onReset = { [weak playback] in
                         playback?.resetScroll()
                     }
-                    menuBar.bind(playback: playback, lens: lens)
+                    menuBar.bind(playback: playback)
                     remote.onPlayPause = { [weak playback] in
                         playback?.togglePlayback()
                     }
@@ -77,5 +77,12 @@ struct LookLensTeleprompterApp: App {
         }
         .defaultSize(width: 880, height: 680)
         .windowToolbarStyle(.unified)
+
+        Settings {
+            PreferencesSheet()
+                .environmentObject(globalHotkeys)
+                .environmentObject(menuBar)
+                .environmentObject(remote)
+        }
     }
 }
