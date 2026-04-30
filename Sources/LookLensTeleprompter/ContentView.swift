@@ -108,20 +108,28 @@ struct ContentView: View {
         return false
     }
 
-    /// Cmd+scroll over the lens window adjusts playback speed. Plain scroll is
-    /// intentionally left alone so future direct-manipulation features (e.g.
-    /// position scrub) can claim it without breaking expectations.
+    /// Plain scroll over the lens scrubs playback position — the natural Mac
+    /// gesture for traversing a long document. Cmd+scroll adjusts speed.
     private func handleScrollEvent(_ event: NSEvent) -> Bool {
-        guard event.modifierFlags.contains(.command) else { return false }
         guard !currentResponderIsTextEditing() else { return false }
 
         let raw = event.scrollingDeltaY
         guard raw != 0 else { return false }
-        // Trackpads emit fine-grained deltas in points; mouse wheels emit
-        // larger line-quantised deltas. The same pixelsPerUnit feels right for
-        // both because trackpad events arrive in rapid succession.
-        let pixelsPerUnit: Double = 4
-        playback.adjustSpeed(by: Double(raw) / pixelsPerUnit)
+
+        if event.modifierFlags.contains(.command) {
+            // Trackpads emit fine-grained deltas in points; mouse wheels emit
+            // larger line-quantised deltas. The same pixelsPerUnit feels right
+            // for both because trackpad events arrive in rapid succession.
+            let pixelsPerUnit: Double = 4
+            playback.adjustSpeed(by: Double(raw) / pixelsPerUnit)
+        } else {
+            // Two-finger swipe / wheel scroll moves the script position. Sign
+            // matches a normal scroll view: fingers up (positive deltaY) →
+            // offset increases → script advances; fingers down → rewinds.
+            let current = playback.currentOffset(at: Date())
+            playback.setOffset(current + raw)
+        }
+
         chrome.register()
         return true
     }

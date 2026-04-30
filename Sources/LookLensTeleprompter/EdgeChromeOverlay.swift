@@ -15,6 +15,7 @@ struct EdgeChromeOverlay: View {
     @EnvironmentObject private var playback: PlaybackEngine
     @EnvironmentObject private var chrome: ChromeVisibility
     @EnvironmentObject private var coachmarks: CoachmarksState
+    @EnvironmentObject private var library: ScriptLibrary
 
     let lensSize: CGSize
 
@@ -102,7 +103,7 @@ struct EdgeChromeOverlay: View {
             .overlay(alignment: .trailing) { verticalHintLine }
             .contentShape(Rectangle())
             .gesture(positionDrag)
-            .help("Drag to scrub through the script.")
+            .help("Drag from top to bottom to scrub the entire script.")
             .accessibilityLabel("Scrub playback position")
     }
 
@@ -176,7 +177,13 @@ struct EdgeChromeOverlay: View {
                     positionStart = playback.currentOffset(at: Date())
                 }
                 let start = positionStart ?? 0
-                playback.setOffset(start + value.translation.height)
+                // Map the band's height to the full script length so a single
+                // drag from top to bottom traverses the entire script. Without
+                // this, long scripts can't be scrubbed in one gesture because
+                // the cursor runs out of room.
+                let totalHeight = appearance.totalContentHeight(in: library.renderedLines)
+                let scale = max(1, totalHeight / max(1, lensSize.height))
+                playback.setOffset(start + value.translation.height * scale)
                 chrome.register()
             }
             .onEnded { _ in positionStart = nil }

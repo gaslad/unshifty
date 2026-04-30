@@ -42,9 +42,14 @@ struct FirstRunCoachmarks: View {
                         body: "Adjust playback speed live."
                     )
                     hint(
+                        symbol: "scroll",
+                        title: "Two-finger scroll on the script",
+                        body: "Scrub position the way you'd scroll any document."
+                    )
+                    hint(
                         symbol: "rectangle.lefthalf.inset.filled",
                         title: "Drag the left edge",
-                        body: "Scrub through the script."
+                        body: "Scrub from start to end of the script in one gesture."
                     )
                     hint(
                         symbol: "cursorarrow.click.2",
