@@ -87,21 +87,32 @@ final class Appearance: ObservableObject {
     }
 
     func resetAnchorOffset(in lines: [RenderedMarkdownLine], lensHeight: CGFloat) -> CGFloat {
-        guard let firstVisibleLine = lines.first(where: { line in
+        // Walk leading blanks, summing their rendered height + spacing so we
+        // know where the first visible line actually sits in the VStack —
+        // otherwise leading whitespace pushes the title above the lens.
+        var prefixHeight: CGFloat = 0
+        var firstVisibleLine: RenderedMarkdownLine?
+        for (index, line) in lines.enumerated() {
             if case .blank = line.style {
-                return false
+                if index > 0 { prefixHeight += lineSpacing }
+                prefixHeight += estimatedLineHeight(of: line)
+                continue
             }
-            return true
-        }) else {
-            return 0
+            if index > 0 { prefixHeight += lineSpacing }
+            firstVisibleLine = line
+            break
         }
 
-        // Center the first visible line in the lens. ScriptScroller renders
-        // content with `.offset(y: lensHeight - offset)`, so an offset of
-        // (lensHeight + lineHeight) / 2 puts the line's vertical midpoint at
-        // the lens center — the title reads from the middle, not the bottom.
+        guard let firstVisibleLine else { return 0 }
+
+        // Land the first visible line near the bottom of the lens so the
+        // title approaches from below as playback starts — classic
+        // teleprompter starting cue. ScriptScroller renders the content
+        // VStack at y = lensHeight - offset, so `lineHeight + prefixHeight`
+        // places the first line's bottom edge at the lens bottom.
         let lineHeight = estimatedLineHeight(of: firstVisibleLine)
-        return min(lensHeight, (lensHeight + lineHeight) / 2)
+        let anchor = lineHeight + prefixHeight
+        return min(lensHeight + prefixHeight, anchor)
     }
 
     func playbackProgress(

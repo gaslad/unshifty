@@ -11,22 +11,32 @@ final class AppearanceTests: XCTestCase {
         }
     }
 
-    func testResetAnchorOffsetCentersFirstVisibleLineSkippingBlanks() {
+    func testResetAnchorOffsetLandsFirstLineAtLensBottom() {
         let appearance = Appearance()
         appearance.fadeEnabled = false
         let heading = headingFixture()
-        let lines = [
-            RenderedMarkdownLine(id: -1, style: .blank, marker: nil, content: AttributedString(" ")),
-            heading
-        ]
+
+        let anchor = appearance.resetAnchorOffset(in: [heading], lensHeight: 600)
+
+        XCTAssertEqual(anchor, appearance.estimatedLineHeight(of: heading), accuracy: 0.001)
+    }
+
+    func testResetAnchorOffsetAccountsForLeadingBlankPrefix() {
+        let appearance = Appearance()
+        appearance.fadeEnabled = false
+        let blank = RenderedMarkdownLine(id: -1, style: .blank, marker: nil, content: AttributedString(" "))
+        let heading = headingFixture()
+        let lines = [blank, heading]
 
         let anchor = appearance.resetAnchorOffset(in: lines, lensHeight: 600)
 
-        let expected = (600 + appearance.estimatedLineHeight(of: heading)) / 2
+        let blankHeight = appearance.estimatedLineHeight(of: blank)
+        let lineHeight = appearance.estimatedLineHeight(of: heading)
+        let expected = lineHeight + blankHeight + appearance.lineSpacing
         XCTAssertEqual(anchor, expected, accuracy: 0.001)
     }
 
-    func testResetAnchorOffsetIgnoresBottomFadeWhenCentering() {
+    func testResetAnchorOffsetIgnoresBottomFade() {
         let appearance = Appearance()
         appearance.fadeEnabled = true
         appearance.bottomFadeDepth = 0.40
@@ -34,16 +44,16 @@ final class AppearanceTests: XCTestCase {
 
         let anchor = appearance.resetAnchorOffset(in: [heading], lensHeight: 600)
 
-        let expected = (600 + appearance.estimatedLineHeight(of: heading)) / 2
-        XCTAssertEqual(anchor, expected, accuracy: 0.001)
+        XCTAssertEqual(anchor, appearance.estimatedLineHeight(of: heading), accuracy: 0.001)
     }
 
-    func testResetAnchorOffsetCapsAtLensHeight() {
+    func testResetAnchorOffsetCapsAtLensHeightPlusPrefix() {
         let appearance = Appearance()
         appearance.fontSize = 400
 
         let anchor = appearance.resetAnchorOffset(in: [headingFixture()], lensHeight: 600)
 
+        // No leading blanks, so the cap is just lensHeight.
         XCTAssertEqual(anchor, 600, accuracy: 0.001)
     }
 
