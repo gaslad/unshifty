@@ -339,14 +339,19 @@ struct EdgeChromeOverlay: View {
     // MARK: Live speed readout (visible for 0.6s after each WPM stepper tap)
 
     private var liveSpeedReadout: some View {
-        Text("\(Int(playback.speed))")
-            .font(.system(size: 80, weight: .bold, design: .rounded))
-            .monospacedDigit()
-            .foregroundStyle(.primary)
-            .padding(24)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .allowsHitTesting(false)
-            .transition(.opacity)
+        VStack(spacing: 0) {
+            Text("\(estimatedWPM)")
+                .font(.system(size: 80, weight: .bold, design: .rounded))
+                .monospacedDigit()
+            Text("WPM")
+                .font(.system(size: 18, weight: .semibold, design: .rounded))
+                .foregroundStyle(.secondary)
+        }
+        .foregroundStyle(.primary)
+        .padding(24)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .allowsHitTesting(false)
+        .transition(.opacity)
     }
 
     // MARK: Bindings + helpers
@@ -363,13 +368,15 @@ struct EdgeChromeOverlay: View {
     }
 
     private var estimatedWPM: Int {
-        let avgWordWidth = 5.5 * 0.55 * appearance.fontSize
+        // Rate at which text scrolls past the reader, independent of lens
+        // width — resizing the lens changes wrapping, not reading pace.
+        // Assumes ~5 words per visible line, which matches a comfortable
+        // teleprompter column at typical font proportions.
         let lineHeight = 1.2 * appearance.fontSize
-        let contentWidth = max(80, lens.lensWidth - 48)
-        guard avgWordWidth > 0, lineHeight > 0 else { return 0 }
-        let wordsPerLine = contentWidth / avgWordWidth
+        guard lineHeight > 0 else { return 0 }
+        let wordsPerLine = 5.0
         let linesPerMinute = playback.speed * 60 / lineHeight
-        return Int(wordsPerLine * linesPerMinute)
+        return Int(linesPerMinute * wordsPerLine)
     }
 
     private var topOrbitalButtons: [OrbitalButton] {
