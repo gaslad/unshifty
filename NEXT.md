@@ -1,31 +1,20 @@
 # Next — LookLens Teleprompter
 
-**Open the rebuilt app and manually verify the circular lens/progress behavior.**
+**Live-check and tune the lens chrome and fade visuals in the running app.**
 
-**Intelligence:** Low
+**Intelligence:** Medium
 **Effort:** Low
 
 ## Why
-
-The latest app bundle has been rebuilt with a red circular lens/progress control. The key product behavior to verify is that the paused circle resizes the lens, and pressing Play hides the circle while a red dot leaves a circular trail until the script ending reaches the top of the lens.
+The code compiles and tests pass, but the latest changes are visual and interaction-heavy: circular background-colored fade, orbiting controls, WPM/font steppers, and the inline transport row. A live pass is the fastest way to catch crowding, opacity, and hit-target issues before committing or merging `tribal-ux`.
 
 ## How to start
-
-- Open `dist/LookLens Teleprompter.app`.
-- Confirm the paused lens shows a red circle instead of frame corners or a horizontal progress bar.
-- Drag the red circle outward/inward and confirm it resizes the lens.
-- Pinch on the red circle with a trackpad and confirm it scales the lens.
-- Press Play and confirm the red circle disappears.
-- Confirm the red dot appears, moves around the circle, and leaves a red trail as the script advances.
-- Change the background color/opacity controls and confirm the lens area and window background stay visually unified.
-- Watch several lines pass through the lens and confirm the center band stays straight/readable while the top and bottom lines tilt/scale/fade.
-- Toggle **Lock Lens Box** and confirm drag/pinch/handles stop resizing.
+- Run `swift run` from `/Users/gaston/Projects/looklens-teleprompter-app`.
+- Resize the lens small and large, then test WPM/font steppers, transport buttons, and orbiting icon buttons.
+- Change the background color, drag top/bottom fade bands, and inspect whether the fade blends without a rectangular box.
+- If needed, tune `fadeTintEdgeOpacity`, `fadeTintMidOpacity`, and `readoutBottomPadding`, then run `swift test`.
 
 ## Done when
-
-- The red circle is the visible paused resize affordance.
-- The playing state shows only the red dot/trail progress, not the full circle.
-- The lens area and window background use the same global background color/opacity.
-- Drag/pinch resizing affects only the circular lens control.
-- The app window remains independently resizable via normal macOS window edges/corners.
-- Any remaining confirmed lens interaction issue is reduced to one clear next task.
+- Fade shows no rectangular wash and blends with the selected background color.
+- Small-lens controls are clickable without crowding.
+- `swift test` passes after any tuning.

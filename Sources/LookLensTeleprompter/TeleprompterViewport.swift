@@ -5,10 +5,11 @@ struct TeleprompterViewport: View {
     @EnvironmentObject private var playback: PlaybackEngine
     @EnvironmentObject private var library: ScriptLibrary
     @EnvironmentObject private var lens: LensSettings
-    @State private var chromeVisible = true
-    @State private var lastPointerActivity = Date()
+    @EnvironmentObject private var chrome: ChromeVisibility
     @State private var dragResizeStart: CGSize?
     @State private var pinchResizeStart: CGSize?
+    @State private var fontPinchStart: Double?
+    @State private var scrubStart: CGFloat?
     @State private var isInlineEditing = false
     @State private var inlineEditorScrollOffset: CGFloat = 0
     @State private var inlineEditorInitialScrollOffset: CGFloat = 0
@@ -41,10 +42,16 @@ struct TeleprompterViewport: View {
                 .mask {
                     fadeMask
                 }
+                .overlay {
+                    fadeOverlay
+                }
                 .scaleEffect(
                     x: lens.mirrorHorizontal ? -1 : 1,
                     y: lens.mirrorVertical ? -1 : 1
                 )
+                .contentShape(Rectangle())
+                .simultaneousGesture(textPinchGesture)
+                .simultaneousGesture(textScrubGesture)
             }
 
             if !isInlineEditing {
@@ -64,7 +71,8 @@ struct TeleprompterViewport: View {
         }
         .frame(width: activeViewportSize.width, height: activeViewportSize.height)
         .accessibilityLabel("Centered teleprompter reading box")
-        .animation(.easeOut(duration: 0.22), value: chromeVisible)
+        .lensContextMenu()
+        .animation(.easeOut(duration: 0.22), value: chrome.isVisible)
         .onContinuousHover { phase in
             switch phase {
             case .active:
@@ -80,17 +88,6 @@ struct TeleprompterViewport: View {
                     beginInlineEditing(at: value.location)
                 }
         )
-        .task {
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(1))
-
-                guard Date().timeIntervalSince(lastPointerActivity) >= 5 else {
-                    continue
-                }
-
-                chromeVisible = false
-            }
-        }
         .onAppear {
             cachedTotalHeight = appearance.totalContentHeight(in: library.renderedLines)
             playback.configureResetOffset(resetAnchorOffset)
@@ -101,6 +98,9 @@ struct TeleprompterViewport: View {
         }
         .onChange(of: appearance.fontSize) {
             cachedTotalHeight = appearance.totalContentHeight(in: library.renderedLines)
+            playback.configureResetOffset(resetAnchorOffset)
+        }
+        .onChange(of: lensSize) {
             playback.configureResetOffset(resetAnchorOffset)
         }
         .onChange(of: playback.isPlaying) { _, isPlaying in
@@ -122,9 +122,11 @@ struct TeleprompterViewport: View {
 
     @ViewBuilder
     private func lensCircleOverlay(at date: Date) -> some View {
-        let diameter = min(lensSize.width, lensSize.height) * circleHUDScale
+        let lensDiameter = min(lensSize.width, lensSize.height)
+        let diameter = lensDiameter * circleHUDScale
         let dotSize: CGFloat = 12
         let radius = max(1, diameter / 2 - progressStroke.lineWidth / 2)
+        let resizeHandleOffset = radius * 0.72
         let progress = circularProgress(at: date)
         let angle = (progress * 360) - 90
         let radians = angle * .pi / 180
@@ -154,14 +156,18 @@ struct TeleprompterViewport: View {
                 Circle()
                     .stroke(.red, style: progressStroke)
                     .shadow(color: .red.opacity(0.60), radius: 5, x: 0, y: 0)
-                    .opacity((chromeVisible && !lens.lensLocked) ? 1 : 0)
+                    .opacity((chrome.isVisible && !lens.lensLocked) ? 1 : 0)
 
                 Circle()
                     .fill(.clear)
                     .contentShape(Circle())
-                    .simultaneousGesture(lensCircleDragResizeGesture(diameter: diameter))
                     .simultaneousGesture(lensCirclePinchResizeGesture(diameter: diameter))
-                    .allowsHitTesting(chromeVisible && !lens.lensLocked)
+                    .allowsHitTesting(chrome.isVisible && !lens.lensLocked)
+
+                if chrome.isVisible && !lens.lensLocked {
+                    lensResizeHandle(lensDiameter: lensDiameter)
+                        .offset(x: resizeHandleOffset, y: resizeHandleOffset)
+                }
             }
         }
         .frame(width: diameter, height: diameter)
@@ -186,8 +192,7 @@ struct TeleprompterViewport: View {
     }
 
     private func registerPointerActivity() {
-        lastPointerActivity = Date()
-        chromeVisible = true
+        chrome.register()
     }
 
     private func beginInlineEditing(at tapLocation: CGPoint) {
@@ -245,17 +250,37 @@ struct TeleprompterViewport: View {
         appearance.resetAnchorOffset(in: library.renderedLines, lensHeight: lensSize.height)
     }
 
-    private func lensCircleDragResizeGesture(diameter: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: 4)
+    private func lensResizeHandle(lensDiameter: CGFloat) -> some View {
+        ZStack {
+            Circle()
+                .fill(.black.opacity(0.80))
+                .frame(width: 28, height: 28)
+                .overlay {
+                    Circle()
+                        .stroke(.red.opacity(0.95), lineWidth: 2)
+                }
+
+            Image(systemName: "arrow.left.and.right")
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(.red)
+                .rotationEffect(.degrees(45))
+        }
+        .shadow(color: .red.opacity(0.50), radius: 4, x: 0, y: 0)
+        .contentShape(Rectangle())
+        .padding(10)
+        .help("Drag to resize the lens.")
+        .gesture(lensCircleDragResizeGesture(lensDiameter: lensDiameter))
+    }
+
+    private func lensCircleDragResizeGesture(lensDiameter: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 1)
             .onChanged { value in
                 guard !lens.lensLocked else { return }
-                let start = dragResizeStart ?? CGSize(width: diameter, height: diameter)
+                let start = dragResizeStart ?? CGSize(width: lensDiameter, height: lensDiameter)
                 dragResizeStart = start
 
-                let center = CGPoint(x: diameter / 2, y: diameter / 2)
-                let startDistance = distance(from: value.startLocation, to: center)
-                let currentDistance = distance(from: value.location, to: center)
-                resizeCircularLens(diameter: start.width + (currentDistance - startDistance) * 2)
+                let diagonalDelta = (value.translation.width + value.translation.height) * CGFloat(sqrt(2.0))
+                resizeCircularLens(diameter: start.width + diagonalDelta)
                 registerPointerActivity()
             }
             .onEnded { _ in
@@ -267,7 +292,8 @@ struct TeleprompterViewport: View {
         MagnificationGesture()
             .onChanged { scale in
                 guard !lens.lensLocked else { return }
-                let start = pinchResizeStart ?? CGSize(width: diameter, height: diameter)
+                let currentLensDiameter = diameter / circleHUDScale
+                let start = pinchResizeStart ?? CGSize(width: currentLensDiameter, height: currentLensDiameter)
                 pinchResizeStart = start
 
                 resizeCircularLens(diameter: start.width * scale)
@@ -276,6 +302,38 @@ struct TeleprompterViewport: View {
             .onEnded { _ in
                 pinchResizeStart = nil
             }
+    }
+
+    /// Pinch on the text body (outside the HUD ring) resizes the script font.
+    /// The HUD ring uses `simultaneousGesture` on a circular hit-region, so a
+    /// pinch starting inside the ring resizes the lens; a pinch on the bare
+    /// text resizes the font.
+    private var textPinchGesture: some Gesture {
+        MagnificationGesture()
+            .onChanged { scale in
+                if fontPinchStart == nil { fontPinchStart = appearance.fontSize }
+                let start = fontPinchStart ?? appearance.fontSize
+                let next = start * Double(scale)
+                appearance.fontSize = max(18, min(120, next))
+                registerPointerActivity()
+            }
+            .onEnded { _ in fontPinchStart = nil }
+    }
+
+    /// Click and drag on the text body to scrub through the script. Pulls the
+    /// content with the cursor 1:1 — drag down to rewind, drag up to fast
+    /// forward — so it feels like grabbing the page. The 10pt minimumDistance
+    /// keeps the existing double-tap-to-edit gesture intact.
+    private var textScrubGesture: some Gesture {
+        DragGesture(minimumDistance: 10, coordinateSpace: .local)
+            .onChanged { value in
+                if scrubStart == nil { scrubStart = playback.currentOffset(at: Date()) }
+                let start = scrubStart ?? 0
+                let scrubTranslation = value.translation.height * (lens.mirrorVertical ? -1 : 1)
+                playback.setOffset(start - scrubTranslation)
+                registerPointerActivity()
+            }
+            .onEnded { _ in scrubStart = nil }
     }
 
     private func resizeCircularLens(diameter: CGFloat) {
@@ -295,25 +353,14 @@ struct TeleprompterViewport: View {
     @ViewBuilder
     private var fadeMask: some View {
         if appearance.fadeEnabled {
-            // Gradient stop math: each edge has two transition stops sandwiching
-            // a "knee" at 40% of its depth (the original 0.08/0.92 values were
-            // 40% of the original 0.20/0.80 fully-opaque stops).
-            let top = max(0, min(0.9, appearance.topFadeDepth))
-            let bottom = max(0, min(0.9, appearance.bottomFadeDepth))
-            let topKnee = top * 0.4
-            let bottomKnee = 1 - bottom * 0.4
-            let topOpaqueStop = min(top, 1 - bottom)
-            let bottomStart = max(top, 1 - bottom)
-
             LinearGradient(
-                stops: [
-                    .init(color: .clear, location: 0),
-                    .init(color: .black.opacity(0.35), location: topKnee),
-                    .init(color: .black, location: topOpaqueStop),
-                    .init(color: .black, location: bottomStart),
-                    .init(color: .black.opacity(0.35), location: bottomKnee),
-                    .init(color: .clear, location: 1)
-                ],
+                stops: fadeGradientStops(
+                    topEdge: .clear,
+                    topMid: .black.opacity(0.35),
+                    center: .black,
+                    bottomMid: .black.opacity(0.35),
+                    bottomEdge: .clear
+                ),
                 startPoint: .top,
                 endPoint: .bottom
             )
@@ -348,6 +395,74 @@ struct TeleprompterViewport: View {
         .mask {
             fadeMask
         }
+        .overlay {
+            fadeOverlay
+        }
+    }
+
+    @ViewBuilder
+    private var fadeOverlay: some View {
+        if appearance.fadeEnabled {
+            Circle()
+                .fill(
+                    LinearGradient(
+                        stops: fadeGradientStops(
+                            topEdge: fadeTintColor.opacity(fadeTintEdgeOpacity),
+                            topMid: fadeTintColor.opacity(fadeTintMidOpacity),
+                            center: .clear,
+                            bottomMid: fadeTintColor.opacity(fadeTintMidOpacity),
+                            bottomEdge: fadeTintColor.opacity(fadeTintEdgeOpacity)
+                        ),
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+                .frame(width: fadeOverlayDiameter, height: fadeOverlayDiameter)
+                .allowsHitTesting(false)
+                .animation(.easeOut(duration: 0.12), value: appearance.fadePreviewActive)
+        }
+    }
+
+    private var fadeOverlayDiameter: CGFloat {
+        min(lensSize.width, lensSize.height) * circleHUDScale
+    }
+
+    private var fadeTintColor: Color {
+        appearance.backgroundColor
+    }
+
+    private var fadeTintEdgeOpacity: Double {
+        appearance.fadePreviewActive ? 0.55 : 0.30
+    }
+
+    private var fadeTintMidOpacity: Double {
+        appearance.fadePreviewActive ? 0.28 : 0.12
+    }
+
+    private func fadeGradientStops(
+        topEdge: Color,
+        topMid: Color,
+        center: Color,
+        bottomMid: Color,
+        bottomEdge: Color
+    ) -> [Gradient.Stop] {
+        // Each edge has a "knee" at 40% of its slider depth so the edge stays
+        // strongest near the boundary, then both ends taper into the middle.
+        let top = max(0, min(0.9, appearance.topFadeDepth))
+        let bottom = max(0, min(0.9, appearance.bottomFadeDepth))
+        let topKnee = top * 0.4
+        let bottomKnee = 1 - bottom * 0.4
+        let topOpaqueStop = min(top, 1 - bottom)
+        let bottomStart = max(top, 1 - bottom)
+
+        return [
+            .init(color: topEdge, location: 0),
+            .init(color: topMid, location: topKnee),
+            .init(color: center, location: topOpaqueStop),
+            .init(color: center, location: bottomStart),
+            .init(color: bottomMid, location: bottomKnee),
+            .init(color: bottomEdge, location: 1)
+        ]
     }
 
     private var inlineScriptBinding: Binding<String> {
@@ -362,7 +477,6 @@ struct TeleprompterViewport: View {
             }
         )
     }
-
     private var editTextFontSize: CGFloat { CGFloat(appearance.fontSize) }
     private var editTextLineHeight: CGFloat { editTextFontSize * 1.5 }
     private var editTextPadding: CGFloat { 16 }

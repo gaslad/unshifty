@@ -8,6 +8,7 @@ final class Appearance: ObservableObject {
     @Published var fontWeight: PromptFontWeight = .regular
     @Published var textAlignment: PromptTextAlignment = .center
     @Published var fadeEnabled = true
+    @Published var fadePreviewActive = false
     /// Fraction of the lens height occupied by the top fade-in band (0 = no fade
     /// on this edge, 0.9 = very gradual). Independent per edge so users can set
     /// a long top fade and a short bottom fade for stationary copy under camera.
@@ -86,16 +87,28 @@ final class Appearance: ObservableObject {
     }
 
     func resetAnchorOffset(in lines: [RenderedMarkdownLine], lensHeight: CGFloat) -> CGFloat {
-        guard let firstVisibleLine = lines.first(where: { line in
+        // Walk leading blanks, summing their rendered height + spacing so we
+        // know where the first visible line actually sits in the VStack.
+        var prefixHeight: CGFloat = 0
+        var foundFirstVisibleLine = false
+        for (index, line) in lines.enumerated() {
             if case .blank = line.style {
-                return false
+                if index > 0 { prefixHeight += lineSpacing }
+                prefixHeight += estimatedLineHeight(of: line)
+                continue
             }
-            return true
-        }) else {
-            return 0
+            if index > 0 { prefixHeight += lineSpacing }
+            foundFirstVisibleLine = true
+            break
         }
 
-        return min(lensHeight, estimatedLineHeight(of: firstVisibleLine))
+        guard foundFirstVisibleLine else { return 0 }
+
+        // ScriptScroller renders content at y = lensHeight - offset. Setting
+        // the reset offset to `lensHeight + prefixHeight` puts the first visible
+        // line's top edge at y = 0, so full rewind returns to the actual script
+        // start instead of a fade-dependent reading cue lower in the lens.
+        return lensHeight + prefixHeight
     }
 
     func playbackProgress(

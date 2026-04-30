@@ -6,6 +6,8 @@ struct LookLensTeleprompterApp: App {
     @StateObject private var playback = PlaybackEngine()
     @StateObject private var appearance = Appearance()
     @StateObject private var lens = LensSettings()
+    @StateObject private var chrome = ChromeVisibility()
+    @StateObject private var coachmarks = CoachmarksState()
     @StateObject private var globalHotkeys = GlobalHotkeyManager()
     @StateObject private var menuBar = MenuBarController()
     @StateObject private var remote = RemoteControlManager()
@@ -17,6 +19,8 @@ struct LookLensTeleprompterApp: App {
                 .environmentObject(playback)
                 .environmentObject(appearance)
                 .environmentObject(lens)
+                .environmentObject(chrome)
+                .environmentObject(coachmarks)
                 .environmentObject(globalHotkeys)
                 .environmentObject(menuBar)
                 .environmentObject(remote)
@@ -35,7 +39,7 @@ struct LookLensTeleprompterApp: App {
                     globalHotkeys.onReset = { [weak playback] in
                         playback?.resetScroll()
                     }
-                    menuBar.bind(playback: playback, lens: lens)
+                    menuBar.bind(playback: playback)
                     remote.onPlayPause = { [weak playback] in
                         playback?.togglePlayback()
                     }
@@ -75,5 +79,12 @@ struct LookLensTeleprompterApp: App {
         }
         .defaultSize(width: 880, height: 680)
         .windowToolbarStyle(.unified)
+
+        Settings {
+            PreferencesSheet()
+                .environmentObject(globalHotkeys)
+                .environmentObject(menuBar)
+                .environmentObject(remote)
+        }
     }
 }

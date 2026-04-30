@@ -6,13 +6,12 @@ struct ContentView: View {
     @EnvironmentObject private var lens: LensSettings
     @EnvironmentObject private var library: ScriptLibrary
     @EnvironmentObject private var playback: PlaybackEngine
+    @EnvironmentObject private var chrome: ChromeVisibility
+    @EnvironmentObject private var coachmarks: CoachmarksState
 
     var body: some View {
         GeometryReader { proxy in
-            let lensLimits = LensLimits(
-                width: max(260, proxy.size.width - 120),
-                height: max(120, proxy.size.height - 140)
-            )
+            let lensLimits = LensLimits.availableSize(in: proxy.size)
             let lensSize = CGSize(
                 width: min(max(lens.lensWidth, 220), lensLimits.width),
                 height: min(max(lens.lensHeight, 100), lensLimits.height)
@@ -29,10 +28,11 @@ struct ContentView: View {
                 )
                 .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
 
-                controlsLayer(
-                    lensLimits: lensLimits,
-                    maxPanelHeight: max(280, proxy.size.height - 48)
-                )
+                if !library.isInlineEditing {
+                    EdgeChromeOverlay(lensSize: lensSize)
+                        .frame(width: lensSize.width, height: lensSize.height)
+                        .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
+                }
 
                 if library.isInlineEditing {
                     VStack {
@@ -66,10 +66,20 @@ struct ContentView: View {
                     }
                     .allowsHitTesting(false)
                 }
+
+                if coachmarks.visible {
+                    FirstRunCoachmarks()
+                }
             }
+            .animation(.easeOut(duration: 0.22), value: coachmarks.visible)
             .background(
                 KeyboardEventMonitor { event in
                     handleKeyEvent(event)
+                }
+            )
+            .background(
+                ScrollWheelMonitor { event in
+                    handleScrollEvent(event)
                 }
             )
             .onDrop(of: [.fileURL], isTargeted: nil) { providers in
@@ -95,6 +105,32 @@ struct ContentView: View {
         return false
     }
 
+    /// Plain scroll over the lens scrubs playback position — the natural Mac
+    /// gesture for traversing a long document. Cmd+scroll adjusts speed.
+    private func handleScrollEvent(_ event: NSEvent) -> Bool {
+        guard !currentResponderIsTextEditing() else { return false }
+
+        let raw = event.scrollingDeltaY
+        guard raw != 0 else { return false }
+
+        if event.modifierFlags.contains(.command) {
+            // Trackpads emit fine-grained deltas in points; mouse wheels emit
+            // larger line-quantised deltas. The same pixelsPerUnit feels right
+            // for both because trackpad events arrive in rapid succession.
+            let pixelsPerUnit: Double = 4
+            playback.adjustSpeed(by: Double(raw) / pixelsPerUnit)
+        } else {
+            // Two-finger swipe / wheel scroll moves the script position. Sign
+            // matches a normal scroll view: fingers up (positive deltaY) →
+            // offset increases → script advances; fingers down → rewinds.
+            let current = playback.currentOffset(at: Date())
+            playback.setOffset(current + raw)
+        }
+
+        chrome.register()
+        return true
+    }
+
     private func handleDrop(providers: [NSItemProvider]) -> Bool {
         guard let provider = providers.first else { return false }
 
@@ -106,32 +142,6 @@ struct ContentView: View {
             }
         }
         return true
-    }
-
-    @ViewBuilder
-    private func controlsLayer(lensLimits: LensLimits, maxPanelHeight: CGFloat) -> some View {
-        VStack {
-            Spacer()
-
-            HStack(alignment: .bottom) {
-                if lens.controlsVisible {
-                    ControlOverlay(
-                        maxLensSize: CGSize(width: lensLimits.width, height: lensLimits.height),
-                        maxPanelHeight: maxPanelHeight
-                    )
-                } else {
-                    Button {
-                        lens.controlsVisible = true
-                    } label: {
-                        Label("Controls", systemImage: "slider.horizontal.3")
-                    }
-                    .buttonStyle(.borderedProminent)
-                }
-
-                Spacer()
-            }
-        }
-        .padding(24)
     }
 
     @ViewBuilder
@@ -154,4 +164,33 @@ struct ContentView: View {
 struct LensLimits {
     let width: CGFloat
     let height: CGFloat
+
+    static let maxWindowFraction: CGFloat = 0.85
+    private static let horizontalChromeReserve: CGFloat = 110
+    private static let verticalChromeReserve: CGFloat = 110
+
+    static func availableSize(in windowSize: CGSize) -> LensLimits {
+        LensLimits(
+            width: cappedDimension(
+                windowSize.width,
+                minimum: 260,
+                chromeReserve: horizontalChromeReserve
+            ),
+            height: cappedDimension(
+                windowSize.height,
+                minimum: 120,
+                chromeReserve: verticalChromeReserve
+            )
+        )
+    }
+
+    private static func cappedDimension(
+        _ windowDimension: CGFloat,
+        minimum: CGFloat,
+        chromeReserve: CGFloat
+    ) -> CGFloat {
+        let fractionCap = windowDimension * maxWindowFraction
+        let chromeSafeCap = windowDimension - chromeReserve * 2
+        return max(minimum, min(fractionCap, chromeSafeCap))
+    }
 }

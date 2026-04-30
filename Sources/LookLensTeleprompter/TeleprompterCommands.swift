@@ -73,11 +73,6 @@ struct TeleprompterCommands: Commands {
             }
             .keyboardShortcut("f", modifiers: [])
 
-            Button("Toggle Controls") {
-                lens.controlsVisible.toggle()
-            }
-            .keyboardShortcut("h", modifiers: [])
-
             Button("Reset Scroll") {
                 playback.resetScroll()
             }

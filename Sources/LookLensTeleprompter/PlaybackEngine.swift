@@ -12,6 +12,7 @@ final class PlaybackEngine: ObservableObject {
     private var accumulatedOffset: CGFloat = 0
     private var resetOffset: CGFloat = 0
     private var playbackStartDate: Date?
+    private var countdownArmed = false
     private var cancellables = Set<AnyCancellable>()
 
     init() {
@@ -42,21 +43,18 @@ final class PlaybackEngine: ObservableObject {
             playbackStartDate = nil
             isPlaying = false
         } else {
-            // Countdown is for the initial start of a take (or after Reset). Resuming
-            // from a mid-script pause should begin immediately so the talent doesn't
-            // sit through another 3-second lead-in every time they tap Space.
-            let isFromStart = abs(accumulatedOffset - resetOffset) < 0.5
-            let leadIn = (isFromStart && countdownEnabled) ? max(0, countdownSeconds) : 0
+            let leadIn = consumeCountdownLeadIn()
             playbackStartDate = leadIn > 0 ? date.addingTimeInterval(TimeInterval(leadIn)) : date
             isPlaying = true
         }
     }
 
-    func resetScroll(at date: Date = Date()) {
+    func resetScroll(at date: Date = Date(), armsCountdown: Bool = false) {
         objectWillChange.send()
         accumulatedOffset = resetOffset
+        countdownArmed = armsCountdown
         if isPlaying {
-            let leadIn = countdownEnabled ? max(0, countdownSeconds) : 0
+            let leadIn = consumeCountdownLeadIn()
             playbackStartDate = leadIn > 0 ? date.addingTimeInterval(TimeInterval(leadIn)) : date
         } else {
             playbackStartDate = nil
@@ -97,6 +95,7 @@ final class PlaybackEngine: ObservableObject {
     func nudge(by delta: CGFloat, at date: Date = Date()) {
         let current = currentOffset(at: date)
         accumulatedOffset = max(0, current + delta)
+        countdownArmed = false
         if isPlaying {
             playbackStartDate = date
         }
@@ -104,6 +103,7 @@ final class PlaybackEngine: ObservableObject {
 
     func setOffset(_ offset: CGFloat, at date: Date = Date()) {
         accumulatedOffset = max(0, offset)
+        countdownArmed = false
         if isPlaying {
             playbackStartDate = date
         }
@@ -119,5 +119,15 @@ final class PlaybackEngine: ObservableObject {
         static let speed = "playback.speed"
         static let countdownEnabled = "playback.countdownEnabled"
         static let countdownSeconds = "playback.countdownSeconds"
+    }
+
+    private func consumeCountdownLeadIn() -> Int {
+        guard countdownArmed, countdownEnabled else {
+            countdownArmed = false
+            return 0
+        }
+
+        countdownArmed = false
+        return max(0, countdownSeconds)
     }
 }

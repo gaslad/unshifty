@@ -22,7 +22,7 @@ final class PlaybackEngineTests: XCTestCase {
 
     // MARK: - Countdown gating regression
 
-    func testTogglePlaybackFiresCountdownOnInitialPlay() {
+    func testTogglePlaybackSkipsCountdownUntilFullRewindArmsIt() {
         let engine = PlaybackEngine()
         engine.countdownEnabled = true
         engine.countdownSeconds = 3
@@ -31,20 +31,31 @@ final class PlaybackEngineTests: XCTestCase {
         engine.togglePlayback(at: t0)
 
         XCTAssertTrue(engine.isPlaying)
+        XCTAssertNil(engine.countdownRemaining(at: t0))
+    }
 
-        // During the lead-in, countdownRemaining returns a positive count.
+    func testFullRewindArmsCountdownForNextPlay() {
+        let engine = PlaybackEngine()
+        engine.countdownEnabled = true
+        engine.countdownSeconds = 3
+
+        let t0 = Date()
+        engine.resetScroll(at: t0, armsCountdown: true)
+        engine.togglePlayback(at: t0)
+
         XCTAssertNotNil(engine.countdownRemaining(at: t0))
         XCTAssertEqual(engine.countdownRemaining(at: t0), 3)
     }
 
     func testTogglePlaybackResumeSkipsCountdown_regression() {
         // Wave 2 review fix: after pause-then-resume mid-script, countdown
-        // should NOT re-fire — that's only for the initial start / post-reset.
+        // should NOT re-fire. Countdown is now only armed by full rewind.
         let engine = PlaybackEngine()
         engine.countdownEnabled = true
         engine.countdownSeconds = 3
 
         let t0 = Date()
+        engine.resetScroll(at: t0, armsCountdown: true)
         engine.togglePlayback(at: t0)            // start (with countdown)
 
         // Walk forward past the countdown so accumulatedOffset advances.
@@ -61,21 +72,49 @@ final class PlaybackEngineTests: XCTestCase {
                      "Countdown re-fired on resume — bug from before the Wave 2 review fix")
     }
 
-    func testTogglePlaybackAfterResetFiresCountdown() {
+    func testTogglePlaybackAfterPlainResetSkipsCountdown() {
+        let engine = PlaybackEngine()
+        engine.countdownEnabled = true
+        engine.countdownSeconds = 2
+
+        let t0 = Date()
+        engine.resetScroll(at: t0, armsCountdown: true)
+        engine.togglePlayback(at: t0)
+        let t1 = t0.addingTimeInterval(5)
+        engine.togglePlayback(at: t1) // pause mid-script
+        engine.resetScroll(at: t1)    // plain reset -> accumulatedOffset goes back to 0
+
+        // Now play again -> countdown should not fire unless full rewind armed it.
+        let t2 = t1.addingTimeInterval(1)
+        engine.togglePlayback(at: t2)
+        XCTAssertNil(engine.countdownRemaining(at: t2))
+    }
+
+    func testFullRewindWhilePlayingShowsCountdown() {
         let engine = PlaybackEngine()
         engine.countdownEnabled = true
         engine.countdownSeconds = 2
 
         let t0 = Date()
         engine.togglePlayback(at: t0)
-        let t1 = t0.addingTimeInterval(5)
-        engine.togglePlayback(at: t1) // pause mid-script
-        engine.resetScroll(at: t1)    // reset → accumulatedOffset goes back to 0
+        let t1 = t0.addingTimeInterval(1)
+        engine.resetScroll(at: t1, armsCountdown: true)
 
-        // Now play again — countdown SHOULD fire because we're starting from 0.
-        let t2 = t1.addingTimeInterval(1)
-        engine.togglePlayback(at: t2)
-        XCTAssertNotNil(engine.countdownRemaining(at: t2))
+        XCTAssertTrue(engine.isPlaying)
+        XCTAssertEqual(engine.countdownRemaining(at: t1), 2)
+    }
+
+    func testScrollClearsArmedCountdown() {
+        let engine = PlaybackEngine()
+        engine.countdownEnabled = true
+        engine.countdownSeconds = 2
+
+        let t0 = Date()
+        engine.resetScroll(at: t0, armsCountdown: true)
+        engine.setOffset(24, at: t0)
+        engine.togglePlayback(at: t0)
+
+        XCTAssertNil(engine.countdownRemaining(at: t0))
     }
 
     func testResetScrollUsesConfiguredResetOffset() {
@@ -135,6 +174,7 @@ final class PlaybackEngineTests: XCTestCase {
         engine.speed = 100
 
         let t0 = Date()
+        engine.resetScroll(at: t0, armsCountdown: true)
         engine.togglePlayback(at: t0)
         // During the 3s lead-in, offset should be 0.
         XCTAssertEqual(engine.currentOffset(at: t0.addingTimeInterval(1.0)), 0, accuracy: 0.001)

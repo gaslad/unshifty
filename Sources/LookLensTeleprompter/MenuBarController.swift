@@ -18,7 +18,6 @@ final class MenuBarController: NSObject, ObservableObject {
     }
 
     private weak var playback: PlaybackEngine?
-    private weak var lens: LensSettings?
 
     private var statusItem: NSStatusItem?
     private var playbackCancellables: Set<AnyCancellable> = []
@@ -26,17 +25,16 @@ final class MenuBarController: NSObject, ObservableObject {
     private static let enabledKey = "menuBar.enabled"
 
     override init() {
-        // Load preference but defer install — callers bind() the playback /
-        // lens references in .onAppear, so installing here would create a menu
+        // Load preference but defer install — callers bind() the playback
+        // reference in .onAppear, so installing here would create a menu
         // that can't dispatch yet. `restoreIfEnabled()` flips the switch once
         // wiring is complete.
         self.enabled = Persistence.read(Self.enabledKey, default: false)
         super.init()
     }
 
-    func bind(playback: PlaybackEngine, lens: LensSettings) {
+    func bind(playback: PlaybackEngine) {
         self.playback = playback
-        self.lens = lens
 
         if enabled {
             // Re-subscribe to the new playback's publishers if we re-bind after
@@ -114,8 +112,7 @@ final class MenuBarController: NSObject, ObservableObject {
     @objc private func handleSlower() { playback?.adjustSpeed(by: -8) }
     @objc private func handleFaster() { playback?.adjustSpeed(by: 8) }
 
-    @objc private func handleShowControls() {
-        lens?.controlsVisible = true
+    @objc private func handleBringForward() {
         NSApp.activate(ignoringOtherApps: true)
     }
 }
@@ -166,8 +163,8 @@ extension MenuBarController: NSMenuDelegate {
         menu.addItem(.separator())
 
         let showItem = NSMenuItem(
-            title: "Show Controls & Bring Forward",
-            action: #selector(handleShowControls),
+            title: "Bring to Front",
+            action: #selector(handleBringForward),
             keyEquivalent: ""
         )
         showItem.target = self

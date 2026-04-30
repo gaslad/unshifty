@@ -5,10 +5,7 @@ import SwiftUI
 final class LensSettings: ObservableObject {
     @Published var lensWidth: Double = 220
     @Published var lensHeight: Double = 220
-    /// Always reset to true on relaunch. The user expects controls visible when
-    /// they bring the app back up — hiding controls is a per-take action.
-    @Published var controlsVisible = true
-    /// Also per-session. Persisting overlay mode makes the app relaunch as a
+    /// Per-session. Persisting overlay mode makes the app relaunch as a
     /// screen-sized floating surface, which feels like the normal window is
     /// stuck and cannot be resized.
     @Published var overlayMode = false
@@ -24,9 +21,6 @@ final class LensSettings: ObservableObject {
     }
 
     var clickThroughActive: Bool {
-        // Keep the visible "Controls" affordance clickable. If the whole window
-        // ignores mouse events while controls are hidden, the user has to know
-        // the H shortcut or use the menu bar to recover.
         false
     }
 
