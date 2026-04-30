@@ -23,8 +23,11 @@ struct EdgeChromeOverlay: View {
     @State private var topFadeStart: Double?
     @State private var bottomFadeStart: Double?
     @State private var positionStart: CGFloat?
-    @State private var speedReadoutDeadline: Date?
+    @State private var liveReadoutDeadline: Date?
+    @State private var liveReadoutKind: LiveReadoutKind = .speed
     @State private var bandHintActive = false
+
+    private enum LiveReadoutKind { case speed, font }
 
     private let edgeThickness: CGFloat = 24
     private let orbitalButtonDiameter: CGFloat = 30
@@ -33,8 +36,8 @@ struct EdgeChromeOverlay: View {
         ZStack {
             edgeBands
             corners
-            if let deadline = speedReadoutDeadline, Date() < deadline {
-                liveSpeedReadout
+            if let deadline = liveReadoutDeadline, Date() < deadline {
+                liveLensReadout
             }
         }
         .frame(width: lensSize.width, height: lensSize.height)
@@ -52,10 +55,10 @@ struct EdgeChromeOverlay: View {
                 bandHintActive = false
             }
         }
-        .task(id: speedReadoutDeadline) {
-            guard speedReadoutDeadline != nil else { return }
+        .task(id: liveReadoutDeadline) {
+            guard liveReadoutDeadline != nil else { return }
             try? await Task.sleep(for: .seconds(0.6))
-            speedReadoutDeadline = nil
+            liveReadoutDeadline = nil
         }
     }
 
@@ -237,22 +240,20 @@ struct EdgeChromeOverlay: View {
 
     @ViewBuilder
     private var speedOrbitals: some View {
-        orbitalIconButton(angle: 165, symbol: "tortoise.fill", label: "Decrease speed") {
+        orbitalIconButton(angle: 160, symbol: "tortoise.fill", label: "Decrease speed") {
             adjustSpeed(by: -5)
         }
-        orbitalReadout(text: "\(estimatedWPM) WPM", label: "Words per minute", angle: 145)
-        orbitalIconButton(angle: 125, symbol: "hare.fill", label: "Increase speed") {
+        orbitalIconButton(angle: 130, symbol: "hare.fill", label: "Increase speed") {
             adjustSpeed(by: 5)
         }
     }
 
     @ViewBuilder
     private var fontOrbitals: some View {
-        orbitalIconButton(angle: 55, symbol: "textformat.size.smaller", label: "Decrease font size") {
+        orbitalIconButton(angle: 50, symbol: "textformat.size.smaller", label: "Decrease font size") {
             adjustFontSize(by: -2)
         }
-        orbitalReadout(text: "\(Int(appearance.fontSize)) pt", label: "Font size", angle: 35)
-        orbitalIconButton(angle: 15, symbol: "textformat.size.larger", label: "Increase font size") {
+        orbitalIconButton(angle: 20, symbol: "textformat.size.larger", label: "Increase font size") {
             adjustFontSize(by: 2)
         }
     }
@@ -278,18 +279,6 @@ struct EdgeChromeOverlay: View {
         .help(label)
         .accessibilityLabel(label)
         .position(orbitalPosition(for: angle))
-    }
-
-    private func orbitalReadout(text: String, label: String, angle: Double) -> some View {
-        Text(text)
-            .font(.caption.monospacedDigit())
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(.thinMaterial, in: Capsule())
-            .accessibilityLabel(label)
-            .allowsHitTesting(false)
-            .position(orbitalPosition(for: angle))
     }
 
     private func orbitalButton(_ button: OrbitalButton) -> some View {
@@ -330,14 +319,24 @@ struct EdgeChromeOverlay: View {
         .accessibilityLabel(label)
     }
 
-    // MARK: Live speed readout (visible for 0.6s after each WPM stepper tap)
+    // MARK: Live readout (visible for 0.6s after each speed/font stepper tap)
 
-    private var liveSpeedReadout: some View {
-        VStack(spacing: 0) {
-            Text("\(estimatedWPM)")
+    private var liveLensReadout: some View {
+        let value: Int
+        let unit: String
+        switch liveReadoutKind {
+        case .speed:
+            value = estimatedWPM
+            unit = "WPM"
+        case .font:
+            value = Int(appearance.fontSize)
+            unit = "pt"
+        }
+        return VStack(spacing: 0) {
+            Text("\(value)")
                 .font(.system(size: 80, weight: .bold, design: .rounded))
                 .monospacedDigit()
-            Text("WPM")
+            Text(unit)
                 .font(.system(size: 18, weight: .semibold, design: .rounded))
                 .foregroundStyle(.secondary)
         }
@@ -352,13 +351,19 @@ struct EdgeChromeOverlay: View {
 
     private func adjustSpeed(by delta: Double) {
         playback.setSpeed(playback.speed + delta)
-        speedReadoutDeadline = Date().addingTimeInterval(0.6)
-        chrome.register()
+        flashReadout(.speed)
     }
 
     private func adjustFontSize(by delta: Double) {
         let next = max(18, min(120, appearance.fontSize + delta))
         appearance.fontSize = next
+        flashReadout(.font)
+    }
+
+    private func flashReadout(_ kind: LiveReadoutKind) {
+        liveReadoutKind = kind
+        liveReadoutDeadline = Date().addingTimeInterval(0.6)
+        chrome.register()
     }
 
     private var estimatedWPM: Int {
