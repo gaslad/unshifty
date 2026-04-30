@@ -9,6 +9,7 @@ struct TeleprompterViewport: View {
     @State private var dragResizeStart: CGSize?
     @State private var pinchResizeStart: CGSize?
     @State private var fontPinchStart: Double?
+    @State private var scrubStart: CGFloat?
     @State private var isInlineEditing = false
     @State private var inlineEditorScrollOffset: CGFloat = 0
     @State private var inlineEditorInitialScrollOffset: CGFloat = 0
@@ -47,6 +48,7 @@ struct TeleprompterViewport: View {
                 )
                 .contentShape(Rectangle())
                 .simultaneousGesture(textPinchGesture)
+                .simultaneousGesture(textScrubGesture)
             }
 
             if !isInlineEditing {
@@ -330,6 +332,21 @@ struct TeleprompterViewport: View {
                 registerPointerActivity()
             }
             .onEnded { _ in fontPinchStart = nil }
+    }
+
+    /// Click and drag on the text body to scrub through the script. Pulls the
+    /// content with the cursor 1:1 — drag down to rewind, drag up to fast
+    /// forward — so it feels like grabbing the page. The 10pt minimumDistance
+    /// keeps the existing double-tap-to-edit gesture intact.
+    private var textScrubGesture: some Gesture {
+        DragGesture(minimumDistance: 10, coordinateSpace: .local)
+            .onChanged { value in
+                if scrubStart == nil { scrubStart = playback.currentOffset(at: Date()) }
+                let start = scrubStart ?? 0
+                playback.setOffset(start - value.translation.height)
+                registerPointerActivity()
+            }
+            .onEnded { _ in scrubStart = nil }
     }
 
     private func resizeCircularLens(diameter: CGFloat) {

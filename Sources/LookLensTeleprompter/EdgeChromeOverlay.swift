@@ -208,6 +208,8 @@ struct EdgeChromeOverlay: View {
             HStack(alignment: .bottom) {
                 bottomLeftCluster
                 Spacer(minLength: 0)
+                transportCluster
+                Spacer(minLength: 0)
                 bottomRightCluster
             }
         }
@@ -284,6 +286,26 @@ struct EdgeChromeOverlay: View {
         .help("Drag the right edge of the lens to scrub speed live.")
     }
 
+    private var transportCluster: some View {
+        clusterChip {
+            iconButton(symbol: "backward.fill", label: "Back a page") {
+                playback.nudge(by: -CGFloat(appearance.fontSize) * 8)
+            }
+            iconButton(symbol: "backward.end.fill", label: "Reset to start") {
+                playback.resetScroll()
+            }
+            iconButton(
+                symbol: playback.isPlaying ? "pause.fill" : "play.fill",
+                label: playback.isPlaying ? "Pause" : "Play"
+            ) {
+                playback.togglePlayback()
+            }
+            iconButton(symbol: "forward.fill", label: "Forward a page") {
+                playback.nudge(by: CGFloat(appearance.fontSize) * 8)
+            }
+        }
+    }
+
     private var bottomRightCluster: some View {
         HStack(spacing: 8) {
             if hoveringBottomRight {
@@ -339,6 +361,27 @@ struct EdgeChromeOverlay: View {
             Image(systemName: symbol)
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(isOn ? Color.accentColor : .secondary)
+                .frame(width: 22, height: 22)
+        }
+        .buttonStyle(.plain)
+        .help(label)
+        .accessibilityLabel(label)
+    }
+
+    /// Action button (no on/off state). Used for the transport cluster where
+    /// each tap fires an action rather than toggling state.
+    private func iconButton(
+        symbol: String,
+        label: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button {
+            action()
+            chrome.register()
+        } label: {
+            Image(systemName: symbol)
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(Color.primary)
                 .frame(width: 22, height: 22)
         }
         .buttonStyle(.plain)
