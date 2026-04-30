@@ -302,7 +302,8 @@ struct TeleprompterViewport: View {
             .onChanged { value in
                 if scrubStart == nil { scrubStart = playback.currentOffset(at: Date()) }
                 let start = scrubStart ?? 0
-                playback.setOffset(start - value.translation.height)
+                let scrubTranslation = value.translation.height * (lens.mirrorVertical ? -1 : 1)
+                playback.setOffset(start - scrubTranslation)
                 registerPointerActivity()
             }
             .onEnded { _ in scrubStart = nil }
