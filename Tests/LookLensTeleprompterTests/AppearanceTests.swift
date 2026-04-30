@@ -11,14 +11,27 @@ final class AppearanceTests: XCTestCase {
         }
     }
 
-    func testResetAnchorOffsetLandsFirstLineAtLensBottom() {
+    func testResetAnchorOffsetLandsFirstLineAtLensTopWithoutFade() {
         let appearance = Appearance()
         appearance.fadeEnabled = false
+
+        let anchor = appearance.resetAnchorOffset(in: [headingFixture()], lensHeight: 600)
+
+        // No prefix, no fade pad → first line top at lens top: offset = lensHeight.
+        XCTAssertEqual(anchor, 600, accuracy: 0.001)
+    }
+
+    func testResetAnchorOffsetSubtractsTopFadeBand() {
+        let appearance = Appearance()
+        appearance.fadeEnabled = true
+        appearance.topFadeDepth = 0.20
         let heading = headingFixture()
 
         let anchor = appearance.resetAnchorOffset(in: [heading], lensHeight: 600)
 
-        XCTAssertEqual(anchor, appearance.estimatedLineHeight(of: heading), accuracy: 0.001)
+        // Top fade pushes the first line below the fade band:
+        //   offset = lensHeight - topFadePadding = 600 - 120 = 480.
+        XCTAssertEqual(anchor, 480, accuracy: 0.001)
     }
 
     func testResetAnchorOffsetAccountsForLeadingBlankPrefix() {
@@ -30,9 +43,10 @@ final class AppearanceTests: XCTestCase {
 
         let anchor = appearance.resetAnchorOffset(in: lines, lensHeight: 600)
 
+        // Prefix shifts the anchor up by (blankHeight + lineSpacing) so the
+        // first visible line still lands at the lens top.
         let blankHeight = appearance.estimatedLineHeight(of: blank)
-        let lineHeight = appearance.estimatedLineHeight(of: heading)
-        let expected = lineHeight + blankHeight + appearance.lineSpacing
+        let expected = 600 + blankHeight + appearance.lineSpacing
         XCTAssertEqual(anchor, expected, accuracy: 0.001)
     }
 
@@ -40,16 +54,18 @@ final class AppearanceTests: XCTestCase {
         let appearance = Appearance()
         appearance.fadeEnabled = true
         appearance.bottomFadeDepth = 0.40
+        appearance.topFadeDepth = 0
         let heading = headingFixture()
 
         let anchor = appearance.resetAnchorOffset(in: [heading], lensHeight: 600)
 
-        XCTAssertEqual(anchor, appearance.estimatedLineHeight(of: heading), accuracy: 0.001)
+        XCTAssertEqual(anchor, 600, accuracy: 0.001)
     }
 
-    func testResetAnchorOffsetCapsAtLensHeightPlusPrefix() {
+    func testResetAnchorOffsetClampsTallLineToLensHeight() {
         let appearance = Appearance()
         appearance.fontSize = 400
+        appearance.fadeEnabled = false
 
         let anchor = appearance.resetAnchorOffset(in: [headingFixture()], lensHeight: 600)
 

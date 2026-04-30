@@ -88,8 +88,7 @@ final class Appearance: ObservableObject {
 
     func resetAnchorOffset(in lines: [RenderedMarkdownLine], lensHeight: CGFloat) -> CGFloat {
         // Walk leading blanks, summing their rendered height + spacing so we
-        // know where the first visible line actually sits in the VStack —
-        // otherwise leading whitespace pushes the title above the lens.
+        // know where the first visible line actually sits in the VStack.
         var prefixHeight: CGFloat = 0
         var firstVisibleLine: RenderedMarkdownLine?
         for (index, line) in lines.enumerated() {
@@ -105,14 +104,18 @@ final class Appearance: ObservableObject {
 
         guard let firstVisibleLine else { return 0 }
 
-        // Land the first visible line near the bottom of the lens so the
-        // title approaches from below as playback starts — classic
-        // teleprompter starting cue. ScriptScroller renders the content
-        // VStack at y = lensHeight - offset, so `lineHeight + prefixHeight`
-        // places the first line's bottom edge at the lens bottom.
+        // Land the first visible line at the top of the lens (just under
+        // any top-fade band) so rewind returns to the actual start of the
+        // script — title clearly visible, read top-to-bottom as the script
+        // scrolls up. ScriptScroller renders content at y = lensHeight -
+        // offset, so an offset of `lensHeight + prefixHeight` puts the
+        // first visible line's top edge at y = 0; subtracting the top-fade
+        // pad nudges it just below the fade band so it isn't fading out
+        // when the reader sees it.
         let lineHeight = estimatedLineHeight(of: firstVisibleLine)
-        let anchor = lineHeight + prefixHeight
-        return min(lensHeight + prefixHeight, anchor)
+        let topFadePadding = fadeEnabled ? CGFloat(topFadeDepth) * lensHeight : 0
+        let anchor = lensHeight + prefixHeight - topFadePadding
+        return min(lensHeight + prefixHeight, max(lineHeight + prefixHeight, anchor))
     }
 
     func playbackProgress(
