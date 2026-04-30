@@ -370,11 +370,11 @@ struct EdgeChromeOverlay: View {
     private var estimatedWPM: Int {
         // Rate at which text scrolls past the reader, independent of lens
         // width — resizing the lens changes wrapping, not reading pace.
-        // Assumes ~5 words per visible line, which matches a comfortable
-        // teleprompter column at typical font proportions.
+        // Assumes ~7 words per visible line, calibrated against the actual
+        // scroll feel at default speed.
         let lineHeight = 1.2 * appearance.fontSize
         guard lineHeight > 0 else { return 0 }
-        let wordsPerLine = 5.0
+        let wordsPerLine = 7.0
         let linesPerMinute = playback.speed * 60 / lineHeight
         return Int(linesPerMinute * wordsPerLine)
     }
