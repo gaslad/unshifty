@@ -42,6 +42,9 @@ struct TeleprompterViewport: View {
                 .mask {
                     fadeMask
                 }
+                .overlay {
+                    fadeOverlay
+                }
                 .scaleEffect(
                     x: lens.mirrorHorizontal ? -1 : 1,
                     y: lens.mirrorVertical ? -1 : 1
@@ -125,6 +128,7 @@ struct TeleprompterViewport: View {
         let diameter = min(lensSize.width, lensSize.height) * circleHUDScale
         let dotSize: CGFloat = 12
         let radius = max(1, diameter / 2 - progressStroke.lineWidth / 2)
+        let resizeHandleOffset = radius * 0.72
         let progress = circularProgress(at: date)
         let angle = (progress * 360) - 90
         let radians = angle * .pi / 180
@@ -162,6 +166,11 @@ struct TeleprompterViewport: View {
                     .simultaneousGesture(lensCircleDragResizeGesture(diameter: diameter))
                     .simultaneousGesture(lensCirclePinchResizeGesture(diameter: diameter))
                     .allowsHitTesting(chrome.isVisible && !lens.lensLocked)
+
+                if chrome.isVisible && !lens.lensLocked {
+                    lensResizeHandle(diameter: diameter)
+                        .offset(x: resizeHandleOffset, y: resizeHandleOffset)
+                }
             }
         }
         .frame(width: diameter, height: diameter)
@@ -242,6 +251,28 @@ struct TeleprompterViewport: View {
 
     private var resetAnchorOffset: CGFloat {
         appearance.resetAnchorOffset(in: library.renderedLines, lensHeight: lensSize.height)
+    }
+
+    private func lensResizeHandle(diameter: CGFloat) -> some View {
+        ZStack {
+            Circle()
+                .fill(.black.opacity(0.80))
+                .frame(width: 28, height: 28)
+                .overlay {
+                    Circle()
+                        .stroke(.red.opacity(0.95), lineWidth: 2)
+                }
+
+            Image(systemName: "arrow.left.and.right")
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(.red)
+                .rotationEffect(.degrees(45))
+        }
+        .shadow(color: .red.opacity(0.50), radius: 4, x: 0, y: 0)
+        .contentShape(Rectangle())
+        .padding(10)
+        .help("Drag to resize the lens.")
+        .gesture(lensCircleDragResizeGesture(diameter: diameter))
     }
 
     private func lensCircleDragResizeGesture(diameter: CGFloat) -> some Gesture {
@@ -326,25 +357,14 @@ struct TeleprompterViewport: View {
     @ViewBuilder
     private var fadeMask: some View {
         if appearance.fadeEnabled {
-            // Gradient stop math: each edge has two transition stops sandwiching
-            // a "knee" at 40% of its depth (the original 0.08/0.92 values were
-            // 40% of the original 0.20/0.80 fully-opaque stops).
-            let top = max(0, min(0.9, appearance.topFadeDepth))
-            let bottom = max(0, min(0.9, appearance.bottomFadeDepth))
-            let topKnee = top * 0.4
-            let bottomKnee = 1 - bottom * 0.4
-            let topOpaqueStop = min(top, 1 - bottom)
-            let bottomStart = max(top, 1 - bottom)
-
             LinearGradient(
-                stops: [
-                    .init(color: .clear, location: 0),
-                    .init(color: .black.opacity(0.35), location: topKnee),
-                    .init(color: .black, location: topOpaqueStop),
-                    .init(color: .black, location: bottomStart),
-                    .init(color: .black.opacity(0.35), location: bottomKnee),
-                    .init(color: .clear, location: 1)
-                ],
+                stops: fadeGradientStops(
+                    topEdge: .clear,
+                    topMid: .black.opacity(0.35),
+                    center: .black,
+                    bottomMid: .black.opacity(0.35),
+                    bottomEdge: .clear
+                ),
                 startPoint: .top,
                 endPoint: .bottom
             )
@@ -379,6 +399,74 @@ struct TeleprompterViewport: View {
         .mask {
             fadeMask
         }
+        .overlay {
+            fadeOverlay
+        }
+    }
+
+    @ViewBuilder
+    private var fadeOverlay: some View {
+        if appearance.fadeEnabled {
+            Circle()
+                .fill(
+                    LinearGradient(
+                        stops: fadeGradientStops(
+                            topEdge: fadeTintColor.opacity(fadeTintEdgeOpacity),
+                            topMid: fadeTintColor.opacity(fadeTintMidOpacity),
+                            center: .clear,
+                            bottomMid: fadeTintColor.opacity(fadeTintMidOpacity),
+                            bottomEdge: fadeTintColor.opacity(fadeTintEdgeOpacity)
+                        ),
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+                .frame(width: fadeOverlayDiameter, height: fadeOverlayDiameter)
+                .allowsHitTesting(false)
+                .animation(.easeOut(duration: 0.12), value: appearance.fadePreviewActive)
+        }
+    }
+
+    private var fadeOverlayDiameter: CGFloat {
+        min(lensSize.width, lensSize.height) * circleHUDScale
+    }
+
+    private var fadeTintColor: Color {
+        appearance.backgroundColor
+    }
+
+    private var fadeTintEdgeOpacity: Double {
+        appearance.fadePreviewActive ? 0.55 : 0.30
+    }
+
+    private var fadeTintMidOpacity: Double {
+        appearance.fadePreviewActive ? 0.28 : 0.12
+    }
+
+    private func fadeGradientStops(
+        topEdge: Color,
+        topMid: Color,
+        center: Color,
+        bottomMid: Color,
+        bottomEdge: Color
+    ) -> [Gradient.Stop] {
+        // Each edge has a "knee" at 40% of its slider depth so the edge stays
+        // strongest near the boundary, then both ends taper into the middle.
+        let top = max(0, min(0.9, appearance.topFadeDepth))
+        let bottom = max(0, min(0.9, appearance.bottomFadeDepth))
+        let topKnee = top * 0.4
+        let bottomKnee = 1 - bottom * 0.4
+        let topOpaqueStop = min(top, 1 - bottom)
+        let bottomStart = max(top, 1 - bottom)
+
+        return [
+            .init(color: topEdge, location: 0),
+            .init(color: topMid, location: topKnee),
+            .init(color: center, location: topOpaqueStop),
+            .init(color: center, location: bottomStart),
+            .init(color: bottomMid, location: bottomKnee),
+            .init(color: bottomEdge, location: 1)
+        ]
     }
 
     private var inlineScriptBinding: Binding<String> {
@@ -393,7 +481,6 @@ struct TeleprompterViewport: View {
             }
         )
     }
-
     private var editTextFontSize: CGFloat { CGFloat(appearance.fontSize) }
     private var editTextLineHeight: CGFloat { editTextFontSize * 1.5 }
     private var editTextPadding: CGFloat { 16 }

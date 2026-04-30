@@ -17,3 +17,5 @@
 2026-04-29T18:49 | codex | looklens-teleprompter-app | halved progress marker size and added center-flat cinematic text perspective
 2026-04-29T19:18 | codex | looklens-teleprompter-app | replaced lens resize dots with red camera corners and made lens background global
 2026-04-29T20:10 | codex | looklens-teleprompter-app | replaced lens frame and linear HUD with circular resize/progress control
+2026-04-30T10:35 | claude | looklens-teleprompter-app | shipped tribal-ux: replaced 320pt settings panel with edge chrome + right-click menu + scroll/drag scrubbing + coachmarks
+2026-04-30T12:44 | codex | looklens-teleprompter-app | refined compact lens controls and background-colored fade

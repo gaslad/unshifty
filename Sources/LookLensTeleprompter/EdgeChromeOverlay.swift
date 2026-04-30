@@ -1,11 +1,12 @@
 import SwiftUI
 
-/// Lens-edge control surface that replaces the bottom-left settings panel.
+/// Lens-edge control surface that keeps its controls orbiting just outside the
+/// reading circle so the text area stays clear even as the lens shrinks.
 ///
-/// The four corners host icon clusters (mirror, lock, float, HUD) plus textual
-/// readouts that expand into sliders on hover (speed, font size). The four
-/// edges are draggable bands: top/bottom adjust fade depth, left scrubs
-/// playback position, right adjusts speed with a live big-number readout.
+/// The outer ring hosts floating icon controls plus textual readouts that
+/// expand into sliders on hover (speed, font size). The four edges are
+/// draggable bands: top/bottom adjust fade depth, left scrubs playback
+/// position, right adjusts speed with a live big-number readout.
 ///
 /// Empty interior space is intentionally non-hit-testing so the viewport's
 /// double-click-to-edit and HUD-ring resize gestures continue to work.
@@ -23,12 +24,10 @@ struct EdgeChromeOverlay: View {
     @State private var bottomFadeStart: Double?
     @State private var positionStart: CGFloat?
     @State private var speedStart: Double?
-    @State private var hoveringBottomLeft = false
-    @State private var hoveringBottomRight = false
     @State private var bandHintActive = false
 
     private let edgeThickness: CGFloat = 24
-    private let cornerInset: CGFloat = 10
+    private let orbitalButtonDiameter: CGFloat = 30
 
     var body: some View {
         ZStack {
@@ -146,13 +145,17 @@ struct EdgeChromeOverlay: View {
                     topFadeStart = appearance.topFadeDepth
                     if !appearance.fadeEnabled { appearance.fadeEnabled = true }
                 }
+                appearance.fadePreviewActive = true
                 let start = topFadeStart ?? appearance.topFadeDepth
                 let pixelsPerUnit = max(1, lensSize.height * 0.6)
                 let next = start + Double(value.translation.height / pixelsPerUnit)
                 appearance.topFadeDepth = max(0, min(0.9, next))
                 chrome.register()
             }
-            .onEnded { _ in topFadeStart = nil }
+            .onEnded { _ in
+                topFadeStart = nil
+                appearance.fadePreviewActive = false
+            }
     }
 
     private var bottomFadeDrag: some Gesture {
@@ -163,13 +166,17 @@ struct EdgeChromeOverlay: View {
                     bottomFadeStart = appearance.bottomFadeDepth
                     if !appearance.fadeEnabled { appearance.fadeEnabled = true }
                 }
+                appearance.fadePreviewActive = true
                 let start = bottomFadeStart ?? appearance.bottomFadeDepth
                 let pixelsPerUnit = max(1, lensSize.height * 0.6)
                 let next = start - Double(value.translation.height / pixelsPerUnit)
                 appearance.bottomFadeDepth = max(0, min(0.9, next))
                 chrome.register()
             }
-            .onEnded { _ in bottomFadeStart = nil }
+            .onEnded { _ in
+                bottomFadeStart = nil
+                appearance.fadePreviewActive = false
+            }
     }
 
     private var positionDrag: some Gesture {
@@ -212,138 +219,81 @@ struct EdgeChromeOverlay: View {
     // MARK: Corners
 
     private var corners: some View {
-        VStack(spacing: 0) {
-            HStack(alignment: .top) {
-                topLeftCluster
-                Spacer(minLength: 0)
-                topRightCluster
+        ZStack {
+            ForEach(topOrbitalButtons) { button in
+                orbitalButton(button)
             }
-            Spacer(minLength: 0)
-            HStack(alignment: .bottom) {
-                bottomLeftCluster
-                Spacer(minLength: 0)
-                if lensSize.width >= 380 {
-                    transportCluster
-                    Spacer(minLength: 0)
+
+            bottomControlStack
+                .position(bottomControlStackPosition)
+        }
+    }
+
+    private var bottomControlStack: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 14) {
+                speedCluster
+                fontSizeCluster
+            }
+
+            HStack(spacing: 14) {
+                transportChipButton(symbol: "backward.fill", label: "Back a page") {
+                    playback.nudge(by: -CGFloat(appearance.fontSize) * 8)
                 }
-                bottomRightCluster
+                transportChipButton(symbol: "backward.end.fill", label: "Reset to start") {
+                    playback.resetScroll()
+                }
+                transportChipButton(
+                    symbol: playback.isPlaying ? "pause.fill" : "play.fill",
+                    label: playback.isPlaying ? "Pause" : "Play",
+                    accent: playback.isPlaying
+                ) {
+                    playback.togglePlayback()
+                }
+                transportChipButton(symbol: "forward.fill", label: "Forward a page") {
+                    playback.nudge(by: CGFloat(appearance.fontSize) * 8)
+                }
             }
-        }
-        .padding(cornerInset)
-    }
-
-    private var topLeftCluster: some View {
-        clusterChip {
-            iconToggle(
-                symbol: "arrow.left.and.right.righttriangle.left.righttriangle.right",
-                isOn: lens.mirrorHorizontal,
-                label: "Mirror horizontal"
-            ) { lens.mirrorHorizontal.toggle() }
-
-            iconToggle(
-                symbol: "arrow.up.and.down.righttriangle.up.righttriangle.down",
-                isOn: lens.mirrorVertical,
-                label: "Mirror vertical"
-            ) { lens.mirrorVertical.toggle() }
-
-            iconToggle(
-                symbol: lens.lensLocked ? "lock" : "lock.open",
-                isOn: lens.lensLocked,
-                label: "Lock lens"
-            ) { lens.lensLocked.toggle() }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
     }
 
-    private var topRightCluster: some View {
-        clusterChip {
-            iconToggle(
-                symbol: "square.stack.3d.up",
-                isOn: lens.overlayMode,
-                label: "Float above other apps"
-            ) { lens.overlayMode.toggle() }
-
-            iconToggle(
-                symbol: "circle.dotted",
-                isOn: appearance.hudEnabled,
-                label: "Progress circle"
-            ) { appearance.hudEnabled.toggle() }
-
-            iconToggle(
-                symbol: "chart.bar.horizontal.page",
-                isOn: appearance.progressBarEnabled,
-                label: "Progress bar"
-            ) { appearance.progressBarEnabled.toggle() }
-
-            iconToggle(
-                symbol: "questionmark.circle",
-                isOn: false,
-                label: "Show gesture hints"
-            ) { coachmarks.show() }
-        }
-    }
-
-    private var bottomLeftCluster: some View {
+    private var speedCluster: some View {
         HStack(spacing: 8) {
+            chipButton(symbol: "tortoise.fill", label: "Decrease speed") {
+                adjustSpeed(by: -5)
+            }
             speedReadout
-            if hoveringBottomLeft {
-                Slider(value: speedBinding, in: 0...220, step: 1)
-                    .frame(width: 120)
-                    .controlSize(.mini)
+            chipButton(symbol: "hare.fill", label: "Increase speed") {
+                adjustSpeed(by: 5)
             }
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-        .onHover { hovering in
-            hoveringBottomLeft = hovering
-            if hovering { chrome.register() }
-        }
-        .animation(.easeOut(duration: 0.15), value: hoveringBottomLeft)
-        .help("Drag the right edge of the lens to scrub speed live.")
+        .help("Use the turtle and rabbit buttons to adjust speed. You can still drag the right edge for live scrubbing.")
     }
 
-    private var transportCluster: some View {
-        clusterChip {
-            iconButton(symbol: "backward.fill", label: "Back a page") {
-                playback.nudge(by: -CGFloat(appearance.fontSize) * 8)
-            }
-            iconButton(symbol: "backward.end.fill", label: "Reset to start") {
-                playback.resetScroll()
-            }
-            iconButton(
-                symbol: playback.isPlaying ? "pause.fill" : "play.fill",
-                label: playback.isPlaying ? "Pause" : "Play"
-            ) {
-                playback.togglePlayback()
-            }
-            iconButton(symbol: "forward.fill", label: "Forward a page") {
-                playback.nudge(by: CGFloat(appearance.fontSize) * 8)
-            }
-        }
-    }
-
-    private var bottomRightCluster: some View {
+    private var fontSizeCluster: some View {
         HStack(spacing: 8) {
-            if hoveringBottomRight {
-                Slider(value: $appearance.fontSize, in: 18...120, step: 1)
-                    .frame(width: 120)
-                    .controlSize(.mini)
+            chipButton(symbol: "textformat.size.smaller", label: "Decrease font size") {
+                adjustFontSize(by: -2)
             }
             fontSizeReadout
+            chipButton(symbol: "textformat.size.larger", label: "Increase font size") {
+                adjustFontSize(by: 2)
+            }
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-        .onHover { hovering in
-            hoveringBottomRight = hovering
-            if hovering { chrome.register() }
-        }
-        .animation(.easeOut(duration: 0.15), value: hoveringBottomRight)
-        .help("Pinch the script to resize the text live.")
+        .help("Use the size buttons to adjust the font. You can still pinch the script to resize it live.")
     }
 
     private var speedReadout: some View {
-        Text("\(Int(playback.speed)) pt/s · ~\(estimatedWPM) wpm")
+        Text("\(estimatedWPM) WPM")
             .font(.caption.monospacedDigit())
             .foregroundStyle(.secondary)
     }
@@ -354,41 +304,43 @@ struct EdgeChromeOverlay: View {
             .foregroundStyle(.secondary)
     }
 
-    @ViewBuilder
-    private func clusterChip<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        HStack(spacing: 4) {
-            content()
+    private func orbitalButton(_ button: OrbitalButton) -> some View {
+        Button {
+            button.action()
+            chrome.register()
+        } label: {
+            Image(systemName: button.symbol())
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(button.color())
+                .frame(width: 22, height: 22)
+                .padding(4)
+                .background(.thinMaterial, in: Circle())
         }
-        .padding(.horizontal, 6)
-        .padding(.vertical, 4)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .buttonStyle(.plain)
+        .help(button.label)
+        .accessibilityLabel(button.label)
+        .position(orbitalPosition(for: button.angle))
     }
 
-    private func iconToggle(
-        symbol: String,
-        isOn: Bool,
-        label: String,
-        action: @escaping () -> Void
-    ) -> some View {
+    private func chipButton(symbol: String, label: String, action: @escaping () -> Void) -> some View {
         Button {
             action()
             chrome.register()
         } label: {
             Image(systemName: symbol)
                 .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(isOn ? Color.accentColor : .secondary)
-                .frame(width: 22, height: 22)
+                .foregroundStyle(.primary)
+                .frame(width: 18, height: 18)
         }
         .buttonStyle(.plain)
         .help(label)
         .accessibilityLabel(label)
     }
 
-    /// Action button (no on/off state). Used for the transport cluster where
-    /// each tap fires an action rather than toggling state.
-    private func iconButton(
+    private func transportChipButton(
         symbol: String,
         label: String,
+        accent: Bool = false,
         action: @escaping () -> Void
     ) -> some View {
         Button {
@@ -397,8 +349,8 @@ struct EdgeChromeOverlay: View {
         } label: {
             Image(systemName: symbol)
                 .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(Color.primary)
-                .frame(width: 22, height: 22)
+                .foregroundStyle(accent ? Color.accentColor : .primary)
+                .frame(width: 20, height: 20)
         }
         .buttonStyle(.plain)
         .help(label)
@@ -420,11 +372,13 @@ struct EdgeChromeOverlay: View {
 
     // MARK: Bindings + helpers
 
-    private var speedBinding: Binding<Double> {
-        Binding(
-            get: { playback.speed },
-            set: { playback.setSpeed($0) }
-        )
+    private func adjustSpeed(by delta: Double) {
+        playback.setSpeed(playback.speed + delta)
+    }
+
+    private func adjustFontSize(by delta: Double) {
+        let next = max(18, min(120, appearance.fontSize + delta))
+        appearance.fontSize = next
     }
 
     private var estimatedWPM: Int {
@@ -435,5 +389,107 @@ struct EdgeChromeOverlay: View {
         let wordsPerLine = contentWidth / avgWordWidth
         let linesPerMinute = playback.speed * 60 / lineHeight
         return Int(wordsPerLine * linesPerMinute)
+    }
+
+    private var topOrbitalButtons: [OrbitalButton] {
+        [
+            OrbitalButton(
+                angle: -150,
+                symbol: { "arrow.left.and.right.righttriangle.left.righttriangle.right" },
+                color: { lens.mirrorHorizontal ? .accentColor : .secondary },
+                label: "Mirror horizontal",
+                action: { lens.mirrorHorizontal.toggle() }
+            ),
+            OrbitalButton(
+                angle: -124,
+                symbol: { "arrow.up.and.down.righttriangle.up.righttriangle.down" },
+                color: { lens.mirrorVertical ? .accentColor : .secondary },
+                label: "Mirror vertical",
+                action: { lens.mirrorVertical.toggle() }
+            ),
+            OrbitalButton(
+                angle: -98,
+                symbol: { lens.lensLocked ? "lock" : "lock.open" },
+                color: { lens.lensLocked ? .accentColor : .secondary },
+                label: "Lock lens",
+                action: { lens.lensLocked.toggle() }
+            ),
+            OrbitalButton(
+                angle: -72,
+                symbol: { "square.stack.3d.up" },
+                color: { lens.overlayMode ? .accentColor : .secondary },
+                label: "Float above other apps",
+                action: { lens.overlayMode.toggle() }
+            ),
+            OrbitalButton(
+                angle: -46,
+                symbol: { "circle.dotted" },
+                color: { appearance.hudEnabled ? .accentColor : .secondary },
+                label: "Progress circle",
+                action: { appearance.hudEnabled.toggle() }
+            ),
+            OrbitalButton(
+                angle: -20,
+                symbol: { "chart.bar.horizontal.page" },
+                color: { appearance.progressBarEnabled ? .accentColor : .secondary },
+                label: "Progress bar",
+                action: { appearance.progressBarEnabled.toggle() }
+            ),
+            OrbitalButton(
+                angle: 6,
+                symbol: { "questionmark.circle" },
+                color: { .secondary },
+                label: "Show gesture hints",
+                action: { coachmarks.show() }
+            )
+        ]
+    }
+
+    private func orbitalPosition(for angle: Double) -> CGPoint {
+        let radians = angle * .pi / 180
+        let radius = orbitRadius(for: angle)
+        return CGPoint(
+            x: (lensSize.width / 2) + cos(radians) * radius,
+            y: (lensSize.height / 2) + sin(radians) * radius
+        )
+    }
+
+    private func orbitRadius(for angle: Double) -> CGFloat {
+        let radians = angle * .pi / 180
+        let sideWeight = max(0, abs(cos(radians)) - 0.35) / 0.65
+        let bottomWeight = max(0, sin(radians))
+        let circleRadius = min(lensSize.width, lensSize.height) * 0.55
+        let basePadding = max(26, 60 - min(lensSize.width, lensSize.height) * 0.06)
+
+        return circleRadius
+            + (orbitalButtonDiameter / 2)
+            + basePadding
+            + sideWeight * 16
+            + bottomWeight * 20
+    }
+
+    private var bottomControlStackPosition: CGPoint {
+        let circleRadius = min(lensSize.width, lensSize.height) * 0.55
+        let verticalOffset = circleRadius + readoutBottomPadding
+
+        return CGPoint(
+            x: lensSize.width / 2,
+            y: (lensSize.height / 2) + verticalOffset
+        )
+    }
+
+    private var readoutBottomPadding: CGFloat {
+        max(28, 56 - min(lensSize.width, lensSize.height) * 0.05)
+    }
+}
+
+private extension EdgeChromeOverlay {
+    struct OrbitalButton: Identifiable {
+        let id = UUID()
+        let angle: Double
+        let symbol: () -> String
+        let color: () -> Color
+        let label: String
+        let action: () -> Void
     }
 }

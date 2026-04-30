@@ -8,6 +8,7 @@ final class Appearance: ObservableObject {
     @Published var fontWeight: PromptFontWeight = .regular
     @Published var textAlignment: PromptTextAlignment = .center
     @Published var fadeEnabled = true
+    @Published var fadePreviewActive = false
     /// Fraction of the lens height occupied by the top fade-in band (0 = no fade
     /// on this edge, 0.9 = very gradual). Independent per edge so users can set
     /// a long top fade and a short bottom fade for stationary copy under camera.
