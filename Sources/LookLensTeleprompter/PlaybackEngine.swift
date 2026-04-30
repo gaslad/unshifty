@@ -11,6 +11,7 @@ final class PlaybackEngine: ObservableObject {
 
     private var accumulatedOffset: CGFloat = 0
     private var resetOffset: CGFloat = 0
+    private var maximumOffset: CGFloat?
     private var playbackStartDate: Date?
     private var countdownArmed = false
     private var cancellables = Set<AnyCancellable>()
@@ -27,14 +28,14 @@ final class PlaybackEngine: ObservableObject {
 
     func currentOffset(at date: Date) -> CGFloat {
         guard isPlaying, let playbackStartDate else {
-            return accumulatedOffset
+            return clampedOffset(accumulatedOffset)
         }
 
         if date < playbackStartDate {
-            return accumulatedOffset
+            return clampedOffset(accumulatedOffset)
         }
 
-        return accumulatedOffset + CGFloat(date.timeIntervalSince(playbackStartDate) * speed)
+        return clampedOffset(accumulatedOffset + CGFloat(date.timeIntervalSince(playbackStartDate) * speed))
     }
 
     func togglePlayback(at date: Date = Date()) {
@@ -65,17 +66,20 @@ final class PlaybackEngine: ObservableObject {
         resetOffset
     }
 
-    func configureResetOffset(_ offset: CGFloat, at date: Date = Date()) {
-        let clampedOffset = max(0, offset)
+    func configureResetOffset(_ offset: CGFloat, maximumOffset: CGFloat? = nil, at date: Date = Date()) {
+        let clampedResetOffset = max(0, offset)
+        let clampedMaximumOffset = maximumOffset.map { max(clampedResetOffset, $0) }
         let previousResetOffset = resetOffset
         let current = currentOffset(at: date)
         let wasAtResetPosition = abs(current - previousResetOffset) < 0.5
 
-        resetOffset = clampedOffset
+        resetOffset = clampedResetOffset
+        self.maximumOffset = clampedMaximumOffset
 
-        if wasAtResetPosition || (!isPlaying && accumulatedOffset < clampedOffset) {
-            accumulatedOffset = clampedOffset
+        if wasAtResetPosition || (!isPlaying && accumulatedOffset < clampedResetOffset) {
+            accumulatedOffset = clampedResetOffset
         }
+        accumulatedOffset = clampedOffset(accumulatedOffset)
     }
 
     func setSpeed(_ newValue: Double, at date: Date = Date()) {
@@ -94,7 +98,7 @@ final class PlaybackEngine: ObservableObject {
 
     func nudge(by delta: CGFloat, at date: Date = Date()) {
         let current = currentOffset(at: date)
-        accumulatedOffset = max(0, current + delta)
+        accumulatedOffset = clampedOffset(current + delta)
         countdownArmed = false
         if isPlaying {
             playbackStartDate = date
@@ -102,7 +106,7 @@ final class PlaybackEngine: ObservableObject {
     }
 
     func setOffset(_ offset: CGFloat, at date: Date = Date()) {
-        accumulatedOffset = max(0, offset)
+        accumulatedOffset = clampedOffset(offset)
         countdownArmed = false
         if isPlaying {
             playbackStartDate = date
@@ -129,5 +133,11 @@ final class PlaybackEngine: ObservableObject {
 
         countdownArmed = false
         return max(0, countdownSeconds)
+    }
+
+    private func clampedOffset(_ offset: CGFloat) -> CGFloat {
+        let lowerBound = resetOffset
+        let upperBound = maximumOffset ?? CGFloat.greatestFiniteMagnitude
+        return min(max(lowerBound, offset), upperBound)
     }
 }

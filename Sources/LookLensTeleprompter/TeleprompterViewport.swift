@@ -90,18 +90,18 @@ struct TeleprompterViewport: View {
         )
         .onAppear {
             cachedTotalHeight = appearance.totalContentHeight(in: library.renderedLines)
-            playback.configureResetOffset(resetAnchorOffset)
+            configurePlaybackRange()
         }
         .onChange(of: library.renderedLines) {
             cachedTotalHeight = appearance.totalContentHeight(in: library.renderedLines)
-            playback.configureResetOffset(resetAnchorOffset)
+            configurePlaybackRange()
         }
         .onChange(of: appearance.fontSize) {
             cachedTotalHeight = appearance.totalContentHeight(in: library.renderedLines)
-            playback.configureResetOffset(resetAnchorOffset)
+            configurePlaybackRange()
         }
         .onChange(of: lensSize) {
-            playback.configureResetOffset(resetAnchorOffset)
+            configurePlaybackRange()
         }
         .onChange(of: playback.isPlaying) { _, isPlaying in
             if isPlaying, isInlineEditing {
@@ -199,7 +199,7 @@ struct TeleprompterViewport: View {
         guard library.selectedScriptID != nil else { return }
 
         let currentOffset = playback.currentOffset(at: Date())
-        let topVisibleOffset = max(0, currentOffset - lensSize.height)
+        let topVisibleOffset = currentOffset
         let clampedTap = CGPoint(
             x: max(0, min(lensSize.width, tapLocation.x)),
             y: max(0, min(lensSize.height, tapLocation.y))
@@ -248,6 +248,14 @@ struct TeleprompterViewport: View {
 
     private var resetAnchorOffset: CGFloat {
         appearance.resetAnchorOffset(in: library.renderedLines, lensHeight: lensSize.height)
+    }
+
+    private var maximumReadableOffset: CGFloat {
+        appearance.maximumReadableOffset(in: library.renderedLines, lensHeight: lensSize.height)
+    }
+
+    private func configurePlaybackRange() {
+        playback.configureResetOffset(resetAnchorOffset, maximumOffset: maximumReadableOffset)
     }
 
     private func lensResizeHandle(lensDiameter: CGFloat) -> some View {
@@ -510,23 +518,17 @@ private struct ScriptScroller: View {
 
     var body: some View {
         let contentWidth = max(80, lensSize.width - 48)
-        let startY = lensSize.height
 
         ZStack(alignment: .top) {
-            VStack(spacing: 0) {
-                MarkdownScriptView(
-                    lines: library.renderedLines,
-                    contentWidth: contentWidth,
-                    lensHeight: lensSize.height
-                )
-                    .offset(x: alignmentCompensation)
-                    .opacity(library.script.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.45 : 1)
-
-                Color.clear
-                    .frame(height: lensSize.height * 1.2)
-            }
+            MarkdownScriptView(
+                lines: library.renderedLines,
+                contentWidth: contentWidth,
+                lensHeight: lensSize.height
+            )
+            .offset(x: alignmentCompensation)
+            .opacity(library.script.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.45 : 1)
             .frame(width: lensSize.width, alignment: .top)
-            .offset(y: startY - offset)
+            .offset(y: -offset)
         }
         .frame(width: lensSize.width, height: lensSize.height)
         .coordinateSpace(name: "lensViewport")

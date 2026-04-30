@@ -13,7 +13,7 @@ final class EdgeChromeMathTests: XCTestCase {
     func testPositionScrubScaleExpandsForLongScripts() {
         XCTAssertEqual(
             EdgeChromeMath.positionScrubScale(totalHeight: 6000, lensHeight: 600),
-            10,
+            9,
             accuracy: 0.001
         )
     }

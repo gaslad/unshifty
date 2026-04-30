@@ -67,8 +67,11 @@ final class Appearance: ObservableObject {
     /// Total estimated content height for an entire rendered script.
     func totalContentHeight(in lines: [RenderedMarkdownLine]) -> CGFloat {
         var y: CGFloat = 0
-        for line in lines {
-            y += estimatedLineHeight(of: line) + lineSpacing
+        for (index, line) in lines.enumerated() {
+            y += estimatedLineHeight(of: line)
+            if index < lines.count - 1 {
+                y += lineSpacing
+            }
         }
         return y
     }
@@ -87,10 +90,17 @@ final class Appearance: ObservableObject {
     }
 
     func resetAnchorOffset(in lines: [RenderedMarkdownLine], lensHeight: CGFloat) -> CGFloat {
-        // Walk leading blanks, summing their rendered height + spacing so we
-        // know where the first visible line actually sits in the VStack.
+        leadingVisiblePrefixHeight(in: lines) ?? 0
+    }
+
+    func maximumReadableOffset(in lines: [RenderedMarkdownLine], lensHeight: CGFloat) -> CGFloat {
+        let resetOffset = resetAnchorOffset(in: lines, lensHeight: lensHeight)
+        let contentBottomOffset = totalContentHeight(in: lines) - lensHeight
+        return max(resetOffset, contentBottomOffset)
+    }
+
+    private func leadingVisiblePrefixHeight(in lines: [RenderedMarkdownLine]) -> CGFloat? {
         var prefixHeight: CGFloat = 0
-        var foundFirstVisibleLine = false
         for (index, line) in lines.enumerated() {
             if case .blank = line.style {
                 if index > 0 { prefixHeight += lineSpacing }
@@ -98,17 +108,10 @@ final class Appearance: ObservableObject {
                 continue
             }
             if index > 0 { prefixHeight += lineSpacing }
-            foundFirstVisibleLine = true
-            break
+            return prefixHeight
         }
 
-        guard foundFirstVisibleLine else { return 0 }
-
-        // ScriptScroller renders content at y = lensHeight - offset. Setting
-        // the reset offset to `lensHeight + prefixHeight` puts the first visible
-        // line's top edge at y = 0, so full rewind returns to the actual script
-        // start instead of a fade-dependent reading cue lower in the lens.
-        return lensHeight + prefixHeight
+        return nil
     }
 
     func playbackProgress(
@@ -117,10 +120,10 @@ final class Appearance: ObservableObject {
         currentOffset: CGFloat,
         resetOffset: CGFloat
     ) -> Double {
-        let totalHeight = totalContentHeight(in: lines)
-        let completionOffset = max(1, totalHeight + lensHeight - resetOffset)
-        let current = min(completionOffset, max(0, currentOffset - resetOffset))
-        return Double(current / completionOffset)
+        let maximumOffset = maximumReadableOffset(in: lines, lensHeight: lensHeight)
+        let readableDistance = max(1, maximumOffset - resetOffset)
+        let current = min(readableDistance, max(0, currentOffset - resetOffset))
+        return Double(current / readableDistance)
     }
 
     private func load() {

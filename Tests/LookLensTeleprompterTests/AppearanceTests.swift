@@ -17,8 +17,7 @@ final class AppearanceTests: XCTestCase {
 
         let anchor = appearance.resetAnchorOffset(in: [headingFixture()], lensHeight: 600)
 
-        // No prefix, no fade pad → first line top at lens top: offset = lensHeight.
-        XCTAssertEqual(anchor, 600, accuracy: 0.001)
+        XCTAssertEqual(anchor, 0, accuracy: 0.001)
     }
 
     func testResetAnchorOffsetIgnoresTopFadeBand() {
@@ -29,7 +28,7 @@ final class AppearanceTests: XCTestCase {
 
         let anchor = appearance.resetAnchorOffset(in: [heading], lensHeight: 600)
 
-        XCTAssertEqual(anchor, 600, accuracy: 0.001)
+        XCTAssertEqual(anchor, 0, accuracy: 0.001)
     }
 
     func testResetAnchorOffsetAccountsForLeadingBlankPrefix() {
@@ -44,7 +43,7 @@ final class AppearanceTests: XCTestCase {
         // Prefix shifts the anchor up by (blankHeight + lineSpacing) so the
         // first visible line still lands at the lens top.
         let blankHeight = appearance.estimatedLineHeight(of: blank)
-        let expected = 600 + blankHeight + appearance.lineSpacing
+        let expected = blankHeight + appearance.lineSpacing
         XCTAssertEqual(anchor, expected, accuracy: 0.001)
     }
 
@@ -57,18 +56,64 @@ final class AppearanceTests: XCTestCase {
 
         let anchor = appearance.resetAnchorOffset(in: [heading], lensHeight: 600)
 
-        XCTAssertEqual(anchor, 600, accuracy: 0.001)
+        XCTAssertEqual(anchor, 0, accuracy: 0.001)
     }
 
-    func testResetAnchorOffsetClampsTallLineToLensHeight() {
+    func testResetAnchorOffsetDoesNotDependOnLineHeight() {
         let appearance = Appearance()
         appearance.fontSize = 400
         appearance.fadeEnabled = false
 
         let anchor = appearance.resetAnchorOffset(in: [headingFixture()], lensHeight: 600)
 
-        // No leading blanks, so the cap is just lensHeight.
-        XCTAssertEqual(anchor, 600, accuracy: 0.001)
+        XCTAssertEqual(anchor, 0, accuracy: 0.001)
+    }
+
+    func testTotalContentHeightDoesNotAddTrailingLineSpacing() {
+        let appearance = Appearance()
+        let lines = MarkdownRenderer.render("""
+        # Title
+        Body
+        """)
+
+        let expected = lines
+            .map { appearance.estimatedLineHeight(of: $0) }
+            .reduce(0, +) + appearance.lineSpacing
+
+        XCTAssertEqual(appearance.totalContentHeight(in: lines), expected, accuracy: 0.001)
+    }
+
+    func testMaximumReadableOffsetStopsAtContentBottom() {
+        let appearance = Appearance()
+        appearance.fontSize = 80
+        let lines = MarkdownRenderer.render("""
+        # Title
+        Body one
+        Body two
+        Body three
+        Body four
+        Body five
+        """)
+
+        let totalHeight = appearance.totalContentHeight(in: lines)
+        let lensHeight: CGFloat = 240
+
+        XCTAssertEqual(
+            appearance.maximumReadableOffset(in: lines, lensHeight: lensHeight),
+            totalHeight - lensHeight,
+            accuracy: 0.001
+        )
+    }
+
+    func testMaximumReadableOffsetDoesNotGoBeforeResetForShortScript() {
+        let appearance = Appearance()
+        let lines = [headingFixture()]
+
+        XCTAssertEqual(
+            appearance.maximumReadableOffset(in: lines, lensHeight: 600),
+            appearance.resetAnchorOffset(in: lines, lensHeight: 600),
+            accuracy: 0.001
+        )
     }
 
     func testResetAnchorOffsetReturnsZeroForEmptyLines() {
