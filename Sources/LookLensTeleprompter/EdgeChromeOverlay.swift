@@ -141,6 +141,7 @@ struct EdgeChromeOverlay: View {
     private var topFadeDrag: some Gesture {
         DragGesture(minimumDistance: 4, coordinateSpace: .local)
             .onChanged { value in
+                guard !lens.lensLocked else { return }
                 if topFadeStart == nil {
                     topFadeStart = appearance.topFadeDepth
                     if !appearance.fadeEnabled { appearance.fadeEnabled = true }
@@ -157,6 +158,7 @@ struct EdgeChromeOverlay: View {
     private var bottomFadeDrag: some Gesture {
         DragGesture(minimumDistance: 4, coordinateSpace: .local)
             .onChanged { value in
+                guard !lens.lensLocked else { return }
                 if bottomFadeStart == nil {
                     bottomFadeStart = appearance.bottomFadeDepth
                     if !appearance.fadeEnabled { appearance.fadeEnabled = true }
@@ -173,6 +175,7 @@ struct EdgeChromeOverlay: View {
     private var positionDrag: some Gesture {
         DragGesture(minimumDistance: 4, coordinateSpace: .local)
             .onChanged { value in
+                guard !lens.lensLocked else { return }
                 if positionStart == nil {
                     positionStart = playback.currentOffset(at: Date())
                 }
@@ -192,6 +195,7 @@ struct EdgeChromeOverlay: View {
     private var speedDrag: some Gesture {
         DragGesture(minimumDistance: 4, coordinateSpace: .local)
             .onChanged { value in
+                guard !lens.lensLocked else { return }
                 if speedStart == nil { speedStart = playback.speed }
                 let start = speedStart ?? playback.speed
                 let pixelsPerUnit: CGFloat = 4
