@@ -107,6 +107,12 @@ struct TeleprompterViewport: View {
             cachedTotalHeight = appearance.totalContentHeight(in: library.renderedLines)
             playback.configureResetOffset(resetAnchorOffset)
         }
+        .onChange(of: appearance.fadeEnabled) {
+            playback.configureResetOffset(resetAnchorOffset)
+        }
+        .onChange(of: appearance.bottomFadeDepth) {
+            playback.configureResetOffset(resetAnchorOffset)
+        }
         .onChange(of: playback.isPlaying) { _, isPlaying in
             if isPlaying, isInlineEditing {
                 endInlineEditing(syncVisibleRegion: true)

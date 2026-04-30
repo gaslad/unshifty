@@ -95,7 +95,13 @@ final class Appearance: ObservableObject {
             return 0
         }
 
-        return min(lensHeight, estimatedLineHeight(of: firstVisibleLine))
+        // Land the first line just above the bottom fade band — otherwise the
+        // title sits flush with the bottom edge, the bottom 20% fades it out,
+        // and the empty space above makes the script look like it starts
+        // mid-way through the lens.
+        let lineHeight = estimatedLineHeight(of: firstVisibleLine)
+        let bottomFadePadding = fadeEnabled ? CGFloat(bottomFadeDepth) * lensHeight : 0
+        return min(lensHeight, lineHeight + bottomFadePadding)
     }
 
     func playbackProgress(
