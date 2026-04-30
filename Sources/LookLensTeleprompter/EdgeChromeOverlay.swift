@@ -203,84 +203,93 @@ struct EdgeChromeOverlay: View {
                 orbitalButton(button)
             }
 
-            bottomControlStack
+            speedOrbitals
+            fontOrbitals
+
+            transportCluster
                 .position(bottomControlStackPosition)
         }
     }
 
-    private var bottomControlStack: some View {
-        VStack(spacing: 10) {
-            HStack(spacing: 14) {
-                speedCluster
-                fontSizeCluster
+    private var transportCluster: some View {
+        HStack(spacing: 14) {
+            transportChipButton(symbol: "backward.fill", label: "Back a page") {
+                playback.nudge(by: -CGFloat(appearance.fontSize) * 8)
             }
+            transportChipButton(symbol: "backward.end.fill", label: "Reset to start") {
+                playback.resetScroll(armsCountdown: true)
+            }
+            transportChipButton(
+                symbol: playback.isPlaying ? "pause.fill" : "play.fill",
+                label: playback.isPlaying ? "Pause" : "Play",
+                accent: playback.isPlaying
+            ) {
+                playback.togglePlayback()
+            }
+            transportChipButton(symbol: "forward.fill", label: "Forward a page") {
+                playback.nudge(by: CGFloat(appearance.fontSize) * 8)
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
 
-            HStack(spacing: 14) {
-                transportChipButton(symbol: "backward.fill", label: "Back a page") {
-                    playback.nudge(by: -CGFloat(appearance.fontSize) * 8)
-                }
-                transportChipButton(symbol: "backward.end.fill", label: "Reset to start") {
-                    playback.resetScroll(armsCountdown: true)
-                }
-                transportChipButton(
-                    symbol: playback.isPlaying ? "pause.fill" : "play.fill",
-                    label: playback.isPlaying ? "Pause" : "Play",
-                    accent: playback.isPlaying
-                ) {
-                    playback.togglePlayback()
-                }
-                transportChipButton(symbol: "forward.fill", label: "Forward a page") {
-                    playback.nudge(by: CGFloat(appearance.fontSize) * 8)
-                }
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+    @ViewBuilder
+    private var speedOrbitals: some View {
+        orbitalIconButton(angle: 165, symbol: "tortoise.fill", label: "Decrease speed") {
+            adjustSpeed(by: -5)
+        }
+        orbitalReadout(text: "\(estimatedWPM) WPM", label: "Words per minute", angle: 145)
+        orbitalIconButton(angle: 125, symbol: "hare.fill", label: "Increase speed") {
+            adjustSpeed(by: 5)
         }
     }
 
-    private var speedCluster: some View {
-        HStack(spacing: 8) {
-            chipButton(symbol: "tortoise.fill", label: "Decrease speed") {
-                adjustSpeed(by: -5)
-            }
-            speedReadout
-            chipButton(symbol: "hare.fill", label: "Increase speed") {
-                adjustSpeed(by: 5)
-            }
+    @ViewBuilder
+    private var fontOrbitals: some View {
+        orbitalIconButton(angle: 55, symbol: "textformat.size.smaller", label: "Decrease font size") {
+            adjustFontSize(by: -2)
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 6)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-        .help("Use the turtle and rabbit buttons to adjust speed.")
+        orbitalReadout(text: "\(Int(appearance.fontSize)) pt", label: "Font size", angle: 35)
+        orbitalIconButton(angle: 15, symbol: "textformat.size.larger", label: "Increase font size") {
+            adjustFontSize(by: 2)
+        }
     }
 
-    private var fontSizeCluster: some View {
-        HStack(spacing: 8) {
-            chipButton(symbol: "textformat.size.smaller", label: "Decrease font size") {
-                adjustFontSize(by: -2)
-            }
-            fontSizeReadout
-            chipButton(symbol: "textformat.size.larger", label: "Increase font size") {
-                adjustFontSize(by: 2)
-            }
+    private func orbitalIconButton(
+        angle: Double,
+        symbol: String,
+        label: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button {
+            action()
+            chrome.register()
+        } label: {
+            Image(systemName: symbol)
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(.secondary)
+                .frame(width: 22, height: 22)
+                .padding(4)
+                .background(.thinMaterial, in: Circle())
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 6)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-        .help("Use the size buttons to adjust the font. You can still pinch the script to resize it live.")
+        .buttonStyle(.plain)
+        .help(label)
+        .accessibilityLabel(label)
+        .position(orbitalPosition(for: angle))
     }
 
-    private var speedReadout: some View {
-        Text("\(estimatedWPM) WPM")
+    private func orbitalReadout(text: String, label: String, angle: Double) -> some View {
+        Text(text)
             .font(.caption.monospacedDigit())
             .foregroundStyle(.secondary)
-    }
-
-    private var fontSizeReadout: some View {
-        Text("\(Int(appearance.fontSize)) pt")
-            .font(.caption.monospacedDigit())
-            .foregroundStyle(.secondary)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(.thinMaterial, in: Capsule())
+            .accessibilityLabel(label)
+            .allowsHitTesting(false)
+            .position(orbitalPosition(for: angle))
     }
 
     private func orbitalButton(_ button: OrbitalButton) -> some View {
@@ -299,21 +308,6 @@ struct EdgeChromeOverlay: View {
         .help(button.label)
         .accessibilityLabel(button.label)
         .position(orbitalPosition(for: button.angle))
-    }
-
-    private func chipButton(symbol: String, label: String, action: @escaping () -> Void) -> some View {
-        Button {
-            action()
-            chrome.register()
-        } label: {
-            Image(systemName: symbol)
-                .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(.primary)
-                .frame(width: 18, height: 18)
-        }
-        .buttonStyle(.plain)
-        .help(label)
-        .accessibilityLabel(label)
     }
 
     private func transportChipButton(
