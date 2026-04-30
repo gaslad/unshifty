@@ -59,16 +59,6 @@ struct TeleprompterViewport: View {
                 }
                 .allowsHitTesting(false)
 
-                if !playback.isPlaying && chrome.isVisible {
-                    VStack {
-                        preplayCountdownChip
-                            .padding(.top, 32)
-                        Spacer(minLength: 0)
-                    }
-                    .frame(width: lensSize.width, height: lensSize.height)
-                    .transition(.opacity)
-                }
-
                 TimelineView(.animation) { context in
                     if appearance.hudEnabled {
                         lensCircleOverlay(at: context.date)
@@ -177,43 +167,6 @@ struct TeleprompterViewport: View {
         .frame(width: diameter, height: diameter)
         .animation(.linear(duration: 0.12), value: progress)
         .animation(.easeOut(duration: 0.18), value: playback.isPlaying)
-    }
-
-    /// Tap-to-cycle chip shown at the top of the lens while paused. Its only
-    /// job is to advertise that pre-play countdown is configurable without
-    /// burying the setting in a menu.
-    private var preplayCountdownChip: some View {
-        let isOn = playback.countdownEnabled
-        let label = isOn ? "\(playback.countdownSeconds)s lead-in" : "No lead-in"
-
-        return Button {
-            cyclePreplayCountdown()
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "timer")
-                Text(label).font(.caption.monospacedDigit())
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(.thinMaterial, in: Capsule())
-            .foregroundStyle(isOn ? Color.primary : Color.secondary)
-        }
-        .buttonStyle(.plain)
-        .help("Tap to cycle the play countdown: off / 1 / 3 / 5 / 10 seconds.")
-    }
-
-    private func cyclePreplayCountdown() {
-        let cycle = [0, 3, 5, 10, 1]
-        let current = playback.countdownEnabled ? playback.countdownSeconds : 0
-        let currentIndex = cycle.firstIndex(of: current) ?? 0
-        let next = cycle[(currentIndex + 1) % cycle.count]
-        if next == 0 {
-            playback.countdownEnabled = false
-        } else {
-            playback.countdownEnabled = true
-            playback.countdownSeconds = next
-        }
-        registerPointerActivity()
     }
 
     @ViewBuilder
