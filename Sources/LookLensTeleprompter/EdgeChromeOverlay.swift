@@ -4,9 +4,9 @@ import SwiftUI
 /// reading circle so the text area stays clear even as the lens shrinks.
 ///
 /// The outer ring hosts floating icon controls plus textual readouts that
-/// expand into sliders on hover (speed, font size). The four edges are
+/// expand into sliders on hover (speed, font size). Three edges are
 /// draggable bands: top/bottom adjust fade depth, left scrubs playback
-/// position, right adjusts speed with a live big-number readout.
+/// position. WPM stepper buttons flash a big-number readout while active.
 ///
 /// Empty interior space is intentionally non-hit-testing so the viewport's
 /// double-click-to-edit and HUD-ring resize gestures continue to work.
@@ -23,7 +23,7 @@ struct EdgeChromeOverlay: View {
     @State private var topFadeStart: Double?
     @State private var bottomFadeStart: Double?
     @State private var positionStart: CGFloat?
-    @State private var speedStart: Double?
+    @State private var speedReadoutDeadline: Date?
     @State private var bandHintActive = false
 
     private let edgeThickness: CGFloat = 24
@@ -33,7 +33,7 @@ struct EdgeChromeOverlay: View {
         ZStack {
             edgeBands
             corners
-            if speedStart != nil {
+            if let deadline = speedReadoutDeadline, Date() < deadline {
                 liveSpeedReadout
             }
         }
@@ -52,6 +52,11 @@ struct EdgeChromeOverlay: View {
                 bandHintActive = false
             }
         }
+        .task(id: speedReadoutDeadline) {
+            guard speedReadoutDeadline != nil else { return }
+            try? await Task.sleep(for: .seconds(0.6))
+            speedReadoutDeadline = nil
+        }
     }
 
     // MARK: Edge bands
@@ -67,7 +72,6 @@ struct EdgeChromeOverlay: View {
             HStack(spacing: 0) {
                 positionScrubBand
                 Spacer(minLength: 0)
-                speedBand
             }
             .padding(.vertical, edgeThickness)
         }
@@ -104,17 +108,6 @@ struct EdgeChromeOverlay: View {
             .gesture(positionDrag)
             .help("Drag from top to bottom to scrub the entire script.")
             .accessibilityLabel("Scrub playback position")
-    }
-
-    private var speedBand: some View {
-        Rectangle()
-            .fill(Color.clear)
-            .frame(width: edgeThickness)
-            .overlay(alignment: .leading) { verticalHintLine }
-            .contentShape(Rectangle())
-            .gesture(speedDrag)
-            .help("Drag up to speed up. Drag down to slow down.")
-            .accessibilityLabel("Playback speed")
     }
 
     @ViewBuilder
@@ -202,20 +195,6 @@ struct EdgeChromeOverlay: View {
             .onEnded { _ in positionStart = nil }
     }
 
-    private var speedDrag: some Gesture {
-        DragGesture(minimumDistance: 4, coordinateSpace: .local)
-            .onChanged { value in
-                guard !lens.lensLocked else { return }
-                if speedStart == nil { speedStart = playback.speed }
-                let start = speedStart ?? playback.speed
-                let pixelsPerUnit: CGFloat = 4
-                let next = start - Double(value.translation.height / pixelsPerUnit)
-                playback.setSpeed(next)
-                chrome.register()
-            }
-            .onEnded { _ in speedStart = nil }
-    }
-
     // MARK: Corners
 
     private var corners: some View {
@@ -241,7 +220,7 @@ struct EdgeChromeOverlay: View {
                     playback.nudge(by: -CGFloat(appearance.fontSize) * 8)
                 }
                 transportChipButton(symbol: "backward.end.fill", label: "Reset to start") {
-                    playback.resetScroll()
+                    playback.resetScroll(armsCountdown: true)
                 }
                 transportChipButton(
                     symbol: playback.isPlaying ? "pause.fill" : "play.fill",
@@ -273,7 +252,7 @@ struct EdgeChromeOverlay: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-        .help("Use the turtle and rabbit buttons to adjust speed. You can still drag the right edge for live scrubbing.")
+        .help("Use the turtle and rabbit buttons to adjust speed.")
     }
 
     private var fontSizeCluster: some View {
@@ -357,7 +336,7 @@ struct EdgeChromeOverlay: View {
         .accessibilityLabel(label)
     }
 
-    // MARK: Live speed readout (visible only while dragging the right edge)
+    // MARK: Live speed readout (visible for 0.6s after each WPM stepper tap)
 
     private var liveSpeedReadout: some View {
         Text("\(Int(playback.speed))")
@@ -374,6 +353,8 @@ struct EdgeChromeOverlay: View {
 
     private func adjustSpeed(by delta: Double) {
         playback.setSpeed(playback.speed + delta)
+        speedReadoutDeadline = Date().addingTimeInterval(0.6)
+        chrome.register()
     }
 
     private func adjustFontSize(by delta: Double) {
