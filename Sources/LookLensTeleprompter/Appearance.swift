@@ -96,13 +96,12 @@ final class Appearance: ObservableObject {
             return 0
         }
 
-        // Land the first line just above the bottom fade band — otherwise the
-        // title sits flush with the bottom edge, the bottom 20% fades it out,
-        // and the empty space above makes the script look like it starts
-        // mid-way through the lens.
+        // Center the first visible line in the lens. ScriptScroller renders
+        // content with `.offset(y: lensHeight - offset)`, so an offset of
+        // (lensHeight + lineHeight) / 2 puts the line's vertical midpoint at
+        // the lens center — the title reads from the middle, not the bottom.
         let lineHeight = estimatedLineHeight(of: firstVisibleLine)
-        let bottomFadePadding = fadeEnabled ? CGFloat(bottomFadeDepth) * lensHeight : 0
-        return min(lensHeight, lineHeight + bottomFadePadding)
+        return min(lensHeight, (lensHeight + lineHeight) / 2)
     }
 
     func playbackProgress(

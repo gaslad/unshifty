@@ -11,7 +11,7 @@ final class AppearanceTests: XCTestCase {
         }
     }
 
-    func testResetAnchorOffsetWithoutFadeUsesFirstVisibleLineHeight() {
+    func testResetAnchorOffsetCentersFirstVisibleLineSkippingBlanks() {
         let appearance = Appearance()
         appearance.fadeEnabled = false
         let heading = headingFixture()
@@ -22,21 +22,11 @@ final class AppearanceTests: XCTestCase {
 
         let anchor = appearance.resetAnchorOffset(in: lines, lensHeight: 600)
 
-        XCTAssertEqual(anchor, appearance.estimatedLineHeight(of: heading), accuracy: 0.001)
+        let expected = (600 + appearance.estimatedLineHeight(of: heading)) / 2
+        XCTAssertEqual(anchor, expected, accuracy: 0.001)
     }
 
-    func testResetAnchorOffsetAddsBottomFadePaddingAtTwentyPercent() {
-        let appearance = Appearance()
-        appearance.fadeEnabled = true
-        appearance.bottomFadeDepth = 0.20
-        let heading = headingFixture()
-
-        let anchor = appearance.resetAnchorOffset(in: [heading], lensHeight: 600)
-
-        XCTAssertEqual(anchor, appearance.estimatedLineHeight(of: heading) + 120, accuracy: 0.001)
-    }
-
-    func testResetAnchorOffsetAddsBottomFadePaddingAtFortyPercent() {
+    func testResetAnchorOffsetIgnoresBottomFadeWhenCentering() {
         let appearance = Appearance()
         appearance.fadeEnabled = true
         appearance.bottomFadeDepth = 0.40
@@ -44,14 +34,13 @@ final class AppearanceTests: XCTestCase {
 
         let anchor = appearance.resetAnchorOffset(in: [heading], lensHeight: 600)
 
-        XCTAssertEqual(anchor, appearance.estimatedLineHeight(of: heading) + 240, accuracy: 0.001)
+        let expected = (600 + appearance.estimatedLineHeight(of: heading)) / 2
+        XCTAssertEqual(anchor, expected, accuracy: 0.001)
     }
 
     func testResetAnchorOffsetCapsAtLensHeight() {
         let appearance = Appearance()
         appearance.fontSize = 400
-        appearance.fadeEnabled = true
-        appearance.bottomFadeDepth = 0.90
 
         let anchor = appearance.resetAnchorOffset(in: [headingFixture()], lensHeight: 600)
 
