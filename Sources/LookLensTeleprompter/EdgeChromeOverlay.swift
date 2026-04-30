@@ -185,7 +185,10 @@ struct EdgeChromeOverlay: View {
                 // this, long scripts can't be scrubbed in one gesture because
                 // the cursor runs out of room.
                 let totalHeight = appearance.totalContentHeight(in: library.renderedLines)
-                let scale = max(1, totalHeight / max(1, lensSize.height))
+                let scale = EdgeChromeMath.positionScrubScale(
+                    totalHeight: totalHeight,
+                    lensHeight: lensSize.height
+                )
                 playback.setOffset(start + value.translation.height * scale)
                 chrome.register()
             }
