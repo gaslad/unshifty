@@ -8,6 +8,9 @@ import SwiftUI
 final class CoachmarksState: ObservableObject {
     @Published var visible = false
 
+    /// Bump this version (v2, v3, ...) whenever FirstRunCoachmarks's hint
+    /// list materially changes — users who already dismissed an older
+    /// version will then see the refreshed hints exactly once.
     private static let ackedKey = "coachmark.shown.v1"
 
     init() {
