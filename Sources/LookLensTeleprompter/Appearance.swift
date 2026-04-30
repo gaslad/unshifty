@@ -90,7 +90,7 @@ final class Appearance: ObservableObject {
         // Walk leading blanks, summing their rendered height + spacing so we
         // know where the first visible line actually sits in the VStack.
         var prefixHeight: CGFloat = 0
-        var firstVisibleLine: RenderedMarkdownLine?
+        var foundFirstVisibleLine = false
         for (index, line) in lines.enumerated() {
             if case .blank = line.style {
                 if index > 0 { prefixHeight += lineSpacing }
@@ -98,24 +98,17 @@ final class Appearance: ObservableObject {
                 continue
             }
             if index > 0 { prefixHeight += lineSpacing }
-            firstVisibleLine = line
+            foundFirstVisibleLine = true
             break
         }
 
-        guard let firstVisibleLine else { return 0 }
+        guard foundFirstVisibleLine else { return 0 }
 
-        // Land the first visible line at the top of the lens (just under
-        // any top-fade band) so rewind returns to the actual start of the
-        // script — title clearly visible, read top-to-bottom as the script
-        // scrolls up. ScriptScroller renders content at y = lensHeight -
-        // offset, so an offset of `lensHeight + prefixHeight` puts the
-        // first visible line's top edge at y = 0; subtracting the top-fade
-        // pad nudges it just below the fade band so it isn't fading out
-        // when the reader sees it.
-        let lineHeight = estimatedLineHeight(of: firstVisibleLine)
-        let topFadePadding = fadeEnabled ? CGFloat(topFadeDepth) * lensHeight : 0
-        let anchor = lensHeight + prefixHeight - topFadePadding
-        return min(lensHeight + prefixHeight, max(lineHeight + prefixHeight, anchor))
+        // ScriptScroller renders content at y = lensHeight - offset. Setting
+        // the reset offset to `lensHeight + prefixHeight` puts the first visible
+        // line's top edge at y = 0, so full rewind returns to the actual script
+        // start instead of a fade-dependent reading cue lower in the lens.
+        return lensHeight + prefixHeight
     }
 
     func playbackProgress(

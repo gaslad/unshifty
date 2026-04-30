@@ -11,10 +11,7 @@ struct ContentView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let lensLimits = LensLimits(
-                width: max(260, proxy.size.width - 120),
-                height: max(120, proxy.size.height - 140)
-            )
+            let lensLimits = LensLimits.availableSize(in: proxy.size)
             let lensSize = CGSize(
                 width: min(max(lens.lensWidth, 220), lensLimits.width),
                 height: min(max(lens.lensHeight, 100), lensLimits.height)
@@ -167,4 +164,33 @@ struct ContentView: View {
 struct LensLimits {
     let width: CGFloat
     let height: CGFloat
+
+    static let maxWindowFraction: CGFloat = 0.85
+    private static let horizontalChromeReserve: CGFloat = 110
+    private static let verticalChromeReserve: CGFloat = 110
+
+    static func availableSize(in windowSize: CGSize) -> LensLimits {
+        LensLimits(
+            width: cappedDimension(
+                windowSize.width,
+                minimum: 260,
+                chromeReserve: horizontalChromeReserve
+            ),
+            height: cappedDimension(
+                windowSize.height,
+                minimum: 120,
+                chromeReserve: verticalChromeReserve
+            )
+        )
+    }
+
+    private static func cappedDimension(
+        _ windowDimension: CGFloat,
+        minimum: CGFloat,
+        chromeReserve: CGFloat
+    ) -> CGFloat {
+        let fractionCap = windowDimension * maxWindowFraction
+        let chromeSafeCap = windowDimension - chromeReserve * 2
+        return max(minimum, min(fractionCap, chromeSafeCap))
+    }
 }

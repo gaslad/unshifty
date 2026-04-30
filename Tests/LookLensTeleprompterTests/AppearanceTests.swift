@@ -21,7 +21,7 @@ final class AppearanceTests: XCTestCase {
         XCTAssertEqual(anchor, 600, accuracy: 0.001)
     }
 
-    func testResetAnchorOffsetSubtractsTopFadeBand() {
+    func testResetAnchorOffsetIgnoresTopFadeBand() {
         let appearance = Appearance()
         appearance.fadeEnabled = true
         appearance.topFadeDepth = 0.20
@@ -29,9 +29,7 @@ final class AppearanceTests: XCTestCase {
 
         let anchor = appearance.resetAnchorOffset(in: [heading], lensHeight: 600)
 
-        // Top fade pushes the first line below the fade band:
-        //   offset = lensHeight - topFadePadding = 600 - 120 = 480.
-        XCTAssertEqual(anchor, 480, accuracy: 0.001)
+        XCTAssertEqual(anchor, 600, accuracy: 0.001)
     }
 
     func testResetAnchorOffsetAccountsForLeadingBlankPrefix() {

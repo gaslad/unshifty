@@ -100,10 +100,7 @@ struct TeleprompterViewport: View {
             cachedTotalHeight = appearance.totalContentHeight(in: library.renderedLines)
             playback.configureResetOffset(resetAnchorOffset)
         }
-        .onChange(of: appearance.fadeEnabled) {
-            playback.configureResetOffset(resetAnchorOffset)
-        }
-        .onChange(of: appearance.bottomFadeDepth) {
+        .onChange(of: lensSize) {
             playback.configureResetOffset(resetAnchorOffset)
         }
         .onChange(of: playback.isPlaying) { _, isPlaying in
@@ -125,7 +122,8 @@ struct TeleprompterViewport: View {
 
     @ViewBuilder
     private func lensCircleOverlay(at date: Date) -> some View {
-        let diameter = min(lensSize.width, lensSize.height) * circleHUDScale
+        let lensDiameter = min(lensSize.width, lensSize.height)
+        let diameter = lensDiameter * circleHUDScale
         let dotSize: CGFloat = 12
         let radius = max(1, diameter / 2 - progressStroke.lineWidth / 2)
         let resizeHandleOffset = radius * 0.72
@@ -163,12 +161,11 @@ struct TeleprompterViewport: View {
                 Circle()
                     .fill(.clear)
                     .contentShape(Circle())
-                    .simultaneousGesture(lensCircleDragResizeGesture(diameter: diameter))
                     .simultaneousGesture(lensCirclePinchResizeGesture(diameter: diameter))
                     .allowsHitTesting(chrome.isVisible && !lens.lensLocked)
 
                 if chrome.isVisible && !lens.lensLocked {
-                    lensResizeHandle(diameter: diameter)
+                    lensResizeHandle(lensDiameter: lensDiameter)
                         .offset(x: resizeHandleOffset, y: resizeHandleOffset)
                 }
             }
@@ -253,7 +250,7 @@ struct TeleprompterViewport: View {
         appearance.resetAnchorOffset(in: library.renderedLines, lensHeight: lensSize.height)
     }
 
-    private func lensResizeHandle(diameter: CGFloat) -> some View {
+    private func lensResizeHandle(lensDiameter: CGFloat) -> some View {
         ZStack {
             Circle()
                 .fill(.black.opacity(0.80))
@@ -272,20 +269,18 @@ struct TeleprompterViewport: View {
         .contentShape(Rectangle())
         .padding(10)
         .help("Drag to resize the lens.")
-        .gesture(lensCircleDragResizeGesture(diameter: diameter))
+        .gesture(lensCircleDragResizeGesture(lensDiameter: lensDiameter))
     }
 
-    private func lensCircleDragResizeGesture(diameter: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: 4)
+    private func lensCircleDragResizeGesture(lensDiameter: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 1)
             .onChanged { value in
                 guard !lens.lensLocked else { return }
-                let start = dragResizeStart ?? CGSize(width: diameter, height: diameter)
+                let start = dragResizeStart ?? CGSize(width: lensDiameter, height: lensDiameter)
                 dragResizeStart = start
 
-                let center = CGPoint(x: diameter / 2, y: diameter / 2)
-                let startDistance = distance(from: value.startLocation, to: center)
-                let currentDistance = distance(from: value.location, to: center)
-                resizeCircularLens(diameter: start.width + (currentDistance - startDistance) * 2)
+                let diagonalDelta = (value.translation.width + value.translation.height) * CGFloat(sqrt(2.0))
+                resizeCircularLens(diameter: start.width + diagonalDelta)
                 registerPointerActivity()
             }
             .onEnded { _ in
@@ -297,7 +292,8 @@ struct TeleprompterViewport: View {
         MagnificationGesture()
             .onChanged { scale in
                 guard !lens.lensLocked else { return }
-                let start = pinchResizeStart ?? CGSize(width: diameter, height: diameter)
+                let currentLensDiameter = diameter / circleHUDScale
+                let start = pinchResizeStart ?? CGSize(width: currentLensDiameter, height: currentLensDiameter)
                 pinchResizeStart = start
 
                 resizeCircularLens(diameter: start.width * scale)
