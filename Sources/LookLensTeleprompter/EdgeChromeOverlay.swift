@@ -368,15 +368,21 @@ struct EdgeChromeOverlay: View {
     }
 
     private var estimatedWPM: Int {
-        // Rate at which text scrolls past the reader, independent of lens
-        // width — resizing the lens changes wrapping, not reading pace.
-        // Assumes ~7 words per visible line, calibrated against the actual
-        // scroll feel at default speed.
-        let lineHeight = 1.2 * appearance.fontSize
-        guard lineHeight > 0 else { return 0 }
-        let wordsPerLine = 7.0
+        // Words pass through the lens at: (lines/min) × (words/line).
+        //   • avgWordWidth ≈ 5.5 chars × 0.5 × fontSize  (1 word ≈ 5 chars
+        //     plus a space; avg proportional char ≈ half the em-square).
+        //   • lineHeight matches the renderer: 1.2 × fontSize body height
+        //     plus the lineSpacing gap from Appearance.lineSpacing.
+        //   • contentWidth mirrors ScriptScroller (lens width minus the
+        //     same 48 pt of horizontal padding).
+        let avgWordWidth = 5.5 * 0.5 * appearance.fontSize
+        let lineSpacing = max(6, appearance.fontSize * 0.24)
+        let lineHeight = appearance.fontSize * 1.2 + lineSpacing
+        let contentWidth = max(80, lens.lensWidth - 48)
+        guard avgWordWidth > 0, lineHeight > 0 else { return 0 }
+        let wordsPerLine = contentWidth / avgWordWidth
         let linesPerMinute = playback.speed * 60 / lineHeight
-        return Int(linesPerMinute * wordsPerLine)
+        return Int(wordsPerLine * linesPerMinute)
     }
 
     private var topOrbitalButtons: [OrbitalButton] {
