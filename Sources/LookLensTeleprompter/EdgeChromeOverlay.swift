@@ -222,8 +222,10 @@ struct EdgeChromeOverlay: View {
             HStack(alignment: .bottom) {
                 bottomLeftCluster
                 Spacer(minLength: 0)
-                transportCluster
-                Spacer(minLength: 0)
+                if lensSize.width >= 380 {
+                    transportCluster
+                    Spacer(minLength: 0)
+                }
                 bottomRightCluster
             }
         }
