@@ -1,22 +1,22 @@
-# Status — LookLens Teleprompter
+# Status — Unshifty
 
-**Last updated:** 2026-04-30 12:44
-**Last session:** Refined the lens chrome and fade UI so small controls are less crowded and fade tint blends with the chosen background.
+**Last updated:** 2026-05-02 22:34 AEST
+**Last session:** Completed the pre-launch product rename to Unshifty and renamed the resizable reading circle feature to the Anchor.
 
 ## Current state
-- Active branch: `tribal-ux`.
-- `swift test` is clean: 42 tests passing.
-- Working tree has uncommitted UI, learning, and handoff updates.
-- Lens controls now use orbiting icon buttons plus a centered lower stack for WPM, font size, and transport.
-- Fade still uses the existing alpha mask for readability; the visible tint is now circular and based on `appearance.backgroundColor`.
+- Active branch: `main`.
+- SwiftPM package, executable target, test target, source directory, tests directory, bundle metadata, launcher, icon assets, and docs now use `Unshifty`.
+- Main bundle identifier is now `com.gaston.unshifty`.
+- Anchor feature settings now persist under `anchor.*` UserDefaults keys.
+- `swift build` and `swift test` pass after the rename.
 
 ## Recently changed
-- `Sources/LookLensTeleprompter/EdgeChromeOverlay.swift` — orbital icon placement, always-visible WPM/font steppers, inline transport row, fade-preview drag state.
-- `Sources/LookLensTeleprompter/TeleprompterViewport.swift` — circular background-colored fade overlay, shared fade gradient stops, inline-editor overlay parity.
-- `Sources/LookLensTeleprompter/Appearance.swift` — non-persisted `fadePreviewActive` state.
-- `LEARNINGS.md` — durable UI lessons for lens-shaped fade affordances and compact lens controls.
+- `Package.swift` and `Sources/Unshifty/` — package/target/module rename.
+- `Resources/Info.plist`, `Resources/LauncherInfo.plist`, `Resources/Unshifty.icns`, `Resources/Unshifty.iconset/` — bundle identity and icon rename.
+- `scripts/build-app.sh`, `scripts/UnshiftyLauncher.swift`, `scripts/generate-icons.sh`, `scripts/generate-unshifty-icon.swift` — bundle/launcher build path rename.
+- `Sources/Unshifty/AnchorSettings.swift`, `Sources/Unshifty/AnchorContextMenu.swift`, `Sources/Unshifty/InlineAnchorTextEditor.swift`, and related call sites — feature rename to Anchor.
+- `README.md`, `NEXT.md`, `LEARNINGS.md`, `_ACTIVITY.log`, and `.task-scoper-map.md` — repo-facing docs refreshed for the new names.
 
 ## Known issues / blockers
-- Live visual pass still needed in the running app after the background-colored fade change.
-- Fade opacity may need tuning across very dark, bright, or transparent background choices.
-- Current edits are not committed.
+- Existing scroll/rewind geometry behavior still needs a separate live visual pass; this session intentionally stayed scoped to naming and bundle identity.
+- Developer scripts stored under the previous Application Support folder need a one-time manual copy into the new `Unshifty` folder if they should be kept.

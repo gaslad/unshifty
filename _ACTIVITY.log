@@ -1,21 +1,23 @@
-2026-04-28T19:05 | codex | looklens-teleprompter-app | built initial native macOS teleprompter app
-2026-04-28T19:32 | codex | looklens-teleprompter-app | added opacity overlay, markdown, and script storage
-2026-04-28T19:40 | codex | looklens-teleprompter-app | added restart launcher, icon, and auto-hiding chrome
-2026-04-28T19:56 | codex | looklens-teleprompter-app | rebuilt app and launcher as native arm64
-2026-04-28T22:08 | claude | looklens-teleprompter-app | landed runtime smoke-test fixes, settings persistence, regression tests (25 passing), and full doc refresh
-2026-04-29T11:40 | claude | looklens-teleprompter-app | settings UI overhaul: hover-reveal icons, 4 collapsible sections, Scripts promoted, Reading Guide removed
-2026-04-29T14:30 | codex | looklens-teleprompter-app | added ScriptLibrary URL injection and regression tests
-2026-04-29T14:44 | codex | looklens-teleprompter-app | refreshed README for current Scripts workflow and settings
-2026-04-29T15:42 | codex | looklens-teleprompter-app | fixed controls panel overflow and color label wrapping
-2026-04-29T15:49 | codex | looklens-teleprompter-app | fixed normal window mode and controls recovery in source
-2026-04-29T16:38 | codex | looklens-teleprompter-app | made Scripts a single-window scene in source
-2026-04-29T16:50 | codex | looklens-teleprompter-app | rebuilt dist app bundle with latest UX fixes
-2026-04-29T18:08 | codex | looklens-teleprompter-app | added drag and pinch lens-box resizing
-2026-04-29T18:12 | codex | looklens-teleprompter-app | rebuilt dist app after isolating direct lens resize gestures from corner handles
-2026-04-29T18:28 | codex | looklens-teleprompter-app | replaced progress HUD timers with smooth red beam and rebuilt dist app
-2026-04-29T18:39 | codex | looklens-teleprompter-app | restyled progress HUD as red/gray line with red circular marker and rebuilt dist app
-2026-04-29T18:49 | codex | looklens-teleprompter-app | halved progress marker size and added center-flat cinematic text perspective
-2026-04-29T19:18 | codex | looklens-teleprompter-app | replaced lens resize dots with red camera corners and made lens background global
-2026-04-29T20:10 | codex | looklens-teleprompter-app | replaced lens frame and linear HUD with circular resize/progress control
-2026-04-30T10:35 | claude | looklens-teleprompter-app | shipped tribal-ux: replaced 320pt settings panel with edge chrome + right-click menu + scroll/drag scrubbing + coachmarks
-2026-04-30T12:44 | codex | looklens-teleprompter-app | refined compact lens controls and background-colored fade
+2026-04-28T19:05 | codex | unshifty-app | built initial native macOS teleprompter app
+2026-04-28T19:32 | codex | unshifty-app | added opacity overlay, markdown, and script storage
+2026-04-28T19:40 | codex | unshifty-app | added restart launcher, icon, and auto-hiding chrome
+2026-04-28T19:56 | codex | unshifty-app | rebuilt app and launcher as native arm64
+2026-04-28T22:08 | claude | unshifty-app | landed runtime smoke-test fixes, settings persistence, regression tests (25 passing), and full doc refresh
+2026-04-29T11:40 | claude | unshifty-app | settings UI overhaul: hover-reveal icons, 4 collapsible sections, Scripts promoted, Reading Guide removed
+2026-04-29T14:30 | codex | unshifty-app | added ScriptLibrary URL injection and regression tests
+2026-04-29T14:44 | codex | unshifty-app | refreshed README for current Scripts workflow and settings
+2026-04-29T15:42 | codex | unshifty-app | fixed controls panel overflow and color label wrapping
+2026-04-29T15:49 | codex | unshifty-app | fixed normal window mode and controls recovery in source
+2026-04-29T16:38 | codex | unshifty-app | made Scripts a single-window scene in source
+2026-04-29T16:50 | codex | unshifty-app | rebuilt dist app bundle with latest UX fixes
+2026-04-29T18:08 | codex | unshifty-app | added drag and pinch anchor-box resizing
+2026-04-29T18:12 | codex | unshifty-app | rebuilt dist app after isolating direct anchor resize gestures from corner handles
+2026-04-29T18:28 | codex | unshifty-app | replaced progress HUD timers with smooth red beam and rebuilt dist app
+2026-04-29T18:39 | codex | unshifty-app | restyled progress HUD as red/gray line with red circular marker and rebuilt dist app
+2026-04-29T18:49 | codex | unshifty-app | halved progress marker size and added center-flat cinematic text perspective
+2026-04-29T19:18 | codex | unshifty-app | replaced anchor resize dots with red camera corners and made anchor background global
+2026-04-29T20:10 | codex | unshifty-app | replaced anchor frame and linear HUD with circular resize/progress control
+2026-04-30T10:35 | claude | unshifty-app | shipped tribal-ux: replaced 320pt settings panel with edge chrome + right-click menu + scroll/drag scrubbing + coachmarks
+2026-04-30T12:44 | codex | unshifty-app | refined compact anchor controls and background-colored fade
+2026-04-30T16:15 | codex | unshifty-app | merged tribal-ux to main but rewind/scroll remains unresolved
+2026-05-02T22:34 | codex | unshifty-app | renamed app to Unshifty and feature language/settings to Anchor

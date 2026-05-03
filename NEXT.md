@@ -1,20 +1,24 @@
-# Next — LookLens Teleprompter
+# Next — Unshifty
 
-**Live-check and tune the lens chrome and fade visuals in the running app.**
+**Live-check Anchor scroll and rewind geometry in the running renamed app.**
 
-**Intelligence:** Medium
-**Effort:** Low
+**Intelligence:** High
+**Effort:** Medium
+
+## Completed
+- Product rename completed: Unshifty package, app bundle, launcher, icons, docs, and bundle identifiers.
+- Feature rename completed: the resizable reading circle is now the Anchor in source identifiers, UI labels, and `anchor.*` settings keys.
 
 ## Why
-The code compiles and tests pass, but the latest changes are visual and interaction-heavy: circular background-colored fade, orbiting controls, WPM/font steppers, and the inline transport row. A live pass is the fastest way to catch crowding, opacity, and hit-target issues before committing or merging `tribal-ux`.
+The rename is complete, but the earlier scroll/rewind issue was not part of this refactor. A separate live pass should verify where the first rendered title line lands, where the script bottom lands, and whether drag, scroll, and playback signs all move content in the expected direction.
 
 ## How to start
-- Run `swift run` from `/Users/gaston/Projects/looklens-teleprompter-app`.
-- Resize the lens small and large, then test WPM/font steppers, transport buttons, and orbiting icon buttons.
-- Change the background color, drag top/bottom fade bands, and inspect whether the fade blends without a rectangular box.
-- If needed, tune `fadeTintEdgeOpacity`, `fadeTintMidOpacity`, and `readoutBottomPadding`, then run `swift test`.
+- Run `swift run` from the repo root.
+- Use a short script with a title and a known final line.
+- Inspect `Sources/Unshifty/TeleprompterViewport.swift`, `Sources/Unshifty/Appearance.swift`, `Sources/Unshifty/PlaybackEngine.swift`, and `Sources/Unshifty/EdgeChromeOverlay.swift`.
+- Add temporary visual/log instrumentation only if the rendered geometry is still ambiguous.
 
 ## Done when
-- Fade shows no rectangular wash and blends with the selected background color.
-- Small-lens controls are clickable without crowding.
-- `swift test` passes after any tuning.
+- Rewind visibly places the title at the intended Anchor start position.
+- End-of-script shows the final line without unwanted blank overscroll.
+- Direction semantics are documented in code/tests: increasing offset moves the script in the intended reading direction.

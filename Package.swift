@@ -3,23 +3,24 @@
 import PackageDescription
 
 let package = Package(
-    name: "LookLensTeleprompter",
+    name: "Unshifty",
     platforms: [
         .macOS(.v14)
     ],
     products: [
         .executable(
-            name: "LookLensTeleprompter",
-            targets: ["LookLensTeleprompter"]
+            name: "Unshifty",
+            targets: ["Unshifty"]
         )
     ],
     targets: [
         .executableTarget(
-            name: "LookLensTeleprompter"
+            name: "Unshifty",
+            resources: [.process("Resources")]
         ),
         .testTarget(
-            name: "LookLensTeleprompterTests",
-            dependencies: ["LookLensTeleprompter"]
+            name: "UnshiftyTests",
+            dependencies: ["Unshifty"]
         )
     ]
 )

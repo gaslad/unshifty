@@ -5,15 +5,15 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleExecutable</key>
-    <string>LookLens Teleprompter</string>
+    <string>Unshifty</string>
     <key>CFBundleIdentifier</key>
-    <string>com.gaston.looklens.teleprompter</string>
+    <string>com.gaston.unshifty</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>LookLens Teleprompter</string>
+    <string>Unshifty</string>
     <key>CFBundleIconFile</key>
-    <string>LookLens</string>
+    <string>Unshifty</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>

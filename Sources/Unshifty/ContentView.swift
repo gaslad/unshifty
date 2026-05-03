@@ -1,0 +1,196 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct ContentView: View {
+    @EnvironmentObject private var appearance: Appearance
+    @EnvironmentObject private var anchor: AnchorSettings
+    @EnvironmentObject private var library: ScriptLibrary
+    @EnvironmentObject private var playback: PlaybackEngine
+    @EnvironmentObject private var chrome: ChromeVisibility
+    @EnvironmentObject private var coachmarks: CoachmarksState
+
+    var body: some View {
+        GeometryReader { proxy in
+            let anchorLimits = AnchorLimits.availableSize(in: proxy.size)
+            let anchorSize = CGSize(
+                width: min(max(anchor.anchorWidth, 220), anchorLimits.width),
+                height: min(max(anchor.anchorHeight, 100), anchorLimits.height)
+            )
+
+            ZStack {
+                appearance.backgroundColor
+                    .opacity(appearance.backgroundOpacity)
+                    .ignoresSafeArea()
+
+                TeleprompterViewport(
+                    anchorSize: anchorSize,
+                    maxAnchorSize: CGSize(width: anchorLimits.width, height: anchorLimits.height)
+                )
+                .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
+
+                if !library.isInlineEditing {
+                    EdgeChromeOverlay(anchorSize: anchorSize)
+                        .frame(width: anchorSize.width, height: anchorSize.height)
+                        .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
+                }
+
+                if library.isInlineEditing {
+                    VStack {
+                        Text(library.scriptTitle.isEmpty ? "Untitled Script" : library.scriptTitle)
+                            .font(.system(size: appearance.fontSize, weight: .bold, design: appearance.fontDesign.design))
+                            .foregroundStyle(appearance.textColor)
+                            .lineLimit(1)
+                            .padding(.horizontal, 24)
+                            .padding(.top, 18)
+
+                        Spacer()
+                    }
+                }
+
+                if playback.isPlaying && !library.isInlineEditing {
+                    VStack {
+                        Spacer()
+
+                        TimelineView(.animation) { context in
+                            bottomProgressBar(
+                                progress: appearance.playbackProgress(
+                                    in: library.renderedLines,
+                                    anchorHeight: anchorSize.height,
+                                    currentOffset: playback.currentOffset(at: context.date),
+                                    resetOffset: playback.currentResetOffset
+                                ),
+                                width: anchorSize.width
+                            )
+                        }
+                        .padding(.bottom, 24)
+                    }
+                    .allowsHitTesting(false)
+                }
+
+                if coachmarks.visible {
+                    FirstRunCoachmarks()
+                }
+            }
+            .animation(.easeOut(duration: 0.22), value: coachmarks.visible)
+            .background(
+                KeyboardEventMonitor { event in
+                    handleKeyEvent(event)
+                }
+            )
+            .background(
+                ScrollWheelMonitor { event in
+                    handleScrollEvent(event)
+                }
+            )
+            .onDrop(of: [.fileURL], isTargeted: nil) { providers in
+                handleDrop(providers: providers)
+            }
+        }
+    }
+
+    /// Fallback handler for keys SwiftUI's `keyboardShortcut` misses on macOS.
+    /// We currently catch unmodified Space (toggle play/pause); other shortcuts
+    /// still come from `TeleprompterCommands` so they show in the menu bar.
+    private func handleKeyEvent(_ event: NSEvent) -> Bool {
+        guard !currentResponderIsTextEditing() else { return false }
+
+        let modifiers = event.modifierFlags.intersection([.command, .option, .control, .shift])
+        guard modifiers.isEmpty else { return false }
+
+        if event.charactersIgnoringModifiers == " " {
+            playback.togglePlayback()
+            return true
+        }
+
+        return false
+    }
+
+    /// Plain scroll over the anchor scrubs playback position — the natural Mac
+    /// gesture for traversing a long document. Cmd+scroll adjusts speed.
+    private func handleScrollEvent(_ event: NSEvent) -> Bool {
+        guard !currentResponderIsTextEditing() else { return false }
+
+        let raw = event.scrollingDeltaY
+        guard raw != 0 else { return false }
+
+        if event.modifierFlags.contains(.command) {
+            // Trackpads emit fine-grained deltas in points; mouse wheels emit
+            // larger line-quantised deltas. The same pixelsPerUnit feels right
+            // for both because trackpad events arrive in rapid succession.
+            let pixelsPerUnit: Double = 4
+            playback.adjustSpeed(by: Double(raw) / pixelsPerUnit)
+        } else {
+            // Two-finger swipe / wheel scroll moves the script position. Sign
+            // matches a normal scroll view: fingers up (positive deltaY) →
+            // offset increases → script advances; fingers down → rewinds.
+            let current = playback.currentOffset(at: Date())
+            playback.setOffset(current + raw)
+        }
+
+        chrome.register()
+        return true
+    }
+
+    private func handleDrop(providers: [NSItemProvider]) -> Bool {
+        guard let provider = providers.first else { return false }
+
+        provider.loadItem(forTypeIdentifier: UTType.fileURL.identifier, options: nil) { item, _ in
+            guard let data = item as? Data,
+                  let url = URL(dataRepresentation: data, relativeTo: nil) else { return }
+            DispatchQueue.main.async {
+                _ = library.importMarkdown(from: url)
+            }
+        }
+        return true
+    }
+
+    @ViewBuilder
+    private func bottomProgressBar(progress: Double, width: CGFloat) -> some View {
+        let clampedProgress = max(0, min(1, progress))
+        let lineWidth: CGFloat = 4
+
+        Path { path in
+            path.move(to: CGPoint(x: 0, y: lineWidth / 2))
+            path.addLine(to: CGPoint(x: width * clampedProgress, y: lineWidth / 2))
+        }
+        .stroke(.red, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+        .shadow(color: .red.opacity(0.70), radius: 4, x: 0, y: 0)
+        .frame(width: width, height: lineWidth)
+        .opacity(clampedProgress > 0 ? 1 : 0)
+        .animation(.linear(duration: 0.12), value: clampedProgress)
+    }
+}
+
+struct AnchorLimits {
+    let width: CGFloat
+    let height: CGFloat
+
+    static let maxWindowFraction: CGFloat = 0.85
+    private static let horizontalChromeReserve: CGFloat = 110
+    private static let verticalChromeReserve: CGFloat = 110
+
+    static func availableSize(in windowSize: CGSize) -> AnchorLimits {
+        AnchorLimits(
+            width: cappedDimension(
+                windowSize.width,
+                minimum: 260,
+                chromeReserve: horizontalChromeReserve
+            ),
+            height: cappedDimension(
+                windowSize.height,
+                minimum: 120,
+                chromeReserve: verticalChromeReserve
+            )
+        )
+    }
+
+    private static func cappedDimension(
+        _ windowDimension: CGFloat,
+        minimum: CGFloat,
+        chromeReserve: CGFloat
+    ) -> CGFloat {
+        let fractionCap = windowDimension * maxWindowFraction
+        let chromeSafeCap = windowDimension - chromeReserve * 2
+        return max(minimum, min(fractionCap, chromeSafeCap))
+    }
+}

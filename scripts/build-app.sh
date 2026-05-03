@@ -3,8 +3,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SWIFT_BUILD=(swift build -c release --arch arm64 --package-path "$ROOT")
-APP="$ROOT/dist/LookLens Teleprompter.app"
-LAUNCHER_APP="$ROOT/dist/LookLens Launcher.app"
+APP="$ROOT/dist/Unshifty.app"
+LAUNCHER_APP="$ROOT/dist/Unshifty Launcher.app"
 CONTENTS="$APP/Contents"
 MACOS="$CONTENTS/MacOS"
 RESOURCES="$CONTENTS/Resources"
@@ -20,23 +20,23 @@ BIN_PATH="$("${SWIFT_BUILD[@]}" --show-bin-path)"
 rm -rf "$APP"
 mkdir -p "$MACOS" "$RESOURCES"
 
-cp "$BIN_PATH/LookLensTeleprompter" "$MACOS/LookLens Teleprompter"
+cp "$BIN_PATH/Unshifty" "$MACOS/Unshifty"
 cp "$ROOT/Resources/Info.plist" "$CONTENTS/Info.plist"
-cp "$ROOT/Resources/LookLens.icns" "$RESOURCES/LookLens.icns"
+cp "$ROOT/Resources/Unshifty.icns" "$RESOURCES/Unshifty.icns"
 
-chmod +x "$MACOS/LookLens Teleprompter"
+chmod +x "$MACOS/Unshifty"
 
-if [[ "${LOOKLENS_SKIP_LAUNCHER:-0}" != "1" ]]; then
+if [[ "${UNSHIFTY_SKIP_LAUNCHER:-0}" != "1" ]]; then
   rm -rf "$LAUNCHER_APP"
   mkdir -p "$LAUNCHER_MACOS" "$LAUNCHER_RESOURCES"
   xcrun swiftc \
     -target arm64-apple-macos14.0 \
     -O \
-    "$ROOT/scripts/LookLensLauncher.swift" \
-    -o "$LAUNCHER_MACOS/LookLens Launcher"
+    "$ROOT/scripts/UnshiftyLauncher.swift" \
+    -o "$LAUNCHER_MACOS/Unshifty Launcher"
   cp "$ROOT/Resources/LauncherInfo.plist" "$LAUNCHER_CONTENTS/Info.plist"
-  cp "$ROOT/Resources/LookLens.icns" "$LAUNCHER_RESOURCES/LookLens.icns"
-  chmod +x "$LAUNCHER_MACOS/LookLens Launcher"
+  cp "$ROOT/Resources/Unshifty.icns" "$LAUNCHER_RESOURCES/Unshifty.icns"
+  chmod +x "$LAUNCHER_MACOS/Unshifty Launcher"
 fi
 
 # ----------------------------------------------------------------------
@@ -93,11 +93,11 @@ sign_and_notarize() {
 }
 
 sign_and_notarize "$APP"
-if [[ "${LOOKLENS_SKIP_LAUNCHER:-0}" != "1" ]]; then
+if [[ "${UNSHIFTY_SKIP_LAUNCHER:-0}" != "1" ]]; then
   sign_and_notarize "$LAUNCHER_APP"
 fi
 
 echo "$APP"
-if [[ "${LOOKLENS_SKIP_LAUNCHER:-0}" != "1" ]]; then
+if [[ "${UNSHIFTY_SKIP_LAUNCHER:-0}" != "1" ]]; then
   echo "$LAUNCHER_APP"
 fi
