@@ -5,14 +5,11 @@
 **Intelligence:** High
 **Effort:** Medium
 
-## Completed
-- Product rename completed: Unshifty package, app bundle, launcher, icons, docs, and bundle identifiers.
-- Feature rename completed: the resizable reading circle is now the Anchor in source identifiers, UI labels, and `anchor.*` settings keys.
-
 ## Why
-The rename is complete, but the earlier scroll/rewind issue was not part of this refactor. A separate live pass should verify where the first rendered title line lands, where the script bottom lands, and whether drag, scroll, and playback signs all move content in the expected direction.
+The rename and repo-folder move are complete, but the earlier scroll/rewind issue was not part of this refactor. A separate live pass should verify where the first rendered title line lands, where the script bottom lands, and whether drag, scroll, and playback signs all move content in the expected direction in the running Unshifty app.
 
 ## How to start
+- Work from `/Users/gaston/Projects/unshifty-app`.
 - Run `swift run` from the repo root.
 - Use a short script with a title and a known final line.
 - Inspect `Sources/Unshifty/TeleprompterViewport.swift`, `Sources/Unshifty/Appearance.swift`, `Sources/Unshifty/PlaybackEngine.swift`, and `Sources/Unshifty/EdgeChromeOverlay.swift`.
