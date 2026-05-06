@@ -10,9 +10,8 @@ The live Anchor scroll/rewind geometry check is confirmed solved, but the repo h
 
 ## How to start
 - In this worktree: `cd /Users/gaston/.codex/worktrees/2576/unshifty-app`
-- Review the diff: `git status` then `git diff`
-- Commit the docs update: `git add STATUS.md NEXT.md && git commit -m "Docs: mark Anchor geometry check solved"`
-- Merge or cherry-pick onto `main` from `/Users/gaston/Projects/unshifty-app` (or push + PR, if preferred).
+- Confirm the commit exists: `git log --oneline --decorate -3`
+- Apply it to `main` in `/Users/gaston/Projects/unshifty-app` (merge/cherry-pick), or push + PR if preferred.
 
 ## Done when
 - `main` no longer has the live-geometry QA task in `NEXT.md`.
