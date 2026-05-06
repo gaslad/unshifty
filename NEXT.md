@@ -1,21 +1,19 @@
 # Next — Unshifty
 
-**Live-check Anchor scroll and rewind geometry in the running renamed app.**
+**Merge the docs-only handoff update branch into `main`.**
 
-**Intelligence:** High
-**Effort:** Medium
+**Intelligence:** Low
+**Effort:** Low
 
 ## Why
-The rename and repo-folder move are complete, but the earlier scroll/rewind issue was not part of this refactor. A separate live pass should verify where the first rendered title line lands, where the script bottom lands, and whether drag, scroll, and playback signs all move content in the expected direction in the running Unshifty app.
+The live Anchor scroll/rewind geometry check is confirmed solved, but the repo handoff state (STATUS/NEXT) still keeps re-queueing it in some worktrees. Merging this branch onto `main` prevents repeated hourly resurfacing and keeps the project goal accurate.
 
 ## How to start
-- Work from `/Users/gaston/Projects/unshifty-app`.
-- Run `swift run` from the repo root.
-- Use a short script with a title and a known final line.
-- Inspect `Sources/Unshifty/TeleprompterViewport.swift`, `Sources/Unshifty/Appearance.swift`, `Sources/Unshifty/PlaybackEngine.swift`, and `Sources/Unshifty/EdgeChromeOverlay.swift`.
-- Add temporary visual/log instrumentation only if the rendered geometry is still ambiguous.
+- In this worktree: `cd /Users/gaston/.codex/worktrees/2576/unshifty-app`
+- Review the diff: `git status` then `git diff`
+- Commit the docs update: `git add STATUS.md NEXT.md && git commit -m "Docs: mark Anchor geometry check solved"`
+- Merge or cherry-pick onto `main` from `/Users/gaston/Projects/unshifty-app` (or push + PR, if preferred).
 
 ## Done when
-- Rewind visibly places the title at the intended Anchor start position.
-- End-of-script shows the final line without unwanted blank overscroll.
-- Direction semantics are documented in code/tests: increasing offset moves the script in the intended reading direction.
+- `main` no longer has the live-geometry QA task in `NEXT.md`.
+- `STATUS.md` explicitly records the 2026-05-06 verification.
