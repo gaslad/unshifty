@@ -17,15 +17,9 @@ The window opens full-screen on first launch. Toggle **Float Above Other Apps** 
 open "dist/Unshifty.app"
 ```
 
-The same build command also creates:
+Use `dist/Unshifty.app` as the single Dock app.
 
-```text
-dist/Unshifty Launcher.app
-```
-
-Use the launcher from the Dock when you want a clean restart. It closes any running `Unshifty` process, rebuilds the current app bundle from this repo, and opens a fresh instance.
-
-Both app bundles are built as native Apple silicon `arm64` executables.
+The app bundle is built as a native Apple silicon `arm64` executable.
 
 ### Hardened Runtime + notarization
 

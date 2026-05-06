@@ -4,6 +4,10 @@ Durable findings worth remembering across sessions. New entries on top.
 
 ---
 
+## 2026-05-05 — Default Anchor viewport geometry is 90% start, 30% end, measured/wrapped height
+
+The current default script-viewer behavior is the visually approved Anchor geometry: reset/rewind places the first visible script line's top edge at 90% of Anchor height from the top, so the script starts with its nose 10% inside the lens; end-of-playback stops when the script bottom reaches 30% of Anchor height from the top, with no extra trailing line allowance. Maximum scroll must use the larger of live SwiftUI measurement and deterministic wrapped-height fallback so long scripts do not clamp early. If the user asks to "reset script viewer to default," restore this exact contract, then update `docs/VIEWPORT_GEOMETRY.md`, `AppearanceTests`, and rebuild `dist/Unshifty.app`. Fade is separate: keep `LensTextFadeMask` visual-only and do not bake fade math into scroll offsets.
+
 ## 2026-05-02 — Pre-launch is the cheap window for product and feature renames
 
 The app was renamed from LookLens Teleprompter to Unshifty before public release, and the resizable reading-circle feature was renamed from Lens to Anchor. Because there are no external users yet, the codebase can take a clean break: package/module paths, bundle identifiers, file names, UserDefaults feature keys, scripts, icons, docs, and support-folder names can all move together without migration shims. Rule: do this kind of rename before launch; after launch, the same change becomes compatibility work.

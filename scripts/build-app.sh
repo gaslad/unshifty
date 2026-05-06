@@ -4,14 +4,11 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SWIFT_BUILD=(swift build -c release --arch arm64 --package-path "$ROOT")
 APP="$ROOT/dist/Unshifty.app"
-LAUNCHER_APP="$ROOT/dist/Unshifty Launcher.app"
 CONTENTS="$APP/Contents"
 MACOS="$CONTENTS/MacOS"
 RESOURCES="$CONTENTS/Resources"
-LAUNCHER_CONTENTS="$LAUNCHER_APP/Contents"
-LAUNCHER_MACOS="$LAUNCHER_CONTENTS/MacOS"
-LAUNCHER_RESOURCES="$LAUNCHER_CONTENTS/Resources"
 ENTITLEMENTS="$ROOT/Resources/Teleprompter.entitlements"
+METAL_SOURCE="$ROOT/Sources/Unshifty/LensOpticEffect.metal"
 
 "$ROOT/scripts/generate-icons.sh"
 "${SWIFT_BUILD[@]}"
@@ -26,18 +23,52 @@ cp "$ROOT/Resources/Unshifty.icns" "$RESOURCES/Unshifty.icns"
 
 chmod +x "$MACOS/Unshifty"
 
-if [[ "${UNSHIFTY_SKIP_LAUNCHER:-0}" != "1" ]]; then
-  rm -rf "$LAUNCHER_APP"
-  mkdir -p "$LAUNCHER_MACOS" "$LAUNCHER_RESOURCES"
-  xcrun swiftc \
-    -target arm64-apple-macos14.0 \
-    -O \
-    "$ROOT/scripts/UnshiftyLauncher.swift" \
-    -o "$LAUNCHER_MACOS/Unshifty Launcher"
-  cp "$ROOT/Resources/LauncherInfo.plist" "$LAUNCHER_CONTENTS/Info.plist"
-  cp "$ROOT/Resources/Unshifty.icns" "$LAUNCHER_RESOURCES/Unshifty.icns"
-  chmod +x "$LAUNCHER_MACOS/Unshifty Launcher"
-fi
+compile_metal_shaders() {
+  if [[ ! -f "$METAL_SOURCE" ]]; then
+    return 0
+  fi
+
+  local metal_bin=""
+  local metallib_bin=""
+  local mounted_toolchain="/Volumes/MetalToolchainCryptex/Metal.xctoolchain/usr/bin"
+
+  if [[ ! -x "$mounted_toolchain/metal" || ! -x "$mounted_toolchain/metallib" ]]; then
+    local metal_dmg
+    metal_dmg="$(find /System/Library/AssetsV2/com_apple_MobileAsset_MetalToolchain -path '*/AssetData/Restore/*.dmg' -print -quit 2>/dev/null || true)"
+    if [[ -n "$metal_dmg" ]]; then
+      hdiutil attach "$metal_dmg" -nobrowse -readonly >/dev/null
+    fi
+  fi
+
+  if [[ -x "$mounted_toolchain/metal" && -x "$mounted_toolchain/metallib" ]]; then
+    metal_bin="$mounted_toolchain/metal"
+    metallib_bin="$mounted_toolchain/metallib"
+  else
+    metal_bin="$(xcrun --find metal 2>/dev/null || true)"
+    metallib_bin="$(xcrun --find metallib 2>/dev/null || true)"
+  fi
+
+  if [[ -z "$metal_bin" || -z "$metallib_bin" || ! -x "$metal_bin" || ! -x "$metallib_bin" ]]; then
+    echo "error: Metal Toolchain unavailable; run 'xcodebuild -downloadComponent MetalToolchain'" >&2
+    return 1
+  fi
+
+  local sdk_path
+  sdk_path="$(xcrun --sdk macosx --show-sdk-path)"
+  local metal_build_dir="$ROOT/.build/metal"
+  local module_cache="$metal_build_dir/module-cache"
+  local air_path="$metal_build_dir/LensOpticEffect.air"
+
+  mkdir -p "$module_cache"
+  "$metal_bin" \
+    -isysroot "$sdk_path" \
+    -fmodules-cache-path="$module_cache" \
+    -c "$METAL_SOURCE" \
+    -o "$air_path"
+  "$metallib_bin" "$air_path" -o "$RESOURCES/default.metallib"
+}
+
+compile_metal_shaders
 
 # ----------------------------------------------------------------------
 # Hardened Runtime signing + (optional) notarization
@@ -93,11 +124,5 @@ sign_and_notarize() {
 }
 
 sign_and_notarize "$APP"
-if [[ "${UNSHIFTY_SKIP_LAUNCHER:-0}" != "1" ]]; then
-  sign_and_notarize "$LAUNCHER_APP"
-fi
 
 echo "$APP"
-if [[ "${UNSHIFTY_SKIP_LAUNCHER:-0}" != "1" ]]; then
-  echo "$LAUNCHER_APP"
-fi

@@ -22,4 +22,42 @@
 2026-04-30T16:15 | codex | unshifty-app | merged tribal-ux to main but rewind/scroll remains unresolved
 2026-05-02T22:34 | codex | unshifty-app | renamed app to Unshifty and feature language/settings to Anchor
 2026-05-05T09:25 | codex | unshifty-app | renamed repo folder and tracked Unshifty brand docs
+2026-05-05T10:48 | codex | unshifty-app | collapsed packaging to a single dist/Unshifty.app and removed launcher-only files
+2026-05-05T10:57 | codex | unshifty-app | reverted viewport/scroll geometry experiment and rebuilt dist app
+2026-05-05T11:05 | codex | unshifty-app | set reset rewind start to 70 percent down from Anchor top and rebuilt dist app
+2026-05-05T11:07 | codex | unshifty-app | set end scroll stop to 3 percent below Anchor top and rebuilt dist app
+2026-05-05T11:11 | codex | unshifty-app | added six-line trailing scroll allowance and rebuilt dist app
+2026-05-05T11:14 | codex | unshifty-app | documented locked Anchor viewport geometry contract
+2026-05-05T11:19 | codex | unshifty-app | changed text fade to center-focus 10 percent readable band and rebuilt dist app
+2026-05-05T11:23 | codex | unshifty-app | softened center-focus fade to 1 percent opacity at Anchor edges and rebuilt dist app
+2026-05-05T11:36 | codex | unshifty-app | set lens fade to exact symmetrical linear 1 percent edge and 45-55 readable band
+2026-05-05T11:41 | codex | unshifty-app | separated lens fade into its own mask layer and tests, rebuilt dist app
+2026-05-05T11:52 | codex | unshifty-app | set scroll geometry to 90 percent start and 1 percent tail-visible end
+2026-05-05T12:00 | codex | unshifty-app | fixed long-script scroll clamping with wrapped-height fallback and rebuilt dist app
+2026-05-05T12:04 | codex | unshifty-app | adjusted end scroll target to 10 percent tail-visible and rebuilt dist app
+2026-05-05T12:05 | codex | unshifty-app | adjusted end scroll target to 15 percent tail-visible and rebuilt dist app
+2026-05-05T12:09 | codex | unshifty-app | adjusted end scroll target to 50 percent tail-visible and rebuilt dist app
+2026-05-05T12:11 | codex | unshifty-app | adjusted end scroll target to 40 percent tail-visible and rebuilt dist app
+2026-05-05T12:12 | codex | unshifty-app | adjusted end scroll target to 30 percent tail-visible and rebuilt dist app
+2026-05-05T12:18 | codex | unshifty-app | locked 90 percent start and 30 percent end as default script viewer geometry
+2026-05-05T12:24 | codex | unshifty-app | added visual-only cinematic text warp for scrolling Anchor lines
+2026-05-05T12:36 | codex | unshifty-app | added shader-style old-lens distortion with chromatic aberration and bundled metallib
+2026-05-05T12:41 | codex | unshifty-app | widened readable band to 40-60 percent and gated shader edge distortion
+2026-05-05T12:46 | codex | unshifty-app | reduced cinematic lens wobble by 50 percent
+2026-05-05T12:48 | codex | unshifty-app | wrote handoff for viewport defaults and Anchor optics QA
+2026-05-05T12:55 | codex | unshifty-app | visually QAed Anchor optics and confirmed swift test passes
+2026-05-05T13:01 | codex | unshifty-app | increased Anchor line warp 50 percent and rebuilt dist app
+2026-05-05T13:07 | codex | unshifty-app | disabled line warp diagnostically and isolated heatwave wobble
+2026-05-05T13:10 | codex | unshifty-app | disabled Metal optic effect too for second heatwave diagnostic
+2026-05-05T13:16 | codex | unshifty-app | restored optic effects and added pixel-aligned scroll smoothing
+2026-05-05T13:33 | codex | unshifty-app | reduced active edge effects to avoid text quiver
+2026-05-05T13:40 | codex | unshifty-app | removed large centered countdown overlay number
+2026-05-05T13:45 | codex | unshifty-app | made red Anchor ring follow pointer activity
+2026-05-05T13:49 | codex | unshifty-app | made Anchor resize handle follow pointer activity during playback
+2026-05-05T13:53 | codex | unshifty-app | changed inactive Anchor ring fade to 1 percent opacity over 5 seconds
+2026-05-05T14:54 | codex | unshifty-app | captured handoff for Anchor ring fade and playback resize QA
+2026-05-06T10:38 | codex | unshifty-app | created hourly review-only repo reviewer automation
+2026-05-06T11:10 | codex | unshifty-app | ran Anchor QA, rebuilt staged app, and queued pinch verification
+2026-05-06T11:41 | codex | unshifty-app | confirmed trackpad pinch resize and cleared Anchor QA
 2026-05-06T13:59 | codex | unshifty-app | committed docs for solved geometry + built unsigned app bundles
+2026-05-06T14:16 | codex | unshifty-app | checkpointed Anchor optics geometry resize packaging and docs

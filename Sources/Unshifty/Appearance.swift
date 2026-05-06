@@ -1,8 +1,12 @@
+import AppKit
 import Combine
 import SwiftUI
 
 @MainActor
 final class Appearance: ObservableObject {
+    private static let resetScriptTopRatioFromTop: CGFloat = 0.90
+    private static let endScriptBottomRatioFromTop: CGFloat = 0.30
+
     @Published var fontSize: Double = 42
     @Published var fontDesign: PromptFontDesign = .system
     @Published var fontWeight: PromptFontWeight = .regular
@@ -16,7 +20,7 @@ final class Appearance: ObservableObject {
     @Published var textColor = Color.white
     @Published var progressBarEnabled = true
     /// Whether the red anchor-edge ring (used for setup/resize feedback) is shown
-    /// while playback is paused. Hidden during playback regardless.
+    /// when pointer activity reveals the Anchor chrome.
     @Published var anchorRingEnabled = true
 
     private var cancellables = Set<AnyCancellable>()
@@ -75,6 +79,24 @@ final class Appearance: ObservableObject {
         return y
     }
 
+    /// Deterministic fallback for rendered content height that accounts for
+    /// text wrapping at the current lens content width. SwiftUI's live
+    /// `GeometryReader` measurement can still be larger and win, but this keeps
+    /// long scripts from clamping early if that async preference is stale.
+    func wrappedContentHeight(in lines: [RenderedMarkdownLine], contentWidth: CGFloat) -> CGFloat {
+        let width = max(1, contentWidth)
+        var y: CGFloat = 0
+
+        for (index, line) in lines.enumerated() {
+            y += wrappedLineHeight(of: line, contentWidth: width)
+            if index < lines.count - 1 {
+                y += lineSpacing
+            }
+        }
+
+        return y
+    }
+
     /// Returns y-positions of every heading line within the rendered content.
     func headingOffsets(in lines: [RenderedMarkdownLine]) -> [CGFloat] {
         var y: CGFloat = 0
@@ -91,8 +113,11 @@ final class Appearance: ObservableObject {
     func resetAnchorOffset(in lines: [RenderedMarkdownLine], anchorHeight: CGFloat) -> CGFloat {
         // ScriptScroller bakes a full-anchor spacer above the script, so
         // offset = leadingPrefix lands the first visible line at the anchor
-        // bottom (any leading blank lines scroll up out of view above it).
-        leadingVisiblePrefixHeight(in: lines) ?? 0
+        // bottom. Add 10% of the anchor height so reset places that line's top
+        // at 90% from the top while any leading blank lines stay above it.
+        guard let leadingPrefix = leadingVisiblePrefixHeight(in: lines) else { return 0 }
+        let startInsetFromBottom = anchorHeight * (1 - Self.resetScriptTopRatioFromTop)
+        return max(0, leadingPrefix + startInsetFromBottom)
     }
 
     func maximumReadableOffset(
@@ -100,20 +125,17 @@ final class Appearance: ObservableObject {
         anchorHeight: CGFloat,
         measuredTotalHeight: CGFloat? = nil
     ) -> CGFloat {
-        // End-of-playback puts the script's bottom edge on the anchor top —
-        // i.e. the entire script has scrolled fully off the top of the anchor.
+        // End-of-playback stops with the script bottom 30% down the anchor.
         // The full-anchor spacer + script total + offset cancel out so that
-        // frame_y of script_bottom = anchorHeight + total − offset = 0.
+        // frame_y of script_bottom = anchorHeight + total − offset.
         //
         // `measuredTotalHeight` (when provided) wins over the estimate because
         // estimates ignore text wrapping; long paragraphs render much taller
         // than `estimatedLineHeight × lineCount`.
         let resetOffset = resetAnchorOffset(in: lines, anchorHeight: anchorHeight)
         let total = max(measuredTotalHeight ?? 0, totalContentHeight(in: lines))
-        // 50% trailing overscroll: keep scrolling well past `anchorHeight + total`
-        // so the script's bottom edge clears the anchor top with a clear buffer
-        // instead of stopping flush against it.
-        let endOffset = (anchorHeight + total) * 1.50
+        let endInsetFromTop = anchorHeight * Self.endScriptBottomRatioFromTop
+        let endOffset = anchorHeight + total - endInsetFromTop
         return max(resetOffset, endOffset)
     }
 
@@ -130,6 +152,74 @@ final class Appearance: ObservableObject {
         }
 
         return nil
+    }
+
+    private func wrappedLineHeight(of line: RenderedMarkdownLine, contentWidth: CGFloat) -> CGFloat {
+        switch line.style {
+        case .blank, .separator, .cue:
+            return estimatedLineHeight(of: line)
+        case .heading(let level):
+            let scale: CGFloat
+            switch level {
+            case 1: scale = 1.45
+            case 2: scale = 1.28
+            case 3: scale = 1.14
+            default: scale = 1.06
+            }
+            let font = nsFont(size: CGFloat(fontSize) * scale, weight: .bold)
+            return max(estimatedLineHeight(of: line), textHeight(line.content, font: font, width: contentWidth))
+        case .listItem:
+            let textWidth = max(1, contentWidth - 30)
+            let font = nsFont(size: CGFloat(fontSize), weight: fontWeight.nsWeight)
+            return max(estimatedLineHeight(of: line), textHeight(line.content, font: font, width: textWidth))
+        case .paragraph:
+            let font = nsFont(size: CGFloat(fontSize), weight: fontWeight.nsWeight)
+            return max(estimatedLineHeight(of: line), textHeight(line.content, font: font, width: contentWidth))
+        case .blockquote:
+            let textWidth = max(1, contentWidth - 15)
+            let font = nsFont(size: CGFloat(fontSize), weight: fontWeight.nsWeight)
+            return max(estimatedLineHeight(of: line), textHeight(line.content, font: font, width: textWidth))
+        }
+    }
+
+    private func textHeight(_ content: AttributedString, font: NSFont, width: CGFloat) -> CGFloat {
+        let text = String(content.characters)
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.lineBreakMode = .byWordWrapping
+
+        let rect = (text as NSString).boundingRect(
+            with: CGSize(width: width, height: .greatestFiniteMagnitude),
+            options: [.usesLineFragmentOrigin, .usesFontLeading],
+            attributes: [
+                .font: font,
+                .paragraphStyle: paragraph
+            ]
+        )
+
+        return ceil(rect.height)
+    }
+
+    private func nsFont(size: CGFloat, weight: NSFont.Weight) -> NSFont {
+        let base = NSFont.systemFont(ofSize: size, weight: weight)
+
+        switch fontDesign {
+        case .system:
+            return base
+        case .monospaced:
+            return NSFont.monospacedSystemFont(ofSize: size, weight: weight)
+        case .rounded:
+            if let descriptor = base.fontDescriptor.withDesign(.rounded),
+               let font = NSFont(descriptor: descriptor, size: size) {
+                return font
+            }
+            return base
+        case .serif:
+            if let descriptor = base.fontDescriptor.withDesign(.serif),
+               let font = NSFont(descriptor: descriptor, size: size) {
+                return font
+            }
+            return base
+        }
     }
 
     func playbackProgress(

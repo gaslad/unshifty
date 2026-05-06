@@ -70,7 +70,10 @@ struct EdgeChromeOverlay: View {
                     positionStart = playback.currentOffset(at: Date())
                 }
                 let start = positionStart ?? 0
-                let totalHeight = appearance.totalContentHeight(in: library.renderedLines)
+                let totalHeight = appearance.wrappedContentHeight(
+                    in: library.renderedLines,
+                    contentWidth: max(80, anchorSize.width - 48)
+                )
                 let scale = EdgeChromeMath.positionScrubScale(
                     totalHeight: totalHeight,
                     anchorHeight: anchorSize.height

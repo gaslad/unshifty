@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import SwiftUI
 
@@ -47,6 +48,21 @@ enum PromptFontWeight: String, CaseIterable, Identifiable {
         case .medium: return .medium
         case .semibold: return .semibold
         case .bold: return .bold
+        }
+    }
+}
+
+extension PromptFontWeight {
+    var nsWeight: NSFont.Weight {
+        switch self {
+        case .regular:
+            return .regular
+        case .medium:
+            return .medium
+        case .semibold:
+            return .semibold
+        case .bold:
+            return .bold
         }
     }
 }

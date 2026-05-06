@@ -39,51 +39,70 @@ func drawIcon(size: CGFloat) {
     NSGraphicsContext.current?.imageInterpolation = .high
 
     let background = NSBezierPath(roundedRect: rect.insetBy(dx: size * 0.06, dy: size * 0.06), xRadius: size * 0.22, yRadius: size * 0.22)
-    NSColor(calibratedRed: 0.03, green: 0.035, blue: 0.045, alpha: 1).setFill()
+    NSColor(calibratedRed: 0.045, green: 0.034, blue: 0.036, alpha: 1).setFill()
     background.fill()
 
     let gradient = NSGradient(colors: [
-        NSColor(calibratedRed: 0.13, green: 0.55, blue: 0.78, alpha: 1),
-        NSColor(calibratedRed: 0.64, green: 0.88, blue: 0.63, alpha: 1)
+        NSColor(calibratedRed: 0.80, green: 0.08, blue: 0.10, alpha: 1),
+        NSColor(calibratedRed: 0.18, green: 0.03, blue: 0.045, alpha: 1)
     ])
-    gradient?.draw(in: background, angle: 36)
+    gradient?.draw(in: background, angle: 42)
 
     let glass = NSBezierPath(roundedRect: rect.insetBy(dx: size * 0.11, dy: size * 0.11), xRadius: size * 0.18, yRadius: size * 0.18)
-    NSColor(calibratedWhite: 1, alpha: 0.10).setFill()
+    NSColor(calibratedWhite: 1, alpha: 0.075).setFill()
     glass.fill()
 
-    let anchorRect = CGRect(
-        x: size * 0.21,
-        y: size * 0.34,
-        width: size * 0.58,
-        height: size * 0.32
+    let center = CGPoint(x: size * 0.50, y: size * 0.54)
+    let outerRadius = size * 0.30
+    let ringRect = CGRect(
+        x: center.x - outerRadius,
+        y: center.y - outerRadius,
+        width: outerRadius * 2,
+        height: outerRadius * 2
     )
-    let anchor = NSBezierPath(roundedRect: anchorRect, xRadius: size * 0.08, yRadius: size * 0.08)
-    NSColor(calibratedRed: 0.02, green: 0.025, blue: 0.03, alpha: 0.86).setFill()
-    anchor.fill()
 
-    NSColor(calibratedWhite: 1, alpha: 0.88).setStroke()
-    anchor.lineWidth = max(1.5, size * 0.018)
-    anchor.stroke()
+    let ringBack = NSBezierPath(ovalIn: ringRect)
+    NSColor(calibratedRed: 0.03, green: 0.025, blue: 0.028, alpha: 0.92).setFill()
+    ringBack.fill()
 
-    let pupil = NSBezierPath(ovalIn: CGRect(x: size * 0.39, y: size * 0.41, width: size * 0.22, height: size * 0.18))
-    NSColor(calibratedRed: 0.72, green: 0.98, blue: 0.89, alpha: 1).setFill()
-    pupil.fill()
+    let ring = NSBezierPath(ovalIn: ringRect.insetBy(dx: size * 0.018, dy: size * 0.018))
+    NSColor(calibratedRed: 0.98, green: 0.09, blue: 0.10, alpha: 1).setStroke()
+    ring.lineWidth = max(2.0, size * 0.052)
+    ring.stroke()
 
-    let highlight = NSBezierPath(ovalIn: CGRect(x: size * 0.48, y: size * 0.49, width: size * 0.05, height: size * 0.04))
+    let shine = NSBezierPath()
+    shine.appendArc(
+        withCenter: center,
+        radius: outerRadius - size * 0.018,
+        startAngle: 100,
+        endAngle: 156,
+        clockwise: false
+    )
+    NSColor(calibratedWhite: 1, alpha: 0.34).setStroke()
+    shine.lineCapStyle = .round
+    shine.lineWidth = max(1.5, size * 0.030)
+    shine.stroke()
+
+    let triangle = NSBezierPath()
+    triangle.move(to: CGPoint(x: size * 0.45, y: size * 0.42))
+    triangle.line(to: CGPoint(x: size * 0.45, y: size * 0.66))
+    triangle.line(to: CGPoint(x: size * 0.65, y: size * 0.54))
+    triangle.close()
     NSColor(calibratedWhite: 1, alpha: 0.95).setFill()
-    highlight.fill()
+    triangle.fill()
 
-    let lineColor = NSColor(calibratedWhite: 1, alpha: 0.82)
-    lineColor.setStroke()
+    let scriptPlate = NSBezierPath(roundedRect: CGRect(x: size * 0.25, y: size * 0.18, width: size * 0.50, height: size * 0.17), xRadius: size * 0.045, yRadius: size * 0.045)
+    NSColor(calibratedRed: 0.02, green: 0.018, blue: 0.02, alpha: 0.66).setFill()
+    scriptPlate.fill()
 
-    for index in 0..<3 {
-        let y = size * (0.28 - CGFloat(index) * 0.055)
+    NSColor(calibratedWhite: 1, alpha: 0.76).setStroke()
+    for index in 0..<2 {
+        let y = size * (0.29 - CGFloat(index) * 0.06)
         let line = NSBezierPath()
-        line.move(to: CGPoint(x: size * 0.30, y: y))
-        line.line(to: CGPoint(x: size * 0.70, y: y))
+        line.move(to: CGPoint(x: size * 0.33, y: y))
+        line.line(to: CGPoint(x: size * 0.67, y: y))
         line.lineCapStyle = .round
-        line.lineWidth = max(1.4, size * 0.015)
+        line.lineWidth = max(1.4, size * 0.013)
         line.stroke()
     }
 }

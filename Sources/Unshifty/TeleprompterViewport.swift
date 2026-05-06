@@ -40,6 +40,8 @@ struct TeleprompterViewport: View {
                     )
                 }
                 .frame(width: anchorSize.width, height: anchorSize.height)
+                .coordinateSpace(name: LensTextWarp.coordinateSpaceName)
+                .lensOpticEffect(size: anchorSize)
                 .clipShape(Circle())
                 .mask {
                     fadeMask
@@ -48,11 +50,9 @@ struct TeleprompterViewport: View {
                     Circle()
                         .stroke(.red, lineWidth: 6)
                         .shadow(color: .red.opacity(0.70), radius: 6, x: 0, y: 0)
-                        .opacity((appearance.anchorRingEnabled && !playback.isPlaying) ? 1 : 0)
-                        // 10s fade-out when playback starts; quick toggle for
-                        // the explicit on/off button so it still feels snappy.
-                        .animation(.easeOut(duration: 10), value: playback.isPlaying)
+                        .opacity(anchorRingOpacity)
                         .animation(.easeOut(duration: 0.2), value: appearance.anchorRingEnabled)
+                        .animation(anchorRingVisibilityAnimation, value: chrome.isVisible)
                         .allowsHitTesting(false)
                 }
                 .scaleEffect(
@@ -65,14 +65,7 @@ struct TeleprompterViewport: View {
             }
 
             if !isInlineEditing {
-                TimelineView(.animation) { context in
-                    if let count = playback.countdownRemaining(at: context.date) {
-                        countdownView(count: count)
-                    }
-                }
-                .allowsHitTesting(false)
-
-                if appearance.anchorRingEnabled && !playback.isPlaying {
+                if appearance.anchorRingEnabled && chrome.isVisible {
                     anchorSetupHandle
                 }
             }
@@ -100,12 +93,23 @@ struct TeleprompterViewport: View {
             configurePlaybackRange()
         }
         .onChange(of: library.renderedLines) {
+            invalidateMeasuredScriptHeight()
             configurePlaybackRange()
         }
         .onChange(of: appearance.fontSize) {
+            invalidateMeasuredScriptHeight()
+            configurePlaybackRange()
+        }
+        .onChange(of: appearance.fontDesign) {
+            invalidateMeasuredScriptHeight()
+            configurePlaybackRange()
+        }
+        .onChange(of: appearance.fontWeight) {
+            invalidateMeasuredScriptHeight()
             configurePlaybackRange()
         }
         .onChange(of: anchorSize) {
+            invalidateMeasuredScriptHeight()
             configurePlaybackRange()
         }
         .onPreferenceChange(ScriptContentHeightKey.self) { newHeight in
@@ -128,6 +132,15 @@ struct TeleprompterViewport: View {
             guard isInlineEditing else { return }
             endInlineEditing(syncVisibleRegion: true)
         }
+    }
+
+    private var anchorRingOpacity: Double {
+        guard appearance.anchorRingEnabled else { return 0 }
+        return chrome.isVisible ? 1 : 0.01
+    }
+
+    private var anchorRingVisibilityAnimation: Animation {
+        .easeOut(duration: chrome.isVisible ? 0.22 : 5.0)
     }
 
     @ViewBuilder
@@ -157,22 +170,6 @@ struct TeleprompterViewport: View {
         .frame(width: diameter, height: diameter)
         .animation(nil, value: anchorSize)
         .animation(.easeOut(duration: 0.18), value: playback.isPlaying)
-    }
-
-    @ViewBuilder
-    private func countdownView(count: Int) -> some View {
-        ZStack {
-            Circle()
-                .fill(.black.opacity(0.55))
-                .frame(width: min(anchorSize.width, anchorSize.height) * 0.6, height: min(anchorSize.width, anchorSize.height) * 0.6)
-
-            Text("\(count)")
-                .font(.system(size: min(anchorSize.width, anchorSize.height) * 0.45, weight: .bold, design: .rounded))
-                .foregroundStyle(appearance.textColor)
-                .monospacedDigit()
-        }
-        .frame(width: anchorSize.width, height: anchorSize.height)
-        .transition(.opacity.combined(with: .scale))
     }
 
     private func registerPointerActivity() {
@@ -222,9 +219,20 @@ struct TeleprompterViewport: View {
     }
 
     /// Effective total script height. Estimates ignore wrapping, so a measured
-    /// height (taller than the estimate for any wrapping paragraph) wins.
+    /// height (taller than the deterministic wrapped fallback) wins.
     private var effectiveTotalHeight: CGFloat {
-        max(measuredScriptHeight, appearance.totalContentHeight(in: library.renderedLines))
+        max(measuredScriptHeight, deterministicWrappedScriptHeight)
+    }
+
+    private var scriptContentWidth: CGFloat {
+        calculatedScriptContentWidth(for: anchorSize)
+    }
+
+    private var deterministicWrappedScriptHeight: CGFloat {
+        appearance.wrappedContentHeight(
+            in: library.renderedLines,
+            contentWidth: scriptContentWidth
+        )
     }
 
     private var maximumReadableOffset: CGFloat {
@@ -237,6 +245,10 @@ struct TeleprompterViewport: View {
 
     private func configurePlaybackRange() {
         playback.configureResetOffset(resetAnchorOffset, maximumOffset: maximumReadableOffset)
+    }
+
+    private func invalidateMeasuredScriptHeight() {
+        measuredScriptHeight = 0
     }
 
     private func anchorResizeHandle(anchorDiameter: CGFloat) -> some View {
@@ -351,17 +363,7 @@ struct TeleprompterViewport: View {
     @ViewBuilder
     private var fadeMask: some View {
         if appearance.fadeEnabled {
-            let amount = max(0, min(0.45, appearance.fadeAmount))
-            LinearGradient(
-                stops: [
-                    .init(color: .clear, location: 0),
-                    .init(color: .black, location: amount),
-                    .init(color: .black, location: 1 - amount),
-                    .init(color: .clear, location: 1)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
+            LensTextFadeMask()
         } else {
             Rectangle().fill(.black)
         }
@@ -435,21 +437,22 @@ struct TeleprompterViewport: View {
 private struct ScriptScroller: View {
     @EnvironmentObject private var library: ScriptLibrary
     @EnvironmentObject private var appearance: Appearance
+    @Environment(\.displayScale) private var displayScale
     let offset: CGFloat
     let anchorSize: CGSize
 
     var body: some View {
-        let contentWidth = max(80, anchorSize.width - 48)
+        let alignedOffset = PixelAlignedScroll.alignedOffset(offset, displayScale: displayScale)
 
         // Leading full-anchor spacer keeps the script anchored just below the
-        // anchor at rewind, so the first line lands at the anchor bottom. End of
-        // playback is `anchorHeight + measuredTotal`, which puts the script's
-        // bottom edge on the anchor top — i.e. the whole script has scrolled off.
+        // anchor at rewind, so the first line lands near the anchor bottom.
+        // End of playback stops when the script tail is nearly out of view.
         VStack(spacing: 0) {
             Color.clear.frame(height: anchorSize.height)
             MarkdownScriptView(
                 lines: library.renderedLines,
-                contentWidth: contentWidth
+                contentWidth: calculatedScriptContentWidth(for: anchorSize),
+                anchorHeight: anchorSize.height
             )
             .offset(x: alignmentCompensation)
             .opacity(library.script.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.45 : 1)
@@ -470,11 +473,22 @@ private struct ScriptScroller: View {
                     )
             }
         )
-        .offset(y: -offset)
+        .offset(y: -alignedOffset)
         .frame(width: anchorSize.width, height: anchorSize.height, alignment: .top)
         .clipped()
         .accessibilityHidden(true)
     }
+}
+
+enum PixelAlignedScroll {
+    static func alignedOffset(_ offset: CGFloat, displayScale: CGFloat) -> CGFloat {
+        let scale = max(1, displayScale)
+        return (offset * scale).rounded() / scale
+    }
+}
+
+private func calculatedScriptContentWidth(for anchorSize: CGSize) -> CGFloat {
+    max(80, anchorSize.width - 48)
 }
 struct ScriptContentHeightKey: PreferenceKey {
     static var defaultValue: CGFloat = 0
@@ -502,6 +516,7 @@ private struct MarkdownScriptView: View {
     @EnvironmentObject private var appearance: Appearance
     let lines: [RenderedMarkdownLine]
     let contentWidth: CGFloat
+    let anchorHeight: CGFloat
 
     var body: some View {
         VStack(alignment: appearance.textAlignment.horizontalAlignment, spacing: appearance.lineSpacing) {
@@ -520,65 +535,82 @@ private struct MarkdownScriptView: View {
             Color.clear
                 .frame(height: max(4, appearance.fontSize * 0.4))
         case .heading(let level):
-            Text(line.content)
-                .font(headingFont(level: level))
-                .foregroundStyle(appearance.textColor)
-                .multilineTextAlignment(appearance.textAlignment.textAlignment)
-                .frame(width: contentWidth, alignment: appearance.textAlignment.frameAlignment)
-                .fixedSize(horizontal: false, vertical: true)
+            warpedLine {
+                Text(line.content)
+                    .font(headingFont(level: level))
+                    .foregroundStyle(appearance.textColor)
+                    .multilineTextAlignment(appearance.textAlignment.textAlignment)
+                    .frame(width: contentWidth, alignment: appearance.textAlignment.frameAlignment)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         case .listItem:
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(line.marker ?? "-")
-                    .font(appearance.promptFont)
-                    .foregroundStyle(appearance.textColor)
-                    .frame(minWidth: 20, alignment: .trailing)
+            warpedLine {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text(line.marker ?? "-")
+                        .font(appearance.promptFont)
+                        .foregroundStyle(appearance.textColor)
+                        .frame(minWidth: 20, alignment: .trailing)
 
+                    Text(line.content)
+                        .font(appearance.promptFont)
+                        .foregroundStyle(appearance.textColor)
+                        .multilineTextAlignment(appearance.textAlignment.textAlignment)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(width: contentWidth, alignment: appearance.textAlignment.frameAlignment)
+            }
+        case .paragraph:
+            warpedLine {
                 Text(line.content)
                     .font(appearance.promptFont)
                     .foregroundStyle(appearance.textColor)
                     .multilineTextAlignment(appearance.textAlignment.textAlignment)
+                    .frame(width: contentWidth, alignment: appearance.textAlignment.frameAlignment)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(width: contentWidth, alignment: appearance.textAlignment.frameAlignment)
-        case .paragraph:
-            Text(line.content)
-                .font(appearance.promptFont)
-                .foregroundStyle(appearance.textColor)
-                .multilineTextAlignment(appearance.textAlignment.textAlignment)
-                .frame(width: contentWidth, alignment: appearance.textAlignment.frameAlignment)
-                .fixedSize(horizontal: false, vertical: true)
         case .blockquote:
-            HStack(alignment: .top, spacing: 12) {
-                Rectangle()
-                    .fill(appearance.textColor.opacity(0.55))
-                    .frame(width: 3)
-                Text(line.content)
-                    .italic()
-                    .font(appearance.promptFont)
-                    .foregroundStyle(appearance.textColor.opacity(0.85))
-                    .multilineTextAlignment(appearance.textAlignment.textAlignment)
-                    .fixedSize(horizontal: false, vertical: true)
+            warpedLine {
+                HStack(alignment: .top, spacing: 12) {
+                    Rectangle()
+                        .fill(appearance.textColor.opacity(0.55))
+                        .frame(width: 3)
+                    Text(line.content)
+                        .italic()
+                        .font(appearance.promptFont)
+                        .foregroundStyle(appearance.textColor.opacity(0.85))
+                        .multilineTextAlignment(appearance.textAlignment.textAlignment)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(width: contentWidth, alignment: appearance.textAlignment.frameAlignment)
             }
-            .frame(width: contentWidth, alignment: appearance.textAlignment.frameAlignment)
         case .separator:
-            Rectangle()
-                .fill(appearance.textColor.opacity(0.4))
-                .frame(width: contentWidth * 0.6, height: 1)
-                .padding(.vertical, max(4, appearance.fontSize * 0.4))
-                .frame(width: contentWidth, alignment: .center)
-        case .cue(let seconds):
-            HStack(spacing: 8) {
-                Image(systemName: "pause.circle.fill")
-                Text(line.content)
-                    .font(.system(size: appearance.fontSize * 0.55, weight: .semibold, design: .rounded))
+            warpedLine {
+                Rectangle()
+                    .fill(appearance.textColor.opacity(0.4))
+                    .frame(width: contentWidth * 0.6, height: 1)
+                    .padding(.vertical, max(4, appearance.fontSize * 0.4))
+                    .frame(width: contentWidth, alignment: .center)
             }
-            .foregroundStyle(appearance.textColor.opacity(0.75))
-            .padding(.horizontal, 14)
-            .padding(.vertical, 6)
-            .background(appearance.textColor.opacity(0.15), in: Capsule())
-            .accessibilityLabel("Pause cue \(Int(seconds)) seconds")
-            .frame(width: contentWidth, alignment: .center)
+        case .cue(let seconds):
+            warpedLine {
+                HStack(spacing: 8) {
+                    Image(systemName: "pause.circle.fill")
+                    Text(line.content)
+                        .font(.system(size: appearance.fontSize * 0.55, weight: .semibold, design: .rounded))
+                }
+                .foregroundStyle(appearance.textColor.opacity(0.75))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 6)
+                .background(appearance.textColor.opacity(0.15), in: Capsule())
+                .accessibilityLabel("Pause cue \(Int(seconds)) seconds")
+                .frame(width: contentWidth, alignment: .center)
+            }
         }
+    }
+
+    private func warpedLine<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        content()
+            .lensTextWarp(anchorHeight: anchorHeight)
     }
 
     private func headingFont(level: Int) -> Font {

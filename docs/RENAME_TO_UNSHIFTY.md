@@ -6,7 +6,7 @@ This pre-launch rename has been applied.
 
 - Product name: Unshifty.
 - Main bundle identifier: `com.gaston.unshifty`.
-- SwiftPM package, executable target, test target, source directory, tests directory, app entry point, launcher, icon assets, build script, and user-facing docs use the new product name.
+- SwiftPM package, executable target, test target, source directory, tests directory, app entry point, app icon assets, build script, and user-facing docs use the new product name.
 - The resizable circular reading area is now called the Anchor in source identifiers, UI strings, tests, and feature-scoped settings keys.
 - Saved scripts now persist under `~/Library/Application Support/Unshifty/scripts.json`.
 

@@ -1,18 +1,20 @@
 # Next — Unshifty
 
-**Merge the docs-only handoff update branch into `main`.**
+**Run a final live smoke check from the committed `dist/Unshifty.app`.**
 
 **Intelligence:** Low
 **Effort:** Low
 
 ## Why
-The live Anchor scroll/rewind geometry check is confirmed solved, but the repo handoff state (STATUS/NEXT) still keeps re-queueing it in some worktrees. Merging this branch onto `main` prevents repeated hourly resurfacing and keeps the project goal accurate.
+The repo is checkpointed and automated verification passes. The last useful pre-distribution check is a quick live run from the built app bundle to confirm the committed package opens cleanly, loads the bundled Metal effect, and preserves the verified Anchor geometry in the actual app surface.
 
 ## How to start
-- In this worktree: `cd /Users/gaston/.codex/worktrees/2576/unshifty-app`
-- Confirm the commit exists: `git log --oneline --decorate -3`
-- Apply it to `main` in `/Users/gaston/Projects/unshifty-app` (merge/cherry-pick), or push + PR if preferred.
+- Work from `/Users/gaston/Projects/unshifty-app`.
+- Open `dist/Unshifty.app`.
+- Use a short script with a title, wrapped body text, and a known final line.
+- Check rewind/reset, playback to the end, Anchor ring reveal/fade, drag resize, and trackpad pinch resize.
 
 ## Done when
-- `main` no longer has the live-geometry QA task in `NEXT.md`.
-- `STATUS.md` explicitly records the 2026-05-06 verification.
+- The app opens without missing-resource errors.
+- Rewind starts at the verified 90% Anchor position and end playback lands at the 30% tail target.
+- Anchor ring, drag resize, and trackpad pinch resize still behave correctly in the built app.

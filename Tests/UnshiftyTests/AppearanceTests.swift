@@ -11,16 +11,16 @@ final class AppearanceTests: XCTestCase {
         }
     }
 
-    func testResetAnchorOffsetLandsFirstLineAtAnchorBottomWithoutFade() {
+    func testResetAnchorOffsetLandsFirstLineTopAtNinetyPercentWithoutFade() {
         let appearance = Appearance()
         appearance.fadeEnabled = false
 
         let anchor = appearance.resetAnchorOffset(in: [headingFixture()], anchorHeight: 600)
 
-        // Renderer bakes a full-anchor spacer above the script, so reset is
-        // simply the leading-blank prefix (zero here) — the spacer itself
-        // does the work of landing the first line at the anchor bottom.
-        XCTAssertEqual(anchor, 0, accuracy: 0.001)
+        // Renderer bakes a full-anchor spacer above the script. Adding 10% of
+        // the anchor height moves the first visible line's top from the bottom
+        // to 90% down from the top.
+        XCTAssertEqual(anchor, 60, accuracy: 0.001)
     }
 
     func testResetAnchorOffsetIgnoresFade() {
@@ -31,7 +31,7 @@ final class AppearanceTests: XCTestCase {
 
         let anchor = appearance.resetAnchorOffset(in: [heading], anchorHeight: 600)
 
-        XCTAssertEqual(anchor, 0, accuracy: 0.001)
+        XCTAssertEqual(anchor, 60, accuracy: 0.001)
     }
 
     func testResetAnchorOffsetAccountsForLeadingBlankPrefix() {
@@ -45,7 +45,7 @@ final class AppearanceTests: XCTestCase {
         let anchor = appearance.resetAnchorOffset(in: lines, anchorHeight: anchorHeight)
 
         let blankHeight = appearance.estimatedLineHeight(of: blank)
-        let expected = blankHeight + appearance.lineSpacing
+        let expected = blankHeight + appearance.lineSpacing + (anchorHeight * 0.10)
         XCTAssertEqual(anchor, expected, accuracy: 0.001)
     }
 
@@ -57,7 +57,7 @@ final class AppearanceTests: XCTestCase {
 
         let anchor = appearance.resetAnchorOffset(in: [heading], anchorHeight: 600)
 
-        XCTAssertEqual(anchor, 0, accuracy: 0.001)
+        XCTAssertEqual(anchor, 60, accuracy: 0.001)
     }
 
     func testResetAnchorOffsetDoesNotDependOnLineHeight() {
@@ -67,7 +67,7 @@ final class AppearanceTests: XCTestCase {
 
         let anchor = appearance.resetAnchorOffset(in: [headingFixture()], anchorHeight: 600)
 
-        XCTAssertEqual(anchor, 0, accuracy: 0.001)
+        XCTAssertEqual(anchor, 60, accuracy: 0.001)
     }
 
     func testTotalContentHeightDoesNotAddTrailingLineSpacing() {
@@ -84,9 +84,20 @@ final class AppearanceTests: XCTestCase {
         XCTAssertEqual(appearance.totalContentHeight(in: lines), expected, accuracy: 0.001)
     }
 
-    func testMaximumReadableOffsetLandsScriptBottomAtAnchorTop() {
-        // End-of-playback scrolls the script fully off the top of the anchor,
-        // so max = anchorHeight + totalContentHeight (script bottom at anchor top).
+    func testWrappedContentHeightAccountsForLongParagraphWrapping() {
+        let appearance = Appearance()
+        appearance.fontSize = 42
+        let lines = MarkdownRenderer.render(String(repeating: "context memory ", count: 80))
+
+        let unwrappedEstimate = appearance.totalContentHeight(in: lines)
+        let wrappedHeight = appearance.wrappedContentHeight(in: lines, contentWidth: 180)
+
+        XCTAssertGreaterThan(wrappedHeight, unwrappedEstimate * 3)
+    }
+
+    func testMaximumReadableOffsetStopsWithBottomAtThirtyPercentFromTop() {
+        // End-of-playback stops with the script bottom 30% of the anchor height
+        // below the top edge.
         let appearance = Appearance()
         appearance.fontSize = 80
         let lines = MarkdownRenderer.render("""
@@ -103,7 +114,7 @@ final class AppearanceTests: XCTestCase {
 
         XCTAssertEqual(
             appearance.maximumReadableOffset(in: lines, anchorHeight: anchorHeight),
-            (anchorHeight + totalHeight) * 1.50,
+            anchorHeight + totalHeight - (anchorHeight * 0.30),
             accuracy: 0.001
         )
     }
@@ -120,14 +131,12 @@ final class AppearanceTests: XCTestCase {
                 anchorHeight: anchorHeight,
                 measuredTotalHeight: measured
             ),
-            (anchorHeight + measured) * 1.50,
+            anchorHeight + measured - (anchorHeight * 0.30),
             accuracy: 0.001
         )
     }
 
-    func testMaximumReadableOffsetIncludesAFullAnchorEvenForShortScripts() {
-        // Even a single-line script needs `anchorHeight` of scroll past the
-        // reset position so the line can travel from anchor bottom to anchor top.
+    func testMaximumReadableOffsetUsesThirtyPercentTargetForShortScripts() {
         let appearance = Appearance()
         let lines = [headingFixture()]
         let anchorHeight: CGFloat = 600
@@ -135,7 +144,7 @@ final class AppearanceTests: XCTestCase {
 
         XCTAssertEqual(
             appearance.maximumReadableOffset(in: lines, anchorHeight: anchorHeight),
-            (anchorHeight + total) * 1.50,
+            anchorHeight + total - (anchorHeight * 0.30),
             accuracy: 0.001
         )
     }

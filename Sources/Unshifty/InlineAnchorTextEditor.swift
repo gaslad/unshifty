@@ -295,21 +295,6 @@ struct InlineAnchorTextEditor: NSViewRepresentable {
     }
 }
 
-private extension PromptFontWeight {
-    var nsWeight: NSFont.Weight {
-        switch self {
-        case .regular:
-            return .regular
-        case .medium:
-            return .medium
-        case .semibold:
-            return .semibold
-        case .bold:
-            return .bold
-        }
-    }
-}
-
 private extension PromptTextAlignment {
     var nsTextAlignment: NSTextAlignment {
         switch self {
