@@ -7,7 +7,7 @@ APP="$ROOT/dist/Unshifty.app"
 CONTENTS="$APP/Contents"
 MACOS="$CONTENTS/MacOS"
 RESOURCES="$CONTENTS/Resources"
-ENTITLEMENTS="$ROOT/Resources/Teleprompter.entitlements"
+ENTITLEMENTS="$ROOT/Resources/Unshifty.entitlements"
 METAL_SOURCE="$ROOT/Sources/Unshifty/LensOpticEffect.metal"
 
 "$ROOT/scripts/generate-icons.sh"

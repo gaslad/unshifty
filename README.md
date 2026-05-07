@@ -34,7 +34,7 @@ export NOTARYTOOL_PROFILE="UnshiftyNotary"   # created via `xcrun notarytool sto
 
 If `DEVELOPER_ID_APPLICATION` is unset, builds remain unsigned (current dev workflow). If only that variable is set, the build signs with the Hardened Runtime but skips notarization.
 
-Entitlements live at `Resources/Teleprompter.entitlements` (currently empty — the app needs no special permissions).
+Entitlements live at `Resources/Unshifty.entitlements` (currently empty — the app needs no special permissions).
 
 ## Keyboard shortcuts
 
