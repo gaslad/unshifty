@@ -147,7 +147,7 @@ struct TeleprompterCommands: Commands {
             }
         }
 
-        CommandMenu("Window") {
+        CommandGroup(after: .windowArrangement) {
             Menu("Move to Display") {
                 ForEach(Array(NSScreen.screens.enumerated()), id: \.offset) { index, screen in
                     Button(displayLabel(index: index, screen: screen)) {
