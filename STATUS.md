@@ -19,10 +19,9 @@
 
 ## Known issues / blockers
 - **First-run UX is bare.** With no scripts present, the hero is a black void with a faint anchor and no copy or affordance — see `NEXT.md`. The 7-item coachmark modal and invisible chrome compound the problem.
-- **Stale worktrees still present (not pruned this session, contain user-owned state):**
-  - `~/.codex/worktrees/1c09/unshifty-app` (branch `add-agents-md`, unmerged)
-  - `~/.codex/worktrees/2576/unshifty-app` (branch `docs-geometry-solved`, unmerged)
-  - `~/.codex/worktrees/95ca/unshifty-app` (detached HEAD with uncommitted edits)
-  - `.claude/worktrees/priceless-cray-a642c5` (this session's worktree, branch fully merged — safe to remove from outside the worktree)
 - Distribution remains unsigned until Developer ID + notarytool credentials are configured.
 - Older Dock launchers may still point at a per-checkout `dist/Unshifty.app`. Drag `~/Applications/Unshifty.app` into the Dock and remove the stale entry.
+
+## Worktrees and branches
+- Active worktrees: `/Users/gaston/Projects/unshifty-app` (main) and `.claude/worktrees/priceless-cray-a642c5` (this session's branch, fully merged into main — safe to remove from outside the worktree).
+- Stale Codex worktrees and branches (`add-agents-md`, `docs-geometry-solved`, `tribal-ux`, plus 5 detached/orphan worktree directories under `~/.codex/worktrees/`) were pruned on 2026-05-08 after confirming their content was fully superseded by main.
