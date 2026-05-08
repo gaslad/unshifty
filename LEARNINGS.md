@@ -4,6 +4,19 @@ Durable findings worth remembering across sessions. New entries on top.
 
 ---
 
+## 2026-05-08 — Per-checkout `dist/<App>.app` bundles become indistinguishable; install canonically and stamp the binary
+
+With multiple worktrees (this session had 7 listed by `git worktree list`), each checkout produces its own gitignored `dist/Unshifty.app`. Nothing on screen distinguishes a fresh build from a 24-hour-old one, so the user's Dock launcher kept opening a stale binary while we thought we were testing the fix. Two changes solve it:
+
+1. **Canonical install path.** Every `./scripts/build-app.sh` ends with `osascript -e 'tell application "Unshifty" to quit'` then `ditto dist/Unshifty.app ~/Applications/Unshifty.app`. The Dock launcher points at `~/Applications/Unshifty.app`, never at any per-checkout `dist/`. Regardless of which worktree builds, the launcher always opens the latest output.
+2. **Self-identifying binary.** `Sources/Unshifty/BuildInfo.swift` is checked in with a `version = "dev"` placeholder. The build script overwrites it with `<branch> @ <shorthash>(-dirty) (<timestamp>)` before `swift build`, then restores the placeholder via an `EXIT` trap so `git status` and `swift run` stay clean. `TeleprompterCommands` replaces `.appInfo` with an About item that surfaces `BuildInfo.version`. To verify a running build: Unshifty → About Unshifty.
+
+**Rule:** any multi-worktree macOS Swift project should ship these two together — canonical install path plus stamped About panel — before the first time you launch the wrong binary by accident. Cost ≈ 20 minutes of build-script work; saving is hours of "wait, did my fix not take?" Pattern lives in [scripts/build-app.sh](scripts/build-app.sh) (the `BUILD_INFO_PATH`, `restore_build_info`, and `INSTALL_PATH` blocks) and [Sources/Unshifty/TeleprompterCommands.swift](Sources/Unshifty/TeleprompterCommands.swift) (the `CommandGroup(replacing: .appInfo)` block).
+
+## 2026-05-08 — `CommandMenu("Window")` collides with SwiftUI's auto-Window menu — use `CommandGroup(after: .windowArrangement)`
+
+[TeleprompterCommands.swift](Sources/Unshifty/TeleprompterCommands.swift) used `CommandMenu("Window")` to add a "Move to Display" submenu. SwiftUI also auto-generates a Window menu, so the menu bar rendered "Window | Window" — two adjacent top-level menus with the same name. Rule: never use `CommandMenu` with the name of a system-default menu (`File`, `Edit`, `View`, `Window`, `Help`). Inject into the existing one via `CommandGroup(after: .windowArrangement)` (or `.appInfo`, `.newItem`, etc.). Verifying: scan the menu bar after a build — duplicate top-level menu names are always a bug.
+
 ## 2026-05-05 — Default Anchor viewport geometry is 90% start, 30% end, measured/wrapped height
 
 The current default script-viewer behavior is the visually approved Anchor geometry: reset/rewind places the first visible script line's top edge at 90% of Anchor height from the top, so the script starts with its nose 10% inside the lens; end-of-playback stops when the script bottom reaches 30% of Anchor height from the top, with no extra trailing line allowance. Maximum scroll must use the larger of live SwiftUI measurement and deterministic wrapped-height fallback so long scripts do not clamp early. If the user asks to "reset script viewer to default," restore this exact contract, then update `docs/VIEWPORT_GEOMETRY.md`, `AppearanceTests`, and rebuild `dist/Unshifty.app`. Fade is separate: keep `LensTextFadeMask` visual-only and do not bake fade math into scroll offsets.
