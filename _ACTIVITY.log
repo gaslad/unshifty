@@ -62,3 +62,4 @@
 2026-05-06T13:59 | codex | unshifty-app | committed docs for solved geometry + built unsigned app bundles
 2026-05-06T14:16 | codex | unshifty-app | checkpointed Anchor optics geometry resize packaging and docs
 2026-05-07T20:58 | codex | unshifty-app | integrated entitlements rename cleanup and AGENTS.md from detached automation worktree
+2026-05-08T21:25 | claude | unshifty-app | fixed duplicate Window menu, added BuildInfo stamp + canonical install at ~/Applications/Unshifty.app

@@ -1,26 +1,28 @@
 # Status — Unshifty
 
-**Last updated:** 2026-05-07 20:58 AEST
-**Last session:** Integrated the remaining Unshifty cleanup from the detached automation worktree without regressing the completed Anchor geometry handoff.
+**Last updated:** 2026-05-08 21:25 AEST
+**Last session:** Fixed duplicate Window menu bug, added stamped About panel + canonical install path so stale binaries are no longer indistinguishable from fresh ones.
 
 ## Current state
-- Active branch: `main`; repo is `/Users/gaston/Projects/unshifty-app`.
-- The live Anchor scroll/rewind geometry behavior is verified as correct (2026-05-06) and documented in `docs/VIEWPORT_GEOMETRY.md`.
-- Anchor viewport defaults are locked at 90% reset start and 30% end tail target, with wrapped-height fallback plus live measurement for long scripts.
-- Anchor visual layers now keep fade, text warp, and Metal optic effects separate from scroll geometry.
-- Packaging now builds a single unsigned `dist/Unshifty.app`; `default.metallib` is bundled and the app binary verifies as `arm64`.
-- Agent instructions now live at `AGENTS.md`; reusable user skills remain canonical at `/Users/gaston/Projects/Skills/`.
+- Active branch: `main` at `ee38339`; repo is `/Users/gaston/Projects/unshifty-app`. Working tree clean.
+- `swift test` green: 65 tests, 0 failures (2026-05-08).
+- `~/Applications/Unshifty.app` is now the canonical install target. `./scripts/build-app.sh` quits any running instance, builds, signs (if creds set), and `ditto`s into that path. Per-checkout `dist/Unshifty.app` is still produced for signing/notarization but is no longer the launcher target.
+- Build is self-identifying: About Unshifty shows `branch @ shorthash (timestamp)` with a `-dirty` suffix when uncommitted changes are in the build. `BuildInfo.swift` is auto-generated at build start and restored to its `dev` placeholder via EXIT trap, so `git status` stays clean and `swift run` keeps working.
+- Anchor scroll/rewind geometry remains verified (2026-05-06) per `docs/VIEWPORT_GEOMETRY.md`. Anchor visual layers, fade/optic effects, drag/pinch resize all confirmed.
+- Distribution still unsigned: `DEVELOPER_ID_APPLICATION` and `NOTARYTOOL_PROFILE` not configured.
 
 ## Recently changed
-- Checkpointed source, tests, resources, scripts, docs, and handoff files for the Unshifty/Anchor work.
-- Removed the separate launcher app path from build/docs and kept `dist/Unshifty.app` as the single Dock app.
-- Ran `swift test` successfully on 2026-05-06: 65 tests, 0 failures.
-- Ran `./scripts/build-app.sh` successfully on 2026-05-06; signing was skipped because `DEVELOPER_ID_APPLICATION` is not set.
-- Renamed the empty entitlements file from `Resources/Teleprompter.entitlements` to `Resources/Unshifty.entitlements` and updated build/docs references.
-- Added root `AGENTS.md` for project-specific agent rules and validation commands.
-- Ran `swift test` successfully on 2026-05-07: 65 tests, 0 failures.
-- Ran `./scripts/build-app.sh` successfully on 2026-05-07; signing was skipped because `DEVELOPER_ID_APPLICATION` is not set.
+- `Sources/Unshifty/TeleprompterCommands.swift` — replaced `CommandMenu("Window")` with `CommandGroup(after: .windowArrangement)` to stop SwiftUI rendering two Window menus; replaced `.appInfo` to surface `BuildInfo.version` in the About panel.
+- `Sources/Unshifty/BuildInfo.swift` — new file, holds `BuildInfo.version` (placeholder `"dev"` for `swift run`, overwritten at build time).
+- `scripts/build-app.sh` — stamps `BuildInfo.swift` from git before `swift build`, restores via EXIT trap, then `ditto`s the bundle to `~/Applications/Unshifty.app` and quits the running app.
+- Worktree cleanup: removed `~/.codex/worktrees/87a6/` and `~/.codex/worktrees/b15b/` (detached HEADs whose commits are already on main).
 
 ## Known issues / blockers
-- None for the current Anchor geometry, optics, resize, and packaging checkpoint.
-- Distribution remains unsigned until Developer ID signing/notarization credentials are configured.
+- **First-run UX is bare.** With no scripts present, the hero is a black void with a faint anchor and no copy or affordance — see `NEXT.md`. The 7-item coachmark modal and invisible chrome compound the problem.
+- **Stale worktrees still present (not pruned this session, contain user-owned state):**
+  - `~/.codex/worktrees/1c09/unshifty-app` (branch `add-agents-md`, unmerged)
+  - `~/.codex/worktrees/2576/unshifty-app` (branch `docs-geometry-solved`, unmerged)
+  - `~/.codex/worktrees/95ca/unshifty-app` (detached HEAD with uncommitted edits)
+  - `.claude/worktrees/priceless-cray-a642c5` (this session's worktree, branch fully merged — safe to remove from outside the worktree)
+- Distribution remains unsigned until Developer ID + notarytool credentials are configured.
+- Older Dock launchers may still point at a per-checkout `dist/Unshifty.app`. Drag `~/Applications/Unshifty.app` into the Dock and remove the stale entry.
