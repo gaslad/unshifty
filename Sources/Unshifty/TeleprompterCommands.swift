@@ -9,6 +9,15 @@ struct TeleprompterCommands: Commands {
     @ObservedObject var anchor: AnchorSettings
 
     var body: some Commands {
+        CommandGroup(replacing: .appInfo) {
+            Button("About Unshifty") {
+                NSApplication.shared.orderFrontStandardAboutPanel(options: [
+                    .applicationVersion: BuildInfo.version,
+                    .version: ""
+                ])
+            }
+        }
+
         CommandGroup(replacing: .newItem) {
             Button("New Script") {
                 library.createScript()
