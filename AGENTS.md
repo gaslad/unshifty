@@ -15,6 +15,11 @@ and AppKit.
   `~/Applications/Unshifty.app`).
 - Use `/Users/gaston/Projects/Skills/` as the canonical directory for reusable
   user skills. Do not copy skill files into this repo.
+- Retire worktrees same-session once their branch is merged. Run
+  `./scripts/prune-worktrees.sh` (dry-run) to audit, then `--apply` to remove
+  the worktrees classified `SAFE`. WIP and UNMERGED worktrees are left for
+  human review. Don't accumulate worktrees across sessions — they encode
+  stale state.
 
 ## Validation
 
