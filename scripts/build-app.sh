@@ -138,11 +138,25 @@ sign_and_notarize() {
   local zip_path="${app_path%.app}.zip"
   /usr/bin/ditto -c -k --keepParent "$app_path" "$zip_path"
 
-  xcrun notarytool submit "$zip_path" \
+  local notary_out notary_id notary_status
+  notary_out=$(xcrun notarytool submit "$zip_path" \
     --keychain-profile "$notary_profile" \
-    --wait
+    --wait 2>&1)
+  echo "$notary_out"
+
+  notary_id=$(echo "$notary_out" | awk '/^[[:space:]]*id:/{print $2; exit}')
+  notary_status=$(echo "$notary_out" | awk '/[Ss]tatus:/{print $NF}' | tail -1)
 
   rm -f "$zip_path"
+
+  if [[ "$notary_status" != "Accepted" ]]; then
+    echo "  notarization failed (status: ${notary_status:-unknown})" >&2
+    if [[ -n "$notary_id" ]]; then
+      echo "  fetching rejection log for submission $notary_id:" >&2
+      xcrun notarytool log "$notary_id" --keychain-profile "$notary_profile" >&2 || true
+    fi
+    return 1
+  fi
 
   echo "  stapling $app_path"
   xcrun stapler staple "$app_path"
