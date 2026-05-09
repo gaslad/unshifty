@@ -11,20 +11,20 @@ struct EdgeChromeOverlay: View {
     @EnvironmentObject private var anchor: AnchorSettings
     @EnvironmentObject private var playback: PlaybackEngine
     @EnvironmentObject private var chrome: ChromeVisibility
-    @EnvironmentObject private var coachmarks: CoachmarksState
     @EnvironmentObject private var library: ScriptLibrary
 
     let anchorSize: CGSize
 
     @State private var positionStart: CGFloat?
     @State private var liveReadoutDeadline: Date?
-    @State private var liveReadoutKind: LiveReadoutKind = .speed
     @State private var showSpeedSlider = false
-
-    private enum LiveReadoutKind { case speed, font }
+    @State private var showFontSlider = false
 
     private let edgeThickness: CGFloat = 24
     private let orbitalDiameter: CGFloat = 48
+    /// HIG floors hit-targets at 44; the design handoff suggested 40 for demoted
+    /// utilities, but 44 is the accessibility-correct minimum.
+    private let demotedOrbitalDiameter: CGFloat = 44
 
     var body: some View {
         ZStack {
@@ -88,19 +88,15 @@ struct EdgeChromeOverlay: View {
 
     private var corners: some View {
         ZStack {
-            // Top arc — utility orbitals (evenly spaced across upper half)
-            mirrorHButton.position(orbitalPosition(for: -150))
-            mirrorVButton.position(orbitalPosition(for: -120))
-            lockButton.position(orbitalPosition(for: -90))
-            floatButton.position(orbitalPosition(for: -60))
-            hintsButton.position(orbitalPosition(for: -30))
+            // Top arc — stage controls, paired and demoted
+            lockButton.position(orbitalPosition(for: -110))
+            floatButton.position(orbitalPosition(for: -70))
 
             // Lower-left — speed
             speedButton.position(orbitalPosition(for: 150))
 
-            // Lower-right — font rockers, sized so plus reads as a fine adjustment
-            fontMinusButton.position(orbitalPosition(for: 32))
-            fontPlusButton.position(orbitalPosition(for: 52))
+            // Lower-right — font segmented pair
+            fontPairButton.position(orbitalPosition(for: 42))
 
             // Bottom — transport cluster with ember play hero
             transportCluster.position(bottomControlStackPosition)
@@ -109,69 +105,34 @@ struct EdgeChromeOverlay: View {
 
     // MARK: - Top orbitals
 
-    private var mirrorHButton: some View {
-        KeycapBtn(
-            symbol: "arrow.left.and.right.righttriangle.left.righttriangle.right",
-            variant: .round,
-            size: orbitalDiameter,
-            isActive: anchor.mirrorHorizontal
-        ) {
-            anchor.mirrorHorizontal.toggle()
-            chrome.register()
-        }
-        .help("Mirror horizontal")
-    }
-
-    private var mirrorVButton: some View {
-        KeycapBtn(
-            symbol: "arrow.up.and.down.righttriangle.up.righttriangle.down",
-            variant: .round,
-            size: orbitalDiameter,
-            isActive: anchor.mirrorVertical
-        ) {
-            anchor.mirrorVertical.toggle()
-            chrome.register()
-        }
-        .help("Mirror vertical")
-    }
-
     private var lockButton: some View {
         KeycapBtn(
             symbol: anchor.anchorLocked ? "lock" : "lock.open",
             variant: .round,
-            size: orbitalDiameter,
-            isActive: anchor.anchorLocked
+            size: demotedOrbitalDiameter,
+            isActive: anchor.anchorLocked,
+            demoted: true
         ) {
             anchor.anchorLocked.toggle()
             chrome.register()
         }
         .help("Lock Anchor")
+        .accessibilityLabel(anchor.anchorLocked ? "Unlock anchor" : "Lock anchor")
     }
 
     private var floatButton: some View {
         KeycapBtn(
             symbol: "square.stack.3d.up",
             variant: .round,
-            size: orbitalDiameter,
-            isActive: anchor.overlayMode
+            size: demotedOrbitalDiameter,
+            isActive: anchor.overlayMode,
+            demoted: true
         ) {
             anchor.overlayMode.toggle()
             chrome.register()
         }
         .help("Float above other apps")
-    }
-
-    private var hintsButton: some View {
-        KeycapBtn(
-            symbol: "questionmark.circle",
-            variant: .round,
-            size: orbitalDiameter,
-            isActive: coachmarks.visible
-        ) {
-            coachmarks.show()
-            chrome.register()
-        }
-        .help("Show gesture hints")
+        .accessibilityLabel("Float above other apps")
     }
 
     // MARK: - Right side
@@ -180,53 +141,61 @@ struct EdgeChromeOverlay: View {
         KeycapBtn(
             symbol: "gauge.with.dots.needle.50percent",
             variant: .round,
-            size: orbitalDiameter + 6,
-            isActive: showSpeedSlider,
-            onLongPress: {
-                showSpeedSlider = true
-                chrome.register()
-            },
-            action: {
-                flashReadout(.speed)
-                chrome.register()
-            }
-        )
-        .help("Speed (\(Int((playback.speed / 220 * 100).rounded()))%) — hold to adjust")
+            size: orbitalDiameter,
+            isActive: showSpeedSlider
+        ) {
+            showSpeedSlider = true
+            chrome.register()
+        }
+        .help("Speed (\(Int((playback.speed / 220 * 100).rounded()))%)")
+        .accessibilityLabel("Playback speed, \(Int((playback.speed / 220 * 100).rounded())) percent")
         .popover(isPresented: $showSpeedSlider) {
-            SpeedSliderPopover(
-                speed: Binding(
+            KeycapSliderPopover(
+                value: Binding(
                     get: { playback.speed },
                     set: { playback.setSpeed($0) }
                 ),
-                maxSpeed: 220,
-                onActivity: {
-                    flashReadout(.speed)
-                    chrome.register()
-                }
+                range: 0...220,
+                step: 1,
+                displayLabel: { "\(Int(($0 / 220 * 100).rounded()))%" },
+                lowLabel: "slow",
+                highLabel: "fast",
+                onActivity: { chrome.register() }
             )
         }
     }
 
-    private var fontMinusButton: some View {
-        KeycapBtn(
-            symbol: "textformat.size.smaller",
-            variant: .round,
-            size: orbitalDiameter
-        ) {
-            adjustFontSize(by: -2)
+    private var fontPairButton: some View {
+        KeycapSegmentedPair(
+            size: orbitalDiameter,
+            leftSymbol: "textformat.size.smaller",
+            rightSymbol: "textformat.size.larger",
+            leftLabel: "Decrease font size",
+            rightLabel: "Increase font size",
+            leftAction: { adjustFontSize(by: -2) },
+            rightAction: { adjustFontSize(by: 2) },
+            leftLongPress: { openFontSlider() },
+            rightLongPress: { openFontSlider() }
+        )
+        .popover(isPresented: $showFontSlider) {
+            KeycapSliderPopover(
+                value: Binding(
+                    get: { appearance.fontSize },
+                    set: { appearance.fontSize = max(18, min(120, $0)) }
+                ),
+                range: 18...120,
+                step: 1,
+                displayLabel: { "\(Int($0.rounded()))pt" },
+                lowLabel: "small",
+                highLabel: "large",
+                onActivity: { chrome.register() }
+            )
         }
-        .help("Decrease font size")
     }
 
-    private var fontPlusButton: some View {
-        KeycapBtn(
-            symbol: "textformat.size.larger",
-            variant: .round,
-            size: orbitalDiameter * 0.7
-        ) {
-            adjustFontSize(by: 2)
-        }
-        .help("Increase font size")
+    private func openFontSlider() {
+        showFontSlider = true
+        chrome.register()
     }
 
     // MARK: - Transport cluster
@@ -238,6 +207,7 @@ struct EdgeChromeOverlay: View {
                 chrome.register()
             }
             .help("Reset to start")
+            .accessibilityLabel("Reset to start")
 
             KeycapBtn(
                 symbol: playback.isPlaying ? "pause.fill" : "play.fill",
@@ -250,27 +220,20 @@ struct EdgeChromeOverlay: View {
                 chrome.register()
             }
             .help(playback.isPlaying ? "Pause" : "Play")
+            .accessibilityLabel(playback.isPlaying ? "Pause" : "Play")
         }
     }
 
     // MARK: - Live readout
 
+    /// Brief font-size confirmation that flashes in the anchor center after a
+    /// font ± tap. Speed has its own popover and doesn't need this.
     private var liveAnchorReadout: some View {
-        let value: Int
-        let unit: String
-        switch liveReadoutKind {
-        case .speed:
-            value = Int((playback.speed / 220 * 100).rounded())
-            unit = "%"
-        case .font:
-            value = Int(appearance.fontSize)
-            unit = "pt"
-        }
-        return VStack(spacing: 0) {
-            Text("\(value)")
+        VStack(spacing: 0) {
+            Text("\(Int(appearance.fontSize))")
                 .font(.system(size: 80, weight: .bold, design: .rounded))
                 .monospacedDigit()
-            Text(unit)
+            Text("pt")
                 .font(.system(size: 18, weight: .semibold, design: .rounded))
                 .foregroundStyle(.secondary)
         }
@@ -286,11 +249,6 @@ struct EdgeChromeOverlay: View {
     private func adjustFontSize(by delta: Double) {
         let next = max(18, min(120, appearance.fontSize + delta))
         appearance.fontSize = next
-        flashReadout(.font)
-    }
-
-    private func flashReadout(_ kind: LiveReadoutKind) {
-        liveReadoutKind = kind
         liveReadoutDeadline = Date().addingTimeInterval(0.6)
         chrome.register()
     }
@@ -333,52 +291,3 @@ struct EdgeChromeOverlay: View {
     }
 }
 
-// MARK: - Speed slider popover
-
-private struct SpeedSliderPopover: View {
-    @Binding var speed: Double
-    let maxSpeed: Double
-    let onActivity: () -> Void
-
-    private var percent: Double {
-        (speed / maxSpeed * 100).clamped(to: 0...100)
-    }
-
-    var body: some View {
-        VStack(spacing: 10) {
-            Text("\(Int(percent.rounded()))%")
-                .font(.system(size: 32, weight: .bold, design: .rounded))
-                .monospacedDigit()
-                .foregroundStyle(.primary)
-                .frame(minWidth: 72)
-
-            Slider(
-                value: Binding(
-                    get: { percent },
-                    set: {
-                        speed = ($0 / 100 * maxSpeed).clamped(to: 0...maxSpeed)
-                        onActivity()
-                    }
-                ),
-                in: 0...100,
-                step: 1
-            )
-            .frame(width: 150)
-
-            HStack {
-                Text("slow").font(.caption2).foregroundStyle(.tertiary)
-                Spacer()
-                Text("fast").font(.caption2).foregroundStyle(.tertiary)
-            }
-            .frame(width: 150)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-    }
-}
-
-private extension Double {
-    func clamped(to range: ClosedRange<Double>) -> Double {
-        max(range.lowerBound, min(range.upperBound, self))
-    }
-}

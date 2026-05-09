@@ -4,6 +4,26 @@ Durable findings worth remembering across sessions. New entries on top.
 
 ---
 
+## 2026-05-09 — A specific design-handoff doc format produces low-friction one-shot implementation
+
+The Anchor Chrome Buttons handoff at [docs/anchor-buttons-uxui-handoff.md](docs/anchor-buttons-uxui-handoff.md) was implemented end-to-end in one session — 12 punch-list items + 1 follow-up landed across 5 source files without rework. The doc's structure was load-bearing for that outcome. The recurring elements that earned their place:
+
+- **Inventory table** with file:line references for every existing element being modified ([EdgeChromeOverlay.swift:112](Sources/Unshifty/EdgeChromeOverlay.swift), `Mirror H`, `-150°`, etc.). No grep round-trips needed.
+- **Cross-cutting issues** as a separate section before per-element decisions, so the *why* preceded the *what*.
+- **Per-button decisions** with explicit verdicts (`Keep`, `Demote`, `Move off orbit`) and one-paragraph rationale each — easy to scan and easy to challenge in isolation.
+- **Punch list ordered by dependency**, smallest first, with effort estimates per item (`~20 min`, `~2 h`). This let the implementer ship in ~5 logical commits without juggling a 12-item dependency graph.
+- **"What we explicitly chose not to do"** section. Called out non-goals (don't redesign the keycap, don't touch the play hero, don't add new tones) — this prevented scope creep more than any positive instruction did.
+- **Acceptance criteria** as testable bullets, not vibes. ("The orbit shows at most 6 controls", "Sizing uses three values only: 44, 48, transport pair").
+- **Deviation-friendly tone.** The doc was specific enough that the one place it conflicted with project intent (suggesting Settings → Anchor mirror toggles, vs. `PreferencesSheet.swift:5`'s explicit "anchor owns mirror" rule) was easy to spot, push back on, and document the deviation.
+
+**Rule:** for redesigns of an existing surface that already has working code, brief the agent with this shape, not a free-form description. Time to write: probably 1–2 hours. Time saved on implementation: ≈ 7 hours of guesswork compressed into one no-rework session. Use as a template when the surface is large enough that a casual prompt would lose details.
+
+## 2026-05-09 — The Anchor surface owns its own controls; Settings is reserved for system integrations only
+
+[Sources/Unshifty/PreferencesSheet.swift:5](Sources/Unshifty/PreferencesSheet.swift) opens with a docstring that pins down the home for every kind of control: *"Minimal Cmd+, preferences. Only houses system integrations that genuinely don't have a natural direct-manipulation home — the anchor itself owns everything else (color, fade, alignment, mirror, anchor size, speed, etc.)."* Settings/`PreferencesSheet` is therefore reserved for: global hotkeys, menu bar item, game-controller support. Anything that affects how the anchor looks or plays back belongs on the anchor itself — either on the orbit chrome ([EdgeChromeOverlay.swift](Sources/Unshifty/EdgeChromeOverlay.swift)) or in the right-click menu ([AnchorContextMenu.swift](Sources/Unshifty/AnchorContextMenu.swift)).
+
+**Rule:** when adding a new anchor-affecting toggle, the question is *"chrome or context menu?"* — Settings is not a third option. The Anchor Chrome Buttons handoff suggested duplicating Mirror H/V into Settings → Anchor; we declined precisely because of this rule. If the Settings vs. anchor split ever needs to change, it's a deliberate architectural decision, not a "while I'm here" addition.
+
 ## 2026-05-08 — Per-checkout `dist/<App>.app` bundles become indistinguishable; install canonically and stamp the binary
 
 With multiple worktrees (this session had 7 listed by `git worktree list`), each checkout produces its own gitignored `dist/Unshifty.app`. Nothing on screen distinguishes a fresh build from a 24-hour-old one, so the user's Dock launcher kept opening a stale binary while we thought we were testing the fix. Two changes solve it:

@@ -7,6 +7,7 @@ struct TeleprompterCommands: Commands {
     @ObservedObject var playback: PlaybackEngine
     @ObservedObject var appearance: Appearance
     @ObservedObject var anchor: AnchorSettings
+    @ObservedObject var coachmarks: CoachmarksState
 
     var body: some Commands {
         CommandGroup(replacing: .appInfo) {
@@ -163,6 +164,12 @@ struct TeleprompterCommands: Commands {
                         moveTeleprompterWindow(to: screen)
                     }
                 }
+            }
+        }
+
+        CommandGroup(after: .help) {
+            Button("Show Gesture Hints") {
+                coachmarks.show()
             }
         }
     }

@@ -1,58 +1,62 @@
 # Next — Unshifty
 
-**Build the empty-state hero so a brand-new user (no scripts) lands on something usable, not a black void.**
+**Visual-QA the anchor chrome implementation in `~/Applications/Unshifty.app`, then merge `claude/heuristic-swirles-5a22ba` into main.**
 
-**Intelligence:** Medium
-**Effort:** Medium
-**Best-fit agent:** Claude Code — needs UX judgment, copy, and a coordinated change across `ContentView`, `ScriptLibrary`, and `FirstRunCoachmarks`.
+**Intelligence:** Low
+**Effort:** Low
+**Best-fit agent:** Claude Code — the QA itself is human-eyes work, but Claude Code can run the build, the merge, the worktree prune, and any small fix-ups the QA surfaces.
 
 ## Why
-A new user opens Unshifty and currently sees a fullscreen black window with a faint anchor outline and no instructions. The dense 7-item coachmark modal fires before the user has any script to try the hints on, and the chrome controls don't appear until the cursor enters the anchor. With no scripts in `library.scripts`, there's no way to discover `⌘N` / `⌘O` from the hero — they have to find the menu bar or read the README. This is the single biggest barrier to first-launch usability and it gates the rest of the planned UX polish (chrome discoverability, coachmark trim, demo script auto-create).
+The anchor chrome handoff (12 items from `docs/anchor-buttons-uxui-handoff.md`) is implemented and committed on `claude/heuristic-swirles-5a22ba` as `86e7f8b`. The release build is installed at `~/Applications/Unshifty.app`. Until a quick visual pass confirms the new components look and feel right (segmented Font ± pair, demoted Lock/Float, focus ring on Tab, slider popovers for Speed and Font long-press), the branch sits unmerged and any further chrome work risks conflicts. After merge, the next priorities open up — distribution signing or whatever's next on the roadmap.
 
 ## How to start
-- Work from `/Users/gaston/Projects/unshifty-app`. Branch off `main`.
-- Read `Sources/Unshifty/ContentView.swift`, `Sources/Unshifty/ScriptLibrary.swift`, and `Sources/Unshifty/FirstRunCoachmarks.swift` to ground the change. The empty-branch lives at `ContentView.swift:25-48` (where the anchor is rendered without a script).
-- Render an empty-state card inside the anchor when `library.scripts.isEmpty` with three actions: "New Script · ⌘N" (calls `library.createScript()`), "Open Markdown… · ⌘O" (calls the existing import handler), and "Try a Demo Script" (creates a small built-in demo). Use SwiftUI buttons with subtle, anchor-tone styling.
-- Auto-create a single demo script on the **very first** launch only (e.g. once `coachmark.shown.v1` is unset AND `library.scripts.isEmpty`); never auto-recreate on subsequent empties — the README explicitly documents this behavior.
-- Trim `FirstRunCoachmarks` to ≤3 hints (Space = play/pause, double-click to edit, right-click for everything else) and move the rest behind the existing hints `?` button on the chrome.
+- `cd /Users/gaston/Projects/unshifty-app` (or stay in `.claude/worktrees/heuristic-swirles-5a22ba` if continuing the same branch). `git status --short` should be clean.
+- Quit any running Unshifty instance, then launch `~/Applications/Unshifty.app` from the Dock. About panel must read `claude/heuristic-swirles-5a22ba @ 86e7f8b ...` — if it shows `dev` or an older hash, rebuild via `./scripts/build-app.sh` first.
+- Run the visual checklist (next 6 bullets) inside the live app:
+  1. Anchor orbit shows exactly 5 controls + transport pair (Lock and Float top, Speed lower-left, Font segmented capsule lower-right, Reset + Play hero at the bottom). No Mirror H/V or `?` button.
+  2. Lock and Float read as visually demoted (icon at ~60 % opacity when inactive); both pop to full red glow when toggled active.
+  3. Font segmented pair animates each half independently; tapping decreases/increases by 2 pt; long-pressing either half opens the new slider popover (range 18–120 pt).
+  4. Speed: tap opens the slider popover directly (no readout flash, no long-press needed).
+  5. Right-click anywhere inside the anchor → "Camera" submenu has Mirror Horizontally / Mirror Vertically toggles. macOS Help menu has "Show Gesture Hints".
+  6. Tab through the orbit — each button shows a 2-pt accent focus ring; Space/Return activates the focused button.
+- If anything looks wrong, fix on this branch and re-build. If it all passes, merge: `git checkout main && git merge --no-ff claude/heuristic-swirles-5a22ba && git push` (or open a PR via `gh pr create` if a review trail is desired). Then `./scripts/prune-worktrees.sh` to clean up.
 
 ## Done when
-- Launching with no scripts shows a labeled empty-state inside the anchor with three working actions; pressing each one reaches the expected outcome (new editable script / file picker / demo loaded).
-- A genuine first-ever launch (no `coachmark.shown.v1`) auto-creates a demo script and the new short coachmark overlay; second launches with empty library show only the empty-state card.
-- `swift test` still passes (65 tests, 0 failures); built app from `./scripts/build-app.sh` opens cleanly with no missing resources and About still shows a stamped version string.
+- Visual checklist above all passes in `~/Applications/Unshifty.app`.
+- `claude/heuristic-swirles-5a22ba` is merged into main; the worktree at `.claude/worktrees/heuristic-swirles-5a22ba` is pruned.
+- `swift test` still passes (65 tests, 0 failures); `./scripts/build-app.sh` from main produces a clean build whose About panel stamps `main @ <new-shorthash>`.
 
 ## Cold-start brief (paste verbatim to begin)
 
 ```
-Build the empty-state hero so a new user (no scripts) lands on something usable instead of a black void.
+Visual-QA the anchor chrome implementation in ~/Applications/Unshifty.app, then merge claude/heuristic-swirles-5a22ba into main.
 
-Intelligence: Medium
-Effort: Medium
-Best-fit agent: Claude Code — UX judgment, copy choices, and coordinated edits across ContentView, ScriptLibrary, and FirstRunCoachmarks make this a judgment task, not mechanical execution.
+Intelligence: Low
+Effort: Low
+Best-fit agent: Claude Code — visual checklist is human-eyes; Claude Code drives the merge, prune, and any fix-ups.
 
 Context:
 - Repo: /Users/gaston/Projects/unshifty-app
-- Worktree: clean on main at 21d64b0; single worktree (no .claude/worktrees/ or .codex/worktrees/ entries for this repo). Run `git status --short` and `./scripts/prune-worktrees.sh` before editing; if either flags anything, resolve first.
-- Relevant prior state: Window-menu duplicate is fixed. About panel surfaces `BuildInfo.version` (branch @ shorthash + timestamp). Canonical install lives at ~/Applications/Unshifty.app — point your Dock launcher there. Anchor geometry verified per docs/VIEWPORT_GEOMETRY.md. Rebuild via `./scripts/build-app.sh` before testing — About should show `main @ <new-shorthash>` after rebuild; if it shows `dev`, you launched a stale or unstamped binary (see LEARNINGS 2026-05-08).
-- Current blocker: With `library.scripts.isEmpty`, ContentView.swift renders the anchor over a black background with no copy and no actions. New users have no way to discover ⌘N / ⌘O / drop-import without leaving the hero.
-- References: STATUS.md, NEXT.md, LEARNINGS.md (2026-05-08 entries on stale binaries and Window menu collisions), Sources/Unshifty/ContentView.swift, Sources/Unshifty/ScriptLibrary.swift, Sources/Unshifty/FirstRunCoachmarks.swift, README.md.
+- Worktree: branch `claude/heuristic-swirles-5a22ba` at 86e7f8b lives in .claude/worktrees/heuristic-swirles-5a22ba and is clean. Main is at b2f7b76. Run `git status --short` first; if anything is dirty, invoke repo-clean-workflow before editing.
+- Relevant prior state: All 12 items from docs/anchor-buttons-uxui-handoff.md are implemented in commit 86e7f8b (5 files, +326/-164). One deliberate deviation: Mirror H/V was NOT duplicated into Settings → Anchor because PreferencesSheet.swift:5 says the anchor itself owns mirror. Release build is installed at ~/Applications/Unshifty.app — About should read `claude/heuristic-swirles-5a22ba @ 86e7f8b`. If it shows `dev` or an older hash, run ./scripts/build-app.sh before testing.
+- Current blocker: Branch is unmerged. Until visual QA confirms the new components look right, main can't move forward.
+- References: STATUS.md, NEXT.md, docs/anchor-buttons-uxui-handoff.md (the source design doc), Sources/Unshifty/EdgeChromeOverlay.swift, Sources/Unshifty/KeycapButton.swift, Sources/Unshifty/AnchorContextMenu.swift, Sources/Unshifty/TeleprompterCommands.swift.
 
 Task:
-1. Read ContentView.swift, ScriptLibrary.swift, and FirstRunCoachmarks.swift to map the current empty/first-run flow.
-2. Run `git status --short` and `./scripts/prune-worktrees.sh`; resolve anything flagged before editing.
-3. Render an empty-state card inside the anchor when `library.scripts.isEmpty`: actions for "New Script · ⌘N" (`library.createScript()`), "Open Markdown… · ⌘O" (existing import handler), and "Try a Demo Script" (load a small built-in markdown demo).
-4. On the very first launch only (no `coachmark.shown.v1` AND `library.scripts.isEmpty`), auto-create a demo script so coachmark gestures have content to act on. Never auto-recreate on subsequent empties — README documents this.
-5. Trim FirstRunCoachmarks to ≤3 essential hints (Space, double-click to edit, right-click for everything else) and move the rest behind the chrome's existing hints button.
-6. Verify: `swift test` (expect 65 passing), `./scripts/build-app.sh`, launch ~/Applications/Unshifty.app, confirm empty-state actions all work and About shows the new branch's stamp.
+1. Run `git status --short`. Resolve anything dirty before continuing.
+2. Quit Unshifty, relaunch ~/Applications/Unshifty.app. Confirm About panel reads `claude/heuristic-swirles-5a22ba @ 86e7f8b`. If not, ./scripts/build-app.sh and relaunch.
+3. Walk the 6-item visual checklist in NEXT.md (orbit count + layout, demoted Lock/Float opacity, Font segmented pair tap + long-press, Speed tap-opens-slider, right-click Camera + Help → Show Gesture Hints, Tab focus ring + Space/Return activation).
+4. If any item fails, fix on this branch and rebuild. If all pass, merge: `git checkout main && git merge --no-ff claude/heuristic-swirles-5a22ba && git push` (or `gh pr create` if a PR trail is wanted).
+5. After merge, ./scripts/prune-worktrees.sh and confirm main builds clean (./scripts/build-app.sh; About should stamp `main @ <new-shorthash>`).
 
 Acceptance criteria:
-- Launching with empty library shows a labeled empty-state inside the anchor; each of the three buttons reaches its expected outcome.
-- Genuine first-ever launch auto-creates the demo script and shows the trimmed coachmark overlay; subsequent empty-library launches show only the empty-state card.
-- `swift test` passes (65 tests, 0 failures); built app opens cleanly with no missing resources.
+- All 6 visual-checklist items pass without regressions to scroll, fade, optic, or anchor geometry.
+- claude/heuristic-swirles-5a22ba merged into main; worktree pruned.
+- `swift test` green (65 tests, 0 failures); rebuilt main app launches with stamped About panel.
 
 Constraints:
-- Do not change Anchor geometry, scroll/rewind math, fade/optic layers, or persistence paths — those are verified.
-- Prefer existing patterns: `ScriptLibrary.createScript()`, the existing drop/import handler, and `Image(systemName:)` icons (no custom asset swap in this task).
-- Keep changes scoped to ContentView, ScriptLibrary, FirstRunCoachmarks (and a tiny demo-script constant). No refactors beyond what the task needs.
-- Do not commit or merge without confirmation.
+- Do not change Anchor scroll/rewind math, fade/optic layers, or persistence — those are verified.
+- Keep any QA-driven fix-ups scoped to EdgeChromeOverlay/KeycapButton/AnchorContextMenu; no broader refactors.
+- Do not commit or merge without confirmation if the QA surfaces anything beyond a trivial cosmetic tweak.
+- Do not duplicate Mirror H/V into Settings — PreferencesSheet.swift:5 explicitly reserves anchor controls for the anchor surface itself.
 ```
