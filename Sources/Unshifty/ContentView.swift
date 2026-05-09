@@ -34,6 +34,12 @@ struct ContentView: View {
                         .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
                 }
 
+                if library.scripts.isEmpty && !library.isInlineEditing {
+                    emptyStateCard()
+                        .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
+                        .transition(.opacity)
+                }
+
                 if library.isInlineEditing {
                     VStack {
                         Text(library.scriptTitle.isEmpty ? "Untitled Script" : library.scriptTitle)
@@ -72,6 +78,7 @@ struct ContentView: View {
                 }
             }
             .animation(.easeOut(duration: 0.22), value: coachmarks.visible)
+            .animation(.easeOut(duration: 0.22), value: library.scripts.isEmpty)
             .background(
                 KeyboardEventMonitor { event in
                     handleKeyEvent(event)
@@ -84,6 +91,12 @@ struct ContentView: View {
             )
             .onDrop(of: [.fileURL], isTargeted: nil) { providers in
                 handleDrop(providers: providers)
+            }
+            .onAppear {
+                let firstLaunch = !UserDefaults.standard.bool(forKey: CoachmarksState.ackedKey)
+                if firstLaunch && library.scripts.isEmpty {
+                    library.loadDemoScript()
+                }
             }
         }
     }
@@ -142,6 +155,70 @@ struct ContentView: View {
             }
         }
         return true
+    }
+
+    @ViewBuilder
+    private func emptyStateCard() -> some View {
+        VStack(spacing: 24) {
+            VStack(spacing: 6) {
+                Image(systemName: "text.page")
+                    .font(.system(size: 36))
+                    .foregroundStyle(.secondary)
+                Text("No Scripts Yet")
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(.primary)
+            }
+
+            VStack(spacing: 12) {
+                emptyStateButton(symbol: "plus", label: "New Script", shortcut: "N") {
+                    library.createScript()
+                }
+                emptyStateButton(symbol: "folder", label: "Open Markdown\u{2026}", shortcut: "O") {
+                    openImportPanel()
+                }
+                emptyStateButton(symbol: "doc.text.magnifyingglass", label: "Try a Demo Script", shortcut: nil) {
+                    library.loadDemoScript()
+                }
+            }
+        }
+        .padding(32)
+        .frame(width: 320)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    @ViewBuilder
+    private func emptyStateButton(symbol: String, label: String, shortcut: String?, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Image(systemName: symbol)
+                    .frame(width: 20, alignment: .center)
+                Text(label)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                if let shortcut {
+                    Text("\u{2318}\(shortcut)")
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.primary)
+    }
+
+    private func openImportPanel() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.plainText, UTType(filenameExtension: "md") ?? .text]
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+
+        if panel.runModal() == .OK, let url = panel.url {
+            _ = library.importMarkdown(from: url)
+        }
     }
 
     @ViewBuilder

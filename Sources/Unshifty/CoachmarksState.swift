@@ -6,19 +6,19 @@ import SwiftUI
 /// affordance in the top-right corner of the anchor.
 @MainActor
 final class CoachmarksState: ObservableObject {
+    enum HintMode { case firstRun, full }
+
     @Published var visible = false
+    @Published var mode: HintMode = .firstRun
 
     /// Bump this version (v2, v3, ...) whenever FirstRunCoachmarks's hint
     /// list materially changes — users who already dismissed an older
     /// version will then see the refreshed hints exactly once.
-    private static let ackedKey = "coachmark.shown.v1"
+    static let ackedKey = "coachmark.shown.v1"
 
     init() {
         let acked = UserDefaults.standard.bool(forKey: Self.ackedKey)
         if !acked {
-            // Defer one runloop so the view hierarchy is mounted before we
-            // request the overlay — otherwise the transition runs against a
-            // not-yet-laid-out window and looks janky.
             DispatchQueue.main.async { [weak self] in
                 self?.visible = true
             }
@@ -31,6 +31,7 @@ final class CoachmarksState: ObservableObject {
     }
 
     func show() {
+        mode = .full
         visible = true
     }
 }

@@ -135,6 +135,40 @@ final class ScriptLibrary: ObservableObject {
         return true
     }
 
+    func loadDemoScript() {
+        saveCurrentScript()
+        let demo = PromptScript(title: "Welcome to Unshifty", markdown: Self.demoMarkdown)
+        scripts.insert(demo, at: 0)
+        selectScript(demo.id, shouldSaveCurrent: false)
+        persistScripts()
+    }
+
+    static let demoMarkdown = """
+    # Welcome to Unshifty
+
+    Your teleprompter is ready.
+
+    **Pace yourself.** The scroll speed adjusts to your rhythm — slower when you pause, faster when you're in flow.
+
+    ## Getting Started
+
+    Press **Space** to start scrolling. Double-click anywhere to edit this script inline.
+
+    - **Bold** your key beats so they pop on camera.
+    - _Italicize_ delivery cues and stage directions.
+    - Use headings to break your script into segments.
+
+    ## Tips for Great Reads
+
+    > Breathe at every heading. Your audience won't notice the pause — but they'll notice if you don't take one.
+
+    Right-click the anchor for colors, fonts, alignment, and countdown. Everything you need is one gesture away.
+
+    ---
+
+    _Replace this demo with your own script whenever you're ready. ⌘N creates a blank one, or ⌘O opens a Markdown file._
+    """
+
     @discardableResult
     func exportCurrentScript(to url: URL) -> Bool {
         saveCurrentScript()
