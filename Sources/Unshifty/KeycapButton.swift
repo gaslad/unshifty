@@ -116,6 +116,10 @@ struct KeycapButton<Content: View>: View {
     var size: CGFloat = 48
     var isActive: Bool = false
     var isDisabled: Bool = false
+    /// When true, the icon renders at 60% opacity while inactive — used for
+    /// "set occasionally" controls that share the orbit with frequently-used
+    /// ones (e.g. Lock, Float). Active state still pops to full opacity.
+    var demoted: Bool = false
     var action: (() -> Void)?
     /// Fired on press ≥ 0.35s. When set, taps shorter than that fire `action`,
     /// longer presses fire `onLongPress`. When `nil`, every press fires `action`.
@@ -124,6 +128,9 @@ struct KeycapButton<Content: View>: View {
 
     @GestureState private var pressing = false
     @State private var pressBegan: Date?
+    @State private var hovered = false
+    @FocusState private var isFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let bezelPad: CGFloat = 5
     private let travel: CGFloat = 3
@@ -133,12 +140,16 @@ struct KeycapButton<Content: View>: View {
     }
 
     var body: some View {
-        let p = tone.palette
+        // Disabled state: swap to graphite palette so the cap reads as inert
+        // material rather than a 50% ghost of itself.
+        let p = isDisabled ? KeycapTone.graphite.palette : tone.palette
         let bw = buttonWidth
         let capW = bw - bezelPad * 2
         let capH = size - bezelPad * 2
         let bShape = keycapShape(variant: variant, size: size)
         let cShape = keycapShape(variant: variant, size: capH)
+        let pressAnim: Animation? = reduceMotion ? nil : .spring(response: 0.06, dampingFraction: 0.68)
+        let stateAnim: Animation? = reduceMotion ? nil : .easeOut(duration: 0.12)
 
         ZStack {
             // Bezel — the dark socket the cap lives in
@@ -164,6 +175,18 @@ struct KeycapButton<Content: View>: View {
                         colors: [p.rimLight, .clear, .clear, p.rimDark],
                         startPoint: .top, endPoint: .bottom
                     ))
+                    .allowsHitTesting(false)
+
+                // Hover edge highlight — brightens the top edge while the
+                // cursor is over the cap. Suppressed during press / disabled.
+                cShape
+                    .fill(LinearGradient(
+                        colors: [p.rimLight, .clear],
+                        startPoint: .top, endPoint: .center
+                    ))
+                    .blendMode(.screen)
+                    .opacity(hovered && !pressing && !isDisabled ? 1.0 : 0.0)
+                    .animation(stateAnim, value: hovered)
                     .allowsHitTesting(false)
 
                 // Grain texture (blended black overlay)
@@ -194,16 +217,38 @@ struct KeycapButton<Content: View>: View {
 
                 content()
                     .foregroundStyle(p.iconColor)
+                    .opacity((demoted && !isActive) ? 0.6 : 1.0)
             }
             .frame(width: capW, height: capH)
             .clipShape(cShape)
             .offset(y: pressing ? 0 : -travel)
-            .animation(.spring(response: 0.06, dampingFraction: 0.68), value: pressing)
+            .animation(pressAnim, value: pressing)
         }
         .frame(width: bw, height: size)
         .shadow(color: isActive ? p.glowColor.opacity(0.55) : .clear, radius: isActive ? 14 : 0)
-        .opacity(isDisabled ? 0.5 : 1.0)
+        // Keyboard / switch-control focus ring — sits ~3pt outside the bezel.
+        .overlay(
+            bShape
+                .stroke(Color.accentColor.opacity(0.85), lineWidth: 2)
+                .padding(-3)
+                .opacity(isFocused ? 1 : 0)
+                .animation(stateAnim, value: isFocused)
+                .allowsHitTesting(false)
+        )
         .contentShape(Rectangle())
+        .onHover { hovered = $0 }
+        .focusable(!isDisabled)
+        .focused($isFocused)
+        .onKeyPress(.space) {
+            guard !isDisabled else { return .ignored }
+            action?()
+            return .handled
+        }
+        .onKeyPress(.return) {
+            guard !isDisabled else { return .ignored }
+            action?()
+            return .handled
+        }
         .gesture(
             DragGesture(minimumDistance: 0)
                 .updating($pressing) { _, state, _ in
@@ -248,6 +293,7 @@ extension KeycapButton where Content == KeycapSymbol {
         size: CGFloat = 48,
         isActive: Bool = false,
         isDisabled: Bool = false,
+        demoted: Bool = false,
         action: (() -> Void)? = nil
     ) {
         self.tone = tone
@@ -255,9 +301,195 @@ extension KeycapButton where Content == KeycapSymbol {
         self.size = size
         self.isActive = isActive
         self.isDisabled = isDisabled
+        self.demoted = demoted
         self.action = action
         let s = size
         self.content = { KeycapSymbol(symbol: symbol, size: s) }
+    }
+}
+
+// MARK: - Segmented pair
+
+/// Two SF-symbol caps under a single shared bezel — a segmented "rocker" used
+/// for paired ± controls (e.g. Font −/+). Each half presses and animates
+/// independently; the bezel stays continuous to read as one control.
+struct KeycapSegmentedPair: View {
+    var tone: KeycapTone = .matte
+    var size: CGFloat = 48
+    let leftSymbol: String
+    let rightSymbol: String
+    let leftLabel: String
+    let rightLabel: String
+    let leftAction: () -> Void
+    let rightAction: () -> Void
+    /// Optional long-press handlers — if set, taps shorter than 0.35s fire the
+    /// regular action and longer ones fire `onLongPress`. Mirrors KeycapButton.
+    var leftLongPress: (() -> Void)? = nil
+    var rightLongPress: (() -> Void)? = nil
+
+    @GestureState private var leftPressing = false
+    @GestureState private var rightPressing = false
+    @State private var leftPressBegan: Date?
+    @State private var rightPressBegan: Date?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private let bezelPad: CGFloat = 5
+    private let dividerWidth: CGFloat = 2
+    private let travel: CGFloat = 3
+
+    private var bezelWidth: CGFloat { size * 2 + 14 }
+
+    var body: some View {
+        let p = tone.palette
+        let bw = bezelWidth
+        let capH = size - bezelPad * 2
+        let segW = (bw - bezelPad * 2 - dividerWidth) / 2
+
+        ZStack {
+            Capsule(style: .continuous)
+                .fill(LinearGradient(
+                    colors: [p.bezelTop, p.bezelBottom],
+                    startPoint: .top, endPoint: .bottom
+                ))
+                .shadow(color: .black.opacity(0.45), radius: 10, y: 8)
+                .shadow(color: .black.opacity(0.15), radius: 2, y: 1)
+
+            HStack(spacing: dividerWidth) {
+                segment(symbol: leftSymbol, palette: p, segW: segW, capH: capH, pressing: leftPressing)
+                    .contentShape(Rectangle())
+                    .gesture(pressGesture(state: $leftPressing, began: $leftPressBegan, action: leftAction, longPress: leftLongPress))
+                    .help(leftLabel)
+                    .accessibilityElement()
+                    .accessibilityLabel(leftLabel)
+                    .accessibilityAddTraits(.isButton)
+
+                segment(symbol: rightSymbol, palette: p, segW: segW, capH: capH, pressing: rightPressing)
+                    .contentShape(Rectangle())
+                    .gesture(pressGesture(state: $rightPressing, began: $rightPressBegan, action: rightAction, longPress: rightLongPress))
+                    .help(rightLabel)
+                    .accessibilityElement()
+                    .accessibilityLabel(rightLabel)
+                    .accessibilityAddTraits(.isButton)
+            }
+            .frame(width: bw - bezelPad * 2, height: capH)
+        }
+        .frame(width: bw, height: size)
+    }
+
+    @ViewBuilder
+    private func segment(symbol: String, palette p: KeycapTone.Palette, segW: CGFloat, capH: CGFloat, pressing: Bool) -> some View {
+        let capShape = RoundedRectangle(cornerRadius: capH / 2, style: .continuous)
+
+        ZStack {
+            capShape
+                .fill(LinearGradient(
+                    colors: [p.capTop, p.capMid, p.capBottom],
+                    startPoint: .top, endPoint: .bottom
+                ))
+
+            capShape
+                .fill(LinearGradient(
+                    colors: [p.rimLight, .clear, .clear, p.rimDark],
+                    startPoint: .top, endPoint: .bottom
+                ))
+                .allowsHitTesting(false)
+
+            capShape
+                .fill(Color.black.opacity(p.grainOpacity * 0.5))
+                .blendMode(p.grainBlendMode)
+                .allowsHitTesting(false)
+
+            capShape
+                .fill(RadialGradient(
+                    colors: [Color.white.opacity(p.sheenOpacity), .clear],
+                    center: UnitPoint(x: 0.3, y: 0.15),
+                    startRadius: 0, endRadius: capH
+                ))
+                .blendMode(.softLight)
+                .allowsHitTesting(false)
+
+            if pressing {
+                capShape
+                    .fill(LinearGradient(
+                        colors: [Color.black.opacity(0.28), .clear],
+                        startPoint: .top, endPoint: .bottom
+                    ))
+                    .allowsHitTesting(false)
+            }
+
+            KeycapSymbol(symbol: symbol, size: size)
+                .foregroundStyle(p.iconColor)
+        }
+        .frame(width: segW, height: capH)
+        .clipShape(capShape)
+        .offset(y: pressing ? 0 : -travel)
+        .animation(reduceMotion ? nil : .spring(response: 0.06, dampingFraction: 0.68), value: pressing)
+    }
+
+    private func pressGesture(
+        state: GestureState<Bool>,
+        began: Binding<Date?>,
+        action: @escaping () -> Void,
+        longPress: (() -> Void)?
+    ) -> some Gesture {
+        DragGesture(minimumDistance: 0)
+            .updating(state) { _, s, _ in s = true }
+            .onChanged { _ in if began.wrappedValue == nil { began.wrappedValue = Date() } }
+            .onEnded { _ in
+                let held = Date().timeIntervalSince(began.wrappedValue ?? Date())
+                began.wrappedValue = nil
+                if let longPress, held >= 0.35 {
+                    longPress()
+                } else {
+                    action()
+                }
+            }
+    }
+}
+
+// MARK: - Generic slider popover
+
+/// Compact slider popover for live-adjust keycaps (Speed, Font). Renders a
+/// large numeric display, a single Slider, and a low/high label pair.
+struct KeycapSliderPopover: View {
+    @Binding var value: Double
+    let range: ClosedRange<Double>
+    var step: Double = 1
+    let displayLabel: (Double) -> String
+    let lowLabel: String
+    let highLabel: String
+    let onActivity: () -> Void
+
+    var body: some View {
+        VStack(spacing: 10) {
+            Text(displayLabel(value))
+                .font(.system(size: 32, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(.primary)
+                .frame(minWidth: 72)
+
+            Slider(
+                value: Binding(
+                    get: { value },
+                    set: {
+                        value = min(range.upperBound, max(range.lowerBound, $0))
+                        onActivity()
+                    }
+                ),
+                in: range,
+                step: step
+            )
+            .frame(width: 150)
+
+            HStack {
+                Text(lowLabel).font(.caption2).foregroundStyle(.tertiary)
+                Spacer()
+                Text(highLabel).font(.caption2).foregroundStyle(.tertiary)
+            }
+            .frame(width: 150)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
     }
 }
 
@@ -270,13 +502,14 @@ func KeycapBtn(
     size: CGFloat = 48,
     isActive: Bool = false,
     isDisabled: Bool = false,
+    demoted: Bool = false,
     onLongPress: (() -> Void)? = nil,
     action: @escaping () -> Void
 ) -> KeycapButton<KeycapSymbol> {
     var btn = KeycapButton(
         symbol: symbol, tone: tone, variant: variant,
         size: size, isActive: isActive, isDisabled: isDisabled,
-        action: action
+        demoted: demoted, action: action
     )
     btn.onLongPress = onLongPress
     return btn

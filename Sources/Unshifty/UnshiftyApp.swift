@@ -68,7 +68,8 @@ struct UnshiftyApp: App {
                 library: library,
                 playback: playback,
                 appearance: appearance,
-                anchor: anchor
+                anchor: anchor,
+                coachmarks: coachmarks
             )
         }
 

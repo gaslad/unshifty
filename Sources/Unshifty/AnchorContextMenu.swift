@@ -12,13 +12,25 @@ extension View {
 private struct AnchorContextMenuModifier: ViewModifier {
     @EnvironmentObject private var appearance: Appearance
     @EnvironmentObject private var playback: PlaybackEngine
+    @EnvironmentObject private var anchor: AnchorSettings
 
     func body(content: Content) -> some View {
         content.contextMenu {
+            cameraMenu
             textMenu
             backgroundMenu
             fadeMenu
             countdownMenu
+        }
+    }
+
+    @ViewBuilder
+    private var cameraMenu: some View {
+        Menu {
+            Toggle("Mirror Horizontally", isOn: $anchor.mirrorHorizontal)
+            Toggle("Mirror Vertically", isOn: $anchor.mirrorVertical)
+        } label: {
+            Label("Camera", systemImage: "camera.rotate")
         }
     }
 
