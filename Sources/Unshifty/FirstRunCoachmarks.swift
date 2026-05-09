@@ -5,6 +5,41 @@ import SwiftUI
 struct FirstRunCoachmarks: View {
     @EnvironmentObject private var coachmarks: CoachmarksState
 
+    private struct HintItem: Identifiable {
+        let symbol: String
+        let title: String
+        let body: String
+        var id: String { title }
+    }
+
+    private static let essentialHints = [
+        HintItem(symbol: "play.fill", title: "Space = play / pause", body: "Tap Space to start and stop the scroll."),
+        HintItem(symbol: "hand.draw", title: "Double-click the script", body: "Edit inline right where you tap."),
+        HintItem(symbol: "cursorarrow.click.2", title: "Right-click anywhere", body: "Colors, fonts, speed, fade, countdown — everything else."),
+    ]
+
+    private static let extraHints = [
+        HintItem(symbol: "plus.magnifyingglass", title: "Pinch the text", body: "Resize the font live."),
+        HintItem(symbol: "arrow.up.and.down", title: "Drag the soft top or bottom edge", body: "Adjust the fade depth on each side."),
+        HintItem(symbol: "speedometer", title: "Drag the right edge — or Cmd+scroll", body: "Adjust playback speed live."),
+        HintItem(symbol: "scroll", title: "Two-finger scroll on the script", body: "Scrub position the way you'd scroll any document."),
+        HintItem(symbol: "rectangle.lefthalf.inset.filled", title: "Drag the left edge", body: "Scrub from start to end of the script in one gesture."),
+    ]
+
+    private var activeHints: [HintItem] {
+        switch coachmarks.mode {
+        case .firstRun: return Self.essentialHints
+        case .full: return Self.essentialHints + Self.extraHints
+        }
+    }
+
+    private var subtitle: String {
+        switch coachmarks.mode {
+        case .firstRun: return "Three gestures to get started:"
+        case .full: return "The Anchor is the control surface. A few gestures:"
+        }
+    }
+
     var body: some View {
         ZStack {
             Color.black.opacity(0.55)
@@ -15,47 +50,15 @@ struct FirstRunCoachmarks: View {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Unshifty").font(.title2.weight(.semibold))
-                    Text("The Anchor is the control surface. A few gestures:")
+                    Text(subtitle)
                         .font(.body)
                         .foregroundStyle(.secondary)
                 }
 
                 VStack(alignment: .leading, spacing: 14) {
-                    hint(
-                        symbol: "hand.draw",
-                        title: "Double-click the script",
-                        body: "Drop into inline editing right where you tap."
-                    )
-                    hint(
-                        symbol: "plus.magnifyingglass",
-                        title: "Pinch the text",
-                        body: "Resize the font live."
-                    )
-                    hint(
-                        symbol: "arrow.up.and.down",
-                        title: "Drag the soft top or bottom edge",
-                        body: "Adjust the fade depth on each side."
-                    )
-                    hint(
-                        symbol: "speedometer",
-                        title: "Drag the right edge — or Cmd+scroll",
-                        body: "Adjust playback speed live."
-                    )
-                    hint(
-                        symbol: "scroll",
-                        title: "Two-finger scroll on the script",
-                        body: "Scrub position the way you'd scroll any document."
-                    )
-                    hint(
-                        symbol: "rectangle.lefthalf.inset.filled",
-                        title: "Drag the left edge",
-                        body: "Scrub from start to end of the script in one gesture."
-                    )
-                    hint(
-                        symbol: "cursorarrow.click.2",
-                        title: "Right-click anywhere",
-                        body: "Colors, fonts, alignment, fade, countdown."
-                    )
+                    ForEach(activeHints) { item in
+                        hint(symbol: item.symbol, title: item.title, body: item.body)
+                    }
                 }
 
                 HStack {

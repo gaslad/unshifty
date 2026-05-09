@@ -104,7 +104,7 @@ Open the dedicated Scripts window with `⌘E`, the book icon in the controls, or
 
 Single-clicking a sidebar row previews and edits that script without changing teleprompter playback. Double-click a row, use the **Use in Teleprompter** toolbar button, choose a script from the controls chip, or press `⌘1` … `⌘9` to make a script active for playback. The active script is marked in the sidebar and switching scripts resets playback to the top.
 
-Drag a Markdown file into the editor or use `⌘O` / **Import** to import. Use **Export** from the Scripts window or row actions to write a script back out as Markdown. Deleting the last script leaves the library empty and shows the empty state; Unshifty does not auto-create a demo script.
+Drag a Markdown file into the editor or use `⌘O` / **Import** to import. Use **Export** from the Scripts window or row actions to write a script back out as Markdown. Deleting the last script leaves the library empty and shows the empty-state card. On genuine first launch, Unshifty auto-creates a demo script so coachmark gestures have content to act on; deleting it (or all scripts) shows the empty-state card and the demo is never auto-recreated.
 
 Saved scripts persist at:
 
