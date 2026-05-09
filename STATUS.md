@@ -1,24 +1,24 @@
 # Status — Unshifty
 
-**Last updated:** 2026-05-09 17:10 AEST
-**Last session:** Merged the Anchor Chrome Buttons UX/UI handoff into main (`830be50`); 65/65 tests green; canonical install rebuilt from main; worktree pruned and feature branch deleted.
+**Last updated:** 2026-05-09 18:20 AEST
+**Last session:** Wired Hardened Runtime signing + notarization end-to-end; `~/Applications/Unshifty.app` is now Gatekeeper-clean.
 
 ## Current state
-- Active branch: `main` at `830be50`. Single worktree at `/Users/gaston/Projects/unshifty-app`. Working tree clean.
-- `swift test` green: 65 tests, 0 failures (2026-05-09 16:52).
-- `~/Applications/Unshifty.app` is the canonical install target and was rebuilt from main — About panel reads `main @ 830be50`.
-- Anchor chrome design handoff is fully shipped: orbit reduced from 9 buttons to 5 + transport (Lock/Float demoted; Speed at standard size with tap-opens-slider; Font ± as a single segmented capsule; Mirror H/V relocated to right-click → Camera; Hints (?) relocated to Help → Show Gesture Hints). Hover, focus ring (Tab navigable), graphite-disabled state, and `accessibilityReduceMotion` honoured across both `KeycapButton` and `KeycapSegmentedPair`. New generic `KeycapSliderPopover` powers both Speed-tap and Font-long-press popovers.
-- Empty-state hero shipped 2026-05-08 (commit `3acb9ec`); the two biggest pre-launch UX gaps are now closed.
-- Anchor scroll/rewind geometry remains verified per `docs/VIEWPORT_GEOMETRY.md` — last touched 2026-05-06.
+- Active branch: `main` at `5a9b550`. Single worktree at `/Users/gaston/Projects/unshifty-app`. Working tree clean (only `?? .claude/worktrees/`).
+- `swift test` green: 65 tests, 0 failures (2026-05-09 18:17).
+- `~/Applications/Unshifty.app` is signed, notarized, and stapled. `xcrun stapler validate` → accepted; `spctl -a -vvv -t install` → `Notarized Developer ID` / `AWAKEN STUDIOS PTY LTD (NF83JA9W26)`.
+- Signing infrastructure fully in place: `AC_NOTARY` keychain profile created; `DEVELOPER_ID_APPLICATION` + `NOTARYTOOL_PROFILE=AC_NOTARY` exported in `~/.zshrc`. Future `./scripts/build-app.sh` runs are sign-and-notarize by default.
+- Entitlements audited: empty dict (`Resources/Unshifty.entitlements`) confirmed correct — Carbon hotkeys, local NSEvent monitors, and GameController all function without additional entitlements under Hardened Runtime.
+- Anchor chrome design handoff fully shipped (`830be50`). Empty-state hero shipped 2026-05-08. Both pre-launch UX gaps closed.
+- Anchor scroll/rewind geometry verified per `docs/VIEWPORT_GEOMETRY.md` — last touched 2026-05-06.
 
 ## Recently changed
-- Merge commit `830be50` brought four commits onto main:
-  - `86e7f8b` — Anchor chrome handoff items 1–12 (5 source files, +326/-164).
-  - `5c4672b` — STATUS / NEXT / activity log update (since superseded by this snapshot).
-  - `54f58a6` — KeycapSegmentedPair per-segment hover + focus + key activation.
-  - `b9077ff` — LEARNINGS entries: design-handoff doc format + anchor-owns-controls rule.
+- `scripts/build-app.sh` — notarization failure path: auto-fetches `xcrun notarytool log <submission-id>` on rejection; cleans up zip on failure (`d00ff05`).
+- `~/.zshrc` — added `DEVELOPER_ID_APPLICATION` and `NOTARYTOOL_PROFILE` exports.
+- `/Users/gaston/.config/unshifty/signing.env` — written by env-vault (contains app-specific password, 0600).
+- env-vault schema added: `/Users/gaston/Projects/_tools/apps/env-vault/schemas/unshifty-signing.json`.
 
 ## Known issues / blockers
-- **Distribution still unsigned** — `DEVELOPER_ID_APPLICATION` and `NOTARYTOOL_PROFILE` not configured. This is the standing blocker for shipping to users; see `NEXT.md`.
-- Older Dock launchers may still point at a per-checkout `dist/Unshifty.app`. Drag `~/Applications/Unshifty.app` into the Dock and remove the stale entry.
-- Recorded design-doc deviation: Mirror H/V was deliberately *not* duplicated into Settings → Anchor (`PreferencesSheet.swift:5` says the anchor itself owns mirror; LEARNINGS 2026-05-09 captures the rule).
+- **Fresh-Gatekeeper launch not yet tested** on a second Mac or fresh user account — `spctl` guarantees it passes but a live double-click test is still pending. Low risk; do before public release.
+- Older Dock launchers may still point at a per-checkout `dist/Unshifty.app`. Drag `~/Applications/Unshifty.app` into the Dock and remove stale entry.
+- Mirror H/V deliberately not duplicated into `PreferencesSheet.swift`; anchor owns mirror (see LEARNINGS 2026-05-09).
