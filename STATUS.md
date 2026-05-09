@@ -1,27 +1,27 @@
 # Status — Unshifty
 
-**Last updated:** 2026-05-08 21:25 AEST
-**Last session:** Fixed duplicate Window menu bug, added stamped About panel + canonical install path so stale binaries are no longer indistinguishable from fresh ones.
+**Last updated:** 2026-05-09 15:28 AEST
+**Last session:** Implemented all 12 items of the Anchor Chrome Buttons UX/UI handoff (commit `86e7f8b` on `claude/heuristic-swirles-5a22ba`); built and installed canonical app.
 
 ## Current state
-- Active branch: `main` at `ee38339`; repo is `/Users/gaston/Projects/unshifty-app`. Working tree clean.
-- `swift test` green: 65 tests, 0 failures (2026-05-08).
-- `~/Applications/Unshifty.app` is now the canonical install target. `./scripts/build-app.sh` quits any running instance, builds, signs (if creds set), and `ditto`s into that path. Per-checkout `dist/Unshifty.app` is still produced for signing/notarization but is no longer the launcher target.
-- Build is self-identifying: About Unshifty shows `branch @ shorthash (timestamp)` with a `-dirty` suffix when uncommitted changes are in the build. `BuildInfo.swift` is auto-generated at build start and restored to its `dev` placeholder via EXIT trap, so `git status` stays clean and `swift run` keeps working.
-- Anchor scroll/rewind geometry remains verified (2026-05-06) per `docs/VIEWPORT_GEOMETRY.md`. Anchor visual layers, fade/optic effects, drag/pinch resize all confirmed.
+- Active branch: `claude/heuristic-swirles-5a22ba` at `86e7f8b` (worktree at `.claude/worktrees/heuristic-swirles-5a22ba`). Main is at `b2f7b76`. Working tree clean.
+- Anchor orbit reduced from 9 buttons to 5 + transport (Lock, Float demoted; Speed at standard size with tap-opens-slider; Font ± as a single segmented capsule; Mirror H/V relocated to right-click menu; Hints (?) relocated to Help menu).
+- New keycap-system pieces: `KeycapSegmentedPair` (shared bezel, two tap zones), `KeycapSliderPopover` (generic, replaces `SpeedSliderPopover`), `demoted` parameter on `KeycapButton`. Hover, focus ring, graphite-disabled state, and `accessibilityReduceMotion` honoured.
+- `~/Applications/Unshifty.app` is up to date with this branch's release build (About panel reads `claude/heuristic-swirles-5a22ba @ 86e7f8b`). Last `swift build` and `./scripts/build-app.sh` both green.
+- Anchor scroll/rewind geometry remains verified per `docs/VIEWPORT_GEOMETRY.md` — no geometry math touched this session.
 - Distribution still unsigned: `DEVELOPER_ID_APPLICATION` and `NOTARYTOOL_PROFILE` not configured.
 
 ## Recently changed
-- `Sources/Unshifty/TeleprompterCommands.swift` — replaced `CommandMenu("Window")` with `CommandGroup(after: .windowArrangement)` to stop SwiftUI rendering two Window menus; replaced `.appInfo` to surface `BuildInfo.version` in the About panel.
-- `Sources/Unshifty/BuildInfo.swift` — new file, holds `BuildInfo.version` (placeholder `"dev"` for `swift run`, overwritten at build time).
-- `scripts/build-app.sh` — stamps `BuildInfo.swift` from git before `swift build`, restores via EXIT trap, then `ditto`s the bundle to `~/Applications/Unshifty.app` and quits the running app.
-- Worktree cleanup: removed `~/.codex/worktrees/87a6/` and `~/.codex/worktrees/b15b/` (detached HEADs whose commits are already on main).
+- `Sources/Unshifty/EdgeChromeOverlay.swift` — removed Mirror H/V/Hints from orbit; added `fontPairButton` + font slider popover; speed simplified to tap-opens-slider; demoted Lock/Float to 44 pt at -110°/-70°; deleted `SpeedSliderPopover` and unused `Double.clamped` (now in `KeycapButton.swift`).
+- `Sources/Unshifty/KeycapButton.swift` — new `demoted` flag; new `KeycapSegmentedPair` and `KeycapSliderPopover` types; hover state, `@FocusState` focus ring, `.onKeyPress` keyboard activation, graphite-tone disabled swap, `accessibilityReduceMotion`-gated animations.
+- `Sources/Unshifty/AnchorContextMenu.swift` — added "Camera" submenu with Mirror Horizontally / Mirror Vertically toggles.
+- `Sources/Unshifty/TeleprompterCommands.swift` + `Sources/Unshifty/UnshiftyApp.swift` — "Show Gesture Hints" added to the macOS Help menu; `coachmarks` now passed into `TeleprompterCommands`.
 
 ## Known issues / blockers
-- **First-run UX is bare.** With no scripts present, the hero is a black void with a faint anchor and no copy or affordance — see `NEXT.md`. The 7-item coachmark modal and invisible chrome compound the problem.
-- Distribution remains unsigned until Developer ID + notarytool credentials are configured.
-- Older Dock launchers may still point at a per-checkout `dist/Unshifty.app`. Drag `~/Applications/Unshifty.app` into the Dock and remove the stale entry.
+- Branch `claude/heuristic-swirles-5a22ba` not yet merged into main — visual QA + merge is the open loop. See `NEXT.md`.
+- One handoff-doc deviation (recorded for review): Mirror H/V was *not* duplicated into Settings → Anchor. `PreferencesSheet.swift:5` explicitly says the anchor itself owns mirror; adding it to Settings would contradict that rule.
+- Items not in scope of this handoff but worth noting: hover/focus on `KeycapSegmentedPair` segments was deferred (the pair gets `accessibilityReduceMotion` only; per-segment hover/focus is a possible follow-up).
+- Distribution remains unsigned. Older Dock launchers may still point at a per-checkout `dist/Unshifty.app` — drag `~/Applications/Unshifty.app` into the Dock and remove the stale entry.
 
 ## Worktrees and branches
-- Active worktrees: `/Users/gaston/Projects/unshifty-app` (main) and `.claude/worktrees/priceless-cray-a642c5` (this session's branch, fully merged into main — safe to remove from outside the worktree).
-- Stale Codex worktrees and branches (`add-agents-md`, `docs-geometry-solved`, `tribal-ux`, plus 5 detached/orphan worktree directories under `~/.codex/worktrees/`) were pruned on 2026-05-08 after confirming their content was fully superseded by main.
+- Active worktrees: `/Users/gaston/Projects/unshifty-app` (main) and `.claude/worktrees/heuristic-swirles-5a22ba` (this session). After merge, the latter is safe to remove via `./scripts/prune-worktrees.sh`.
