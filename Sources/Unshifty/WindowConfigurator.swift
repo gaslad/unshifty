@@ -58,73 +58,60 @@ struct WindowConfigurator: NSViewRepresentable {
             .ignoresCycle,
             .stationary
         ]
+        window.alphaValue = 0.75
 
-        guard coordinator.lastOverlayMode != true else {
-            Self.fitWindowToScreen(window)
-            return
-        }
-
+        guard coordinator.lastOverlayMode != true else { return }
         coordinator.lastOverlayMode = true
 
         if window.styleMask.contains(.fullScreen) {
             coordinator.observeOnce(
                 name: NSWindow.didExitFullScreenNotification,
                 on: window
-            ) { [weak window] in
-                guard let window else { return }
-                Self.fitWindowToScreen(window)
+            ) { [weak window, weak coordinator] in
+                guard let window, let coordinator else { return }
+                coordinator.shrinkToFloat(window)
             }
             window.toggleFullScreen(nil)
         } else {
-            Self.fitWindowToScreen(window)
+            coordinator.shrinkToFloat(window)
         }
     }
 
     private func applyWindowMode(to window: NSWindow, coordinator: Coordinator) {
         window.level = .normal
         window.hasShadow = true
+        window.alphaValue = 1.0
         window.styleMask.insert(.resizable)
         window.collectionBehavior = [
             .fullScreenAllowsTiling,
             .managed
         ]
 
-        guard coordinator.lastOverlayMode != false else {
-            return
-        }
-
+        guard coordinator.lastOverlayMode != false else { return }
         coordinator.lastOverlayMode = false
 
         if window.styleMask.contains(.fullScreen) {
             coordinator.observeOnce(
                 name: NSWindow.didExitFullScreenNotification,
                 on: window
-            ) { [weak window] in
-                guard let window else { return }
-                Self.centerStandardWindow(window)
+            ) { [weak window, weak coordinator] in
+                guard let window, let coordinator else { return }
+                coordinator.restoreFromFloat(window)
             }
             window.toggleFullScreen(nil)
             return
         }
 
-        if Self.windowFillsScreen(window) {
-            Self.centerStandardWindow(window)
-        }
+        coordinator.restoreFromFloat(window)
     }
 
-    private static func fitWindowToScreen(_ window: NSWindow) {
-        let screen = window.screen ?? NSScreen.main
-        guard let frame = screen?.frame else { return }
-        window.setFrame(frame, display: true, animate: false)
-    }
-
-    private static func windowFillsScreen(_ window: NSWindow) -> Bool {
+    static func windowFillsScreen(_ window: NSWindow) -> Bool {
         guard let screenFrame = (window.screen ?? NSScreen.main)?.frame else { return false }
         return abs(window.frame.width - screenFrame.width) < 2
             && abs(window.frame.height - screenFrame.height) < 2
     }
 
-    private static func centerStandardWindow(_ window: NSWindow) {
+    static func centerStandardWindow(_ window: NSWindow) {
         guard let visibleFrame = (window.screen ?? NSScreen.main)?.visibleFrame else { return }
 
         let width = min(max(1100, window.minSize.width), visibleFrame.width * 0.9)
@@ -140,7 +127,26 @@ struct WindowConfigurator: NSViewRepresentable {
     final class Coordinator {
         var lastOverlayMode: Bool?
         var didApplyChrome = false
+        var preFloatFrame: CGRect?
         private var observers: [NSObjectProtocol] = []
+
+        func shrinkToFloat(_ window: NSWindow) {
+            let current = window.frame
+            preFloatFrame = current
+            let newWidth = current.width * 0.75
+            let newHeight = current.height * 0.75
+            let newOrigin = CGPoint(x: current.midX - newWidth / 2, y: current.midY - newHeight / 2)
+            window.setFrame(CGRect(origin: newOrigin, size: CGSize(width: newWidth, height: newHeight)), display: true, animate: true)
+        }
+
+        func restoreFromFloat(_ window: NSWindow) {
+            if let saved = preFloatFrame {
+                window.setFrame(saved, display: true, animate: true)
+                preFloatFrame = nil
+            } else if WindowConfigurator.windowFillsScreen(window) {
+                WindowConfigurator.centerStandardWindow(window)
+            }
+        }
 
         func observeOnce(name: Notification.Name, on object: NSWindow, action: @escaping () -> Void) {
             let holder = NotificationTokenHolder()

@@ -140,7 +140,7 @@ private struct AnchorContextMenuModifier: ViewModifier {
     }
 }
 
-private enum AnchorColorPresets {
+enum AnchorColorPresets {
     struct Preset {
         let label: String
         let color: Color

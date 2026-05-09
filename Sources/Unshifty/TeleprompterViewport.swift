@@ -337,6 +337,7 @@ struct TeleprompterViewport: View {
     private var textScrubGesture: some Gesture {
         DragGesture(minimumDistance: 10, coordinateSpace: .local)
             .onChanged { value in
+                guard !anchor.anchorLocked else { return }
                 if scrubStart == nil { scrubStart = playback.currentOffset(at: Date()) }
                 let start = scrubStart ?? 0
                 let scrubTranslation = value.translation.height * (anchor.mirrorVertical ? -1 : 1)

@@ -88,12 +88,16 @@ struct EdgeChromeOverlay: View {
 
     private var corners: some View {
         ZStack {
-            // Top arc — stage controls, paired and demoted
-            lockButton.position(orbitalPosition(for: -110))
-            floatButton.position(orbitalPosition(for: -70))
+            // ⌒-shape: all buttons in the bottom hemisphere only.
 
-            // Lower-left — speed
-            speedButton.position(orbitalPosition(for: 150))
+            // Lower-left flanking — lock (demoted)
+            lockButton.position(orbitalPosition(for: 165))
+
+            // Lower-right flanking — float (demoted)
+            floatButton.position(orbitalPosition(for: 15))
+
+            // Lower-left — speed tortoise/rabbit pair
+            speedPairButton.position(orbitalPosition(for: 150))
 
             // Lower-right — font segmented pair
             fontPairButton.position(orbitalPosition(for: 42))
@@ -103,7 +107,7 @@ struct EdgeChromeOverlay: View {
         }
     }
 
-    // MARK: - Top orbitals
+    // MARK: - Bottom-arc utility buttons (demoted)
 
     private var lockButton: some View {
         KeycapBtn(
@@ -135,20 +139,21 @@ struct EdgeChromeOverlay: View {
         .accessibilityLabel("Float above other apps")
     }
 
-    // MARK: - Right side
+    // MARK: - Speed tortoise/rabbit pair
 
-    private var speedButton: some View {
-        KeycapBtn(
-            symbol: "gauge.with.dots.needle.50percent",
-            variant: .round,
+    /// Tap = ±11 WPM (5% of the 0–220 range). Long-press = slider popover.
+    private var speedPairButton: some View {
+        KeycapSegmentedPair(
             size: orbitalDiameter,
-            isActive: showSpeedSlider
-        ) {
-            showSpeedSlider = true
-            chrome.register()
-        }
-        .help("Speed (\(Int((playback.speed / 220 * 100).rounded()))%)")
-        .accessibilityLabel("Playback speed, \(Int((playback.speed / 220 * 100).rounded())) percent")
+            leftSymbol: "tortoise",
+            rightSymbol: "hare",
+            leftLabel: "Decrease speed",
+            rightLabel: "Increase speed",
+            leftAction: { adjustSpeed(by: -11); chrome.register() },
+            rightAction: { adjustSpeed(by: 11); chrome.register() },
+            leftLongPress: { openSpeedSlider() },
+            rightLongPress: { openSpeedSlider() }
+        )
         .popover(isPresented: $showSpeedSlider) {
             KeycapSliderPopover(
                 value: Binding(
@@ -163,6 +168,15 @@ struct EdgeChromeOverlay: View {
                 onActivity: { chrome.register() }
             )
         }
+    }
+
+    private func openSpeedSlider() {
+        showSpeedSlider = true
+        chrome.register()
+    }
+
+    private func adjustSpeed(by delta: Double) {
+        playback.setSpeed(max(0, min(220, playback.speed + delta)))
     }
 
     private var fontPairButton: some View {

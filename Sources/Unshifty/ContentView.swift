@@ -21,6 +21,12 @@ struct ContentView: View {
                 appearance.backgroundColor
                     .opacity(appearance.backgroundOpacity)
                     .ignoresSafeArea()
+                    .onTapGesture(count: 2) {
+                        anchor.overlayMode.toggle()
+                    }
+                    .contextMenu {
+                        pageBackgroundContextMenu
+                    }
 
                 TeleprompterViewport(
                     anchorSize: anchorSize,
@@ -101,6 +107,26 @@ struct ContentView: View {
         }
     }
 
+    @ViewBuilder
+    private var pageBackgroundContextMenu: some View {
+        Menu {
+            ForEach(AnchorColorPresets.background, id: \.label) { preset in
+                Button(preset.label) { appearance.backgroundColor = preset.color }
+            }
+        } label: {
+            Label("Background Color", systemImage: "paintpalette")
+        }
+
+        Menu {
+            Button("100%") { appearance.backgroundOpacity = 1.0 }
+            Button("75%")  { appearance.backgroundOpacity = 0.75 }
+            Button("50%")  { appearance.backgroundOpacity = 0.50 }
+            Button("25%")  { appearance.backgroundOpacity = 0.25 }
+        } label: {
+            Label("Background Opacity", systemImage: "circle.lefthalf.filled")
+        }
+    }
+
     /// Fallback handler for keys SwiftUI's `keyboardShortcut` misses on macOS.
     /// We currently catch unmodified Space (toggle play/pause); other shortcuts
     /// still come from `TeleprompterCommands` so they show in the menu bar.
@@ -122,6 +148,7 @@ struct ContentView: View {
     /// gesture for traversing a long document. Cmd+scroll adjusts speed.
     private func handleScrollEvent(_ event: NSEvent) -> Bool {
         guard !currentResponderIsTextEditing() else { return false }
+        guard !anchor.anchorLocked else { return true }
 
         let raw = event.scrollingDeltaY
         guard raw != 0 else { return false }
