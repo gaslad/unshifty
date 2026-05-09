@@ -331,6 +331,10 @@ struct KeycapSegmentedPair: View {
     @GestureState private var rightPressing = false
     @State private var leftPressBegan: Date?
     @State private var rightPressBegan: Date?
+    @State private var leftHovered = false
+    @State private var rightHovered = false
+    @FocusState private var leftFocused: Bool
+    @FocusState private var rightFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let bezelPad: CGFloat = 5
@@ -344,6 +348,7 @@ struct KeycapSegmentedPair: View {
         let bw = bezelWidth
         let capH = size - bezelPad * 2
         let segW = (bw - bezelPad * 2 - dividerWidth) / 2
+        let stateAnim: Animation? = reduceMotion ? nil : .easeOut(duration: 0.12)
 
         ZStack {
             Capsule(style: .continuous)
@@ -355,16 +360,28 @@ struct KeycapSegmentedPair: View {
                 .shadow(color: .black.opacity(0.15), radius: 2, y: 1)
 
             HStack(spacing: dividerWidth) {
-                segment(symbol: leftSymbol, palette: p, segW: segW, capH: capH, pressing: leftPressing)
+                segment(symbol: leftSymbol, palette: p, segW: segW, capH: capH, pressing: leftPressing, hovered: leftHovered)
+                    .overlay(focusRing(capH: capH, focused: leftFocused, animation: stateAnim))
                     .contentShape(Rectangle())
+                    .onHover { leftHovered = $0 }
+                    .focusable(true)
+                    .focused($leftFocused)
+                    .onKeyPress(.space) { leftAction(); return .handled }
+                    .onKeyPress(.return) { leftAction(); return .handled }
                     .gesture(pressGesture(state: $leftPressing, began: $leftPressBegan, action: leftAction, longPress: leftLongPress))
                     .help(leftLabel)
                     .accessibilityElement()
                     .accessibilityLabel(leftLabel)
                     .accessibilityAddTraits(.isButton)
 
-                segment(symbol: rightSymbol, palette: p, segW: segW, capH: capH, pressing: rightPressing)
+                segment(symbol: rightSymbol, palette: p, segW: segW, capH: capH, pressing: rightPressing, hovered: rightHovered)
+                    .overlay(focusRing(capH: capH, focused: rightFocused, animation: stateAnim))
                     .contentShape(Rectangle())
+                    .onHover { rightHovered = $0 }
+                    .focusable(true)
+                    .focused($rightFocused)
+                    .onKeyPress(.space) { rightAction(); return .handled }
+                    .onKeyPress(.return) { rightAction(); return .handled }
                     .gesture(pressGesture(state: $rightPressing, began: $rightPressBegan, action: rightAction, longPress: rightLongPress))
                     .help(rightLabel)
                     .accessibilityElement()
@@ -377,8 +394,9 @@ struct KeycapSegmentedPair: View {
     }
 
     @ViewBuilder
-    private func segment(symbol: String, palette p: KeycapTone.Palette, segW: CGFloat, capH: CGFloat, pressing: Bool) -> some View {
+    private func segment(symbol: String, palette p: KeycapTone.Palette, segW: CGFloat, capH: CGFloat, pressing: Bool, hovered: Bool) -> some View {
         let capShape = RoundedRectangle(cornerRadius: capH / 2, style: .continuous)
+        let stateAnim: Animation? = reduceMotion ? nil : .easeOut(duration: 0.12)
 
         ZStack {
             capShape
@@ -392,6 +410,17 @@ struct KeycapSegmentedPair: View {
                     colors: [p.rimLight, .clear, .clear, p.rimDark],
                     startPoint: .top, endPoint: .bottom
                 ))
+                .allowsHitTesting(false)
+
+            // Hover edge highlight — mirrors the KeycapButton treatment.
+            capShape
+                .fill(LinearGradient(
+                    colors: [p.rimLight, .clear],
+                    startPoint: .top, endPoint: .center
+                ))
+                .blendMode(.screen)
+                .opacity(hovered && !pressing ? 1.0 : 0.0)
+                .animation(stateAnim, value: hovered)
                 .allowsHitTesting(false)
 
             capShape
@@ -424,6 +453,16 @@ struct KeycapSegmentedPair: View {
         .clipShape(capShape)
         .offset(y: pressing ? 0 : -travel)
         .animation(reduceMotion ? nil : .spring(response: 0.06, dampingFraction: 0.68), value: pressing)
+    }
+
+    @ViewBuilder
+    private func focusRing(capH: CGFloat, focused: Bool, animation: Animation?) -> some View {
+        RoundedRectangle(cornerRadius: capH / 2, style: .continuous)
+            .stroke(Color.accentColor.opacity(0.85), lineWidth: 2)
+            .padding(-2)
+            .opacity(focused ? 1 : 0)
+            .animation(animation, value: focused)
+            .allowsHitTesting(false)
     }
 
     private func pressGesture(
