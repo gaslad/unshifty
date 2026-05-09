@@ -68,3 +68,4 @@
 2026-05-09T17:10 | claude | unshifty-app | merged anchor chrome handoff into main (830be50); 65/65 tests; canonical install rebuilt; worktree pruned
 2026-05-09T18:20 | claude | unshifty | wired Hardened Runtime signing + notarization; stapler validate accepted; spctl Notarized Developer ID; 65 tests green
 2026-05-09T18:30 | human | unshifty | fresh-Gatekeeper launch confirmed on new user account — no Apple cannot verify dialog
+2026-05-09T19:00 | claude | unshifty | aligned on next anchor chrome iteration: ⌒-shape orbit + Lock fix + tortoise/rabbit speed pair + double-click float gesture; STATUS/NEXT updated for handoff
