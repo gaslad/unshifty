@@ -65,3 +65,4 @@
 2026-05-08T21:25 | claude | unshifty-app | fixed duplicate Window menu, added BuildInfo stamp + canonical install at ~/Applications/Unshifty.app
 2026-05-08T21:42 | claude | unshifty-app | pruned 3 stale worktrees + 3 stale branches (add-agents-md, docs-geometry-solved, tribal-ux); STATUS reflects clean state
 2026-05-09T15:28 | claude | unshifty-app | implemented anchor chrome handoff (items 1–12 from docs/anchor-buttons-uxui-handoff.md); committed 86e7f8b on claude/heuristic-swirles-5a22ba
+2026-05-09T17:10 | claude | unshifty-app | merged anchor chrome handoff into main (830be50); 65/65 tests; canonical install rebuilt; worktree pruned
