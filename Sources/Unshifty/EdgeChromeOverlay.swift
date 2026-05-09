@@ -89,20 +89,23 @@ struct EdgeChromeOverlay: View {
     private var corners: some View {
         ZStack {
             // ⌒-shape: all buttons in the bottom hemisphere only.
+            // Symmetric arc: demoted pair at ±20°, main pairs at ±45°, transport at 90°.
+            // This places Lock/Float at the same y, Speed/Font at the same y — three
+            // clean horizontal rows with ~33pt breathing room between each.
 
-            // Lower-left flanking — lock (demoted)
-            lockButton.position(orbitalPosition(for: 165))
+            // Lower-left flanking — lock (demoted, ~y=183 relative to frame)
+            lockButton.position(orbitalPosition(for: 160))
 
-            // Lower-right flanking — float (demoted)
-            floatButton.position(orbitalPosition(for: 15))
+            // Lower-right flanking — float (demoted, ~y=183)
+            floatButton.position(orbitalPosition(for: 20))
 
-            // Lower-left — speed tortoise/rabbit pair
-            speedPairButton.position(orbitalPosition(for: 150))
+            // Lower-left — speed tortoise/rabbit pair (~y=262)
+            speedPairButton.position(orbitalPosition(for: 135))
 
-            // Lower-right — font segmented pair
-            fontPairButton.position(orbitalPosition(for: 42))
+            // Lower-right — font segmented pair (~y=262)
+            fontPairButton.position(orbitalPosition(for: 45))
 
-            // Bottom — transport cluster with ember play hero
+            // Bottom — transport cluster with ember play hero (~y=294)
             transportCluster.position(bottomControlStackPosition)
         }
     }
