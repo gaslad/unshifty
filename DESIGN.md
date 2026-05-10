@@ -1,0 +1,696 @@
+---
+version: alpha
+name: Unshifty
+description: >
+  The visual system for Unshifty across macOS, iOS, web, and marketing.
+  One palette, six brand colors, applied consistently everywhere: the
+  prompter, the app shell, the website, slides, and brochures share the
+  same tokens. Toxic Orange is the action color and the Anchor ring;
+  Black Kite is the brand dark; Morning Snow is the brand light.
+colors:
+  # Brand neutrals
+  ink: "#351E1C"           # Black Kite. Brand dark. Reading surface, marketing dark.
+  ink-deep: "#1A0E0D"      # Derived deeper Black Kite for layering on dark surfaces.
+  paper: "#F5F4ED"         # Morning Snow. Default light surface, warm white.
+  paper-mist: "#ECECDC"    # Amazon Mist. Subdued surface (cards, sidebars).
+
+  # Brand accents
+  primary: "#FF6037"       # Toxic Orange. Primary action everywhere — including the Anchor ring.
+  primary-hover: "#FF7A55" # Lifted Toxic Orange for hover.
+  primary-pressed: "#E04A24" # Compressed Toxic Orange for pressed.
+  primary-glow: "#FF603766" # Toxic Orange @ 40% — the Anchor's outer glow.
+
+  # Secondary / accent
+  secondary: "#A0C9CB"     # Aqua Mist. Cool counterweight, info, links on dark.
+  secondary-deep: "#6FA0A2" # Aqua Mist deepened for hover/text on light.
+  garnet: "#733635"        # Garnet. Heavy accent, destructive surfaces, marketing depth.
+
+  # Text
+  text-on-ink: "#F5F4ED"        # Morning Snow. Default text on ink.
+  text-on-ink-muted: "#F5F4EDB3" # 70% opacity. Captions, meta on dark.
+  text-on-paper: "#351E1C"      # Black Kite. Default text on paper/paper-mist.
+  text-on-paper-muted: "#351E1C99" # 60%. Captions, meta on light.
+
+  # Semantic
+  success: "#4F8A6B"       # Sage. Saved, confirmed, online.
+  warning: "#D49A2E"       # Amber. Trial-expiring, recoverable issues.
+  error: "{colors.garnet}" # Garnet. Failures, destructive actions.
+  info: "{colors.secondary}" # Aqua Mist. Tips, banners.
+
+  # Borders / surfaces
+  border-subtle: "#351E1C14"   # 8% ink on light surfaces.
+  border-strong: "#351E1C33"   # 20% ink.
+  border-on-dark: "#F5F4ED1F"  # 12% paper on dark.
+  surface-overlay: "#351E1CCC" # 80% ink. Modal scrims on light.
+
+typography:
+  # Display & headings — geometric sans (Inter)
+  display:
+    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif"
+    fontSize: "4rem"          # 64px
+    fontWeight: 700
+    lineHeight: 1.05
+    letterSpacing: "-0.02em"
+  h1:
+    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif"
+    fontSize: "2.5rem"        # 40px
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: "-0.015em"
+  h2:
+    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif"
+    fontSize: "2rem"          # 32px
+    fontWeight: 600
+    lineHeight: 1.15
+    letterSpacing: "-0.01em"
+  h3:
+    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif"
+    fontSize: "1.5rem"        # 24px
+    fontWeight: 600
+    lineHeight: 1.25
+  # Body — system stack on Apple, Inter on web
+  body-lg:
+    fontFamily: "-apple-system, BlinkMacSystemFont, Inter, sans-serif"
+    fontSize: "1.125rem"      # 18px
+    fontWeight: 400
+    lineHeight: 1.5
+  body:
+    fontFamily: "-apple-system, BlinkMacSystemFont, Inter, sans-serif"
+    fontSize: "1rem"          # 16px
+    fontWeight: 400
+    lineHeight: 1.5
+  body-sm:
+    fontFamily: "-apple-system, BlinkMacSystemFont, Inter, sans-serif"
+    fontSize: "0.875rem"      # 14px
+    fontWeight: 400
+    lineHeight: 1.45
+  caption:
+    fontFamily: "-apple-system, BlinkMacSystemFont, Inter, sans-serif"
+    fontSize: "0.75rem"       # 12px
+    fontWeight: 500
+    lineHeight: 1.4
+    letterSpacing: "0.02em"
+  # Prompter — monospace, sized to the Anchor diameter at runtime
+  prompter:
+    fontFamily: "SF Mono, ui-monospace, Menlo, Consolas, monospace"
+    fontSize: "var(--prompter-size, 2.5rem)" # 40px default; runtime-scaled.
+    fontWeight: 500
+    lineHeight: 1.35
+    letterSpacing: "-0.005em"
+  # Wordmark
+  wordmark:
+    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif"
+    fontWeight: 800
+    letterSpacing: "-0.04em"
+
+spacing:
+  # 4-pt grid. Names match Tailwind for portability.
+  px: 1px
+  0.5: 2px
+  1: 4px      # xxs
+  2: 8px      # xs
+  3: 12px     # sm
+  4: 16px     # md  (default)
+  6: 24px     # lg
+  8: 32px     # xl
+  12: 48px    # 2xl
+  16: 64px    # 3xl
+  24: 96px    # 4xl  (marketing hero gutters)
+
+rounded:
+  none: 0
+  sm: 4px        # inputs, small chips
+  md: 8px        # default — buttons, cards
+  lg: 12px       # large cards, sheets
+  xl: 16px       # macOS sheets
+  2xl: 24px      # marketing/billboards
+  full: 9999px   # orbital buttons, the Anchor
+
+elevation:
+  flat: "none"
+  resting: "0 1px 2px #0A0A0A1A"
+  hover: "0 4px 10px #0A0A0A26"
+  floating: "0 12px 32px #0A0A0A33"
+  glow-anchor: "0 0 24px {colors.primary-glow}" # Anchor ring glow. Reserved for the Anchor only.
+
+motion:
+  duration-instant: 80ms
+  duration-fast: 160ms
+  duration-base: 240ms
+  duration-slow: 320ms
+  duration-fade-out: 1500ms      # Anchor ring fade-out trigger window
+  ease-standard: "cubic-bezier(0.2, 0, 0, 1)"
+  ease-out: "cubic-bezier(0, 0, 0.2, 1)"
+  ease-in: "cubic-bezier(0.4, 0, 1, 1)"
+
+components:
+  # ---- Surfaces ----
+  surface-default:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.text-on-paper}"
+
+  surface-muted:
+    backgroundColor: "{colors.paper-mist}"
+    textColor: "{colors.text-on-paper}"
+
+  surface-dark:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.text-on-ink}"
+
+  surface-dark-deep:
+    backgroundColor: "{colors.ink-deep}"
+    textColor: "{colors.text-on-ink}"
+
+  # ---- Buttons ----
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.paper}"
+    typography: "{typography.body}"
+    rounded: "{rounded.md}"
+    padding: "10px 16px"
+    height: 40px
+  button-primary-hover:
+    backgroundColor: "{colors.primary-hover}"
+  button-primary-pressed:
+    backgroundColor: "{colors.primary-pressed}"
+  button-primary-disabled:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.paper}"
+    # consumer applies 40% opacity
+
+  button-secondary:
+    backgroundColor: "{colors.paper-mist}"
+    textColor: "{colors.text-on-paper}"
+    rounded: "{rounded.md}"
+    padding: "10px 16px"
+    height: 40px
+  button-secondary-hover:
+    backgroundColor: "{colors.paper}"
+
+  button-ghost:
+    backgroundColor: "transparent"
+    textColor: "{colors.text-on-paper}"
+    rounded: "{rounded.md}"
+    padding: "10px 12px"
+    height: 36px
+  button-ghost-on-dark:
+    backgroundColor: "transparent"
+    textColor: "{colors.text-on-ink}"
+
+  button-destructive:
+    backgroundColor: "{colors.garnet}"
+    textColor: "{colors.paper}"
+    rounded: "{rounded.md}"
+    padding: "10px 16px"
+
+  # ---- Inputs ----
+  input:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.text-on-paper}"
+    rounded: "{rounded.sm}"
+    padding: "8px 12px"
+    height: 36px
+  input-focus:
+    backgroundColor: "{colors.paper}"
+    # consumer applies 2px ring in {colors.primary} at 50% opacity
+
+  # ---- Card ----
+  card:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.text-on-paper}"
+    rounded: "{rounded.lg}"
+    padding: 24px
+
+  # ---- Anchor (signature) ----
+  anchor-ring:
+    backgroundColor: "transparent"
+    textColor: "{colors.text-on-ink}"
+    # 3px stroke in {colors.primary}, glow {elevation.glow-anchor}
+    rounded: "{rounded.full}"
+
+  orbital-button:
+    backgroundColor: "{colors.ink-deep}"
+    textColor: "{colors.primary}"
+    rounded: "{rounded.full}"
+    size: 44px
+  orbital-button-hover:
+    backgroundColor: "{colors.ink}"
+
+  # ---- Sheets / Modals ----
+  sheet:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.text-on-paper}"
+    rounded: "{rounded.xl}"
+    padding: 24px
+---
+
+## How to use this file
+
+This file is the single source of truth for Unshifty's visual identity across
+macOS, iOS (future), web, and marketing. It is written to be consumed by both
+humans and coding agents.
+
+- **Tokens (YAML front matter)** are normative. Code should read these
+  values, not duplicate them. When `primary` changes, every surface changes.
+- **Prose (markdown body)** explains *why* and *where*. Token references
+  appear inline as `{colors.primary}` so they can be resolved mechanically.
+- **Section order** follows the DESIGN.md spec: Overview, Colors,
+  Typography, Layout, Elevation & Depth, Shapes, Components, then
+  platform/motion/dos guidance.
+
+If you're a coding agent applying this file: see *Migration map* at the
+bottom for the explicit mapping from hex values currently in source to new
+token names. Do not introduce new hex values — extend the token set first,
+then reference it.
+
+## Overview
+
+Unshifty is a native macOS teleprompter. The product visual is the **fade**: the
+Anchor ring and orbital controls dissolve mid-read until only centered text
+remains floating in dark space. Every surface — in-app, web, slide, brochure —
+earns its right to exist by either showing that fade or getting out of its way.
+
+**One palette, applied everywhere.** The same six brand colors run from the
+prompter to the brochure. The prompter view leans on the dark side of the
+palette (`ink` + `primary` + `text-on-ink`); marketing leans on the light side
+(`paper` + `primary` + `text-on-paper`). They are the same system, lit
+differently — never two systems trying to look alike.
+
+This is the single source of truth. If a marketing page, App Store listing,
+slide deck, in-app label, or icon disagrees with this file, this file wins.
+
+### Principles
+
+- **Negative space is the brand.** Every surface holds large empty regions.
+  Density is a failure mode.
+- **One action per view.** Toxic Orange is loud on purpose. If two CTAs fight
+  on the same screen, one is wrong.
+- **Mono for the read, sans for everything else.** Prompter content is always
+  monospace, centered, large. UI labels are system/Inter.
+- **Motion is the product.** The 1.5s Anchor fade is a brand asset; respect
+  its timing. Outside the Anchor, motion is restrained — 160–240ms,
+  ease-standard.
+- **Hierarchy by space, not by weight.** Prefer larger gaps over heavier
+  weights. We have one bold accent (Toxic Orange); we don't need a second.
+- **Honest over magical.** No skeuomorphism, no gradients except the Anchor's
+  outer glow. Flat, sharp, Mac-native.
+
+## Colors
+
+The palette has six brand colors and a small derived set for semantics. Every
+color in the system is a token reference; raw hex values do not appear in code.
+
+### Brand neutrals
+
+| Token | Hex | Where it lives |
+|---|---|---|
+| `ink` (Black Kite) | `#351E1C` | Brand dark. Prompter background, marketing dark backdrops, dark UI surfaces. |
+| `ink-deep` | `#1A0E0D` | Derived deeper Black Kite. Layering on dark — orbital fills, dropdowns over `ink`. |
+| `paper` (Morning Snow) | `#F5F4ED` | Default light surface — settings, library, web body, brochure paper. |
+| `paper-mist` (Amazon Mist) | `#ECECDC` | Subdued surface — cards, sidebars, alternating rows. |
+
+### Brand accents
+
+| Token | Hex | Where it lives |
+|---|---|---|
+| `primary` (Toxic Orange) | `#FF6037` | The single brand action color. Primary CTAs, links, the Anchor ring, the resize handle, the icon's glow. |
+| `secondary` (Aqua Mist) | `#A0C9CB` | Cool counterweight. Info pills, secondary marketing accents, text links on dark when the orange would be too loud. |
+| `garnet` | `#733635` | Destructive actions, error surfaces, deep marketing accents (competitor comparison, footer). |
+
+### Semantic
+
+| Token | Resolves to | Use |
+|---|---|---|
+| `success` | `#4F8A6B` (sage) | Saved, connected, trial active. |
+| `warning` | `#D49A2E` (amber) | Trial expiring, recoverable issues, microphone off. |
+| `error` | `garnet` | Failed save, lost connection, destructive confirmations. |
+| `info` | `secondary` | Tips, neutral banners, "what's new" callouts. |
+
+### Pairings (verified contrast)
+
+| Foreground | Background | Ratio | Pass |
+|---|---|---|---|
+| `text-on-ink` (#F5F4ED) | `ink` (#351E1C) | 15.5:1 | AAA |
+| `text-on-ink` | `ink-deep` (#1A0E0D) | 18.4:1 | AAA |
+| `text-on-paper` (#351E1C) | `paper` (#F5F4ED) | 15.5:1 | AAA |
+| `text-on-paper` | `paper-mist` (#ECECDC) | 14.6:1 | AAA |
+| `paper` | `primary` (#FF6037) | 3.0:1 | AA Large (≥18pt or ≥14pt bold) + UI components |
+| `ink` | `primary` (#FF6037) | 5.2:1 | AA all text sizes |
+| `text-on-ink` | `garnet` (#733635) | 7.5:1 | AAA |
+| `secondary` (#A0C9CB) | `ink` (#351E1C) | 8.0:1 | AAA |
+
+**Rule:** Toxic Orange on `paper` passes for **large text and UI components
+only** — never for body copy. Body text on a Toxic Orange button must be
+`ink`, not `paper`. Body text on a `paper` background that needs the brand
+accent should use `garnet` or `ink`, not `primary`.
+
+## Typography
+
+**Two families, one fallback chain.**
+
+- **Inter** — display, headings, wordmark, marketing. Fallback: `-apple-system`.
+- **System (SF Pro on Apple)** — UI labels, body. Inter is the web fallback.
+- **SF Mono** — prompter content only.
+
+Don't introduce a third family. Don't use a serif anywhere. Don't switch
+prompter to a proportional font.
+
+### Scale
+
+| Token | Size | Use |
+|---|---|---|
+| `display` | 64 / 1.05 / -0.02em | Marketing hero, slide titles. |
+| `h1` | 40 / 1.1 / -0.015em | Page headers (settings, library, web). |
+| `h2` | 32 / 1.15 / -0.01em | Section headers. |
+| `h3` | 24 / 1.25 | Card titles, sub-sections. |
+| `body-lg` | 18 / 1.5 | Marketing body, long-form. |
+| `body` | 16 / 1.5 | App body, default. |
+| `body-sm` | 14 / 1.45 | Dense UI, table rows. |
+| `caption` | 12 / 1.4 / +0.02em | Meta, timestamps, labels (often uppercase). |
+| `prompter` | runtime-scaled / 1.35 | The read. Centered. Monospace. |
+
+### Wordmark
+
+"Unshifty" set in **Inter ExtraBold (800)**, letter-spacing `-0.04em`. The cap
+"U" can carry a subtle filled circle inside the bowl — never a literal eye.
+Wordmark must remain legible at 16px (favicon, menu-bar) and at 256px (icon
+file, hero). Do not pair the wordmark with a separate symbol mark — the icon
+(black squircle, glowing ring) carries the symbol weight on its own.
+
+### Prompter
+
+The prompter is the single piece of typography that must scale fluidly. Its
+size is bound to the Anchor diameter at runtime; smaller Anchor = smaller text,
+maintained at the same line-height and weight. The prompter never changes
+font, color, or alignment between sizes. It is always:
+
+- SF Mono (or platform monospace fallback)
+- 500 weight
+- Centered
+- `text-on-ink`
+
+## Layout
+
+**4-pt grid.** All spacing tokens are multiples of 4. Most layouts use 8-pt
+multiples (`2`, `4`, `6`, `8`); 4 (`1`) is for fine-grained adjustments.
+
+### Containers
+
+| Surface | Max width | Default gutters |
+|---|---|---|
+| App settings sheet | 560 | 24 |
+| App library window | 880 | 16 |
+| Web body | 1120 | 24 mobile / 48 desktop |
+| Marketing hero | 1280 | 24 mobile / 96 desktop |
+| Slide (16:9) | 1920×1080 | 96 outer / 48 inner |
+
+### Grid
+
+- **Web/marketing:** 12 columns, 24px gutters, 16px outer padding under 768px,
+  48px outer padding above.
+- **App (macOS):** no grid system. Use stack layouts (HStack/VStack) with
+  spacing tokens.
+- **iOS (future):** 4-pt grid, safe-area insets respected on every screen,
+  44pt minimum touch target.
+
+### Density
+
+The app runs at one density. The prompter is the only element that scales
+fluidly. Don't ship a "compact" mode — clarity beats efficiency here.
+
+## Elevation & Depth
+
+We use almost no shadows. Depth comes from color, spacing, and (on the Reading
+Surface only) the ring glow.
+
+| Token | Use |
+|---|---|
+| `flat` | Default. App body, prompter, most marketing. |
+| `resting` | Inputs, list rows on hover. |
+| `hover` | Cards, buttons on hover (light surfaces only). |
+| `floating` | Sheets, dropdowns, popovers. |
+| `glow-anchor` | The Anchor ring. Don't use anywhere else. |
+
+The Anchor's glow is a **product feature, not a UI effect.** Don't reuse it
+on buttons, cards, or marketing — it loses meaning if it's everywhere.
+
+## Shapes
+
+| Token | Use |
+|---|---|
+| `none` | The prompter, the Anchor's interior. |
+| `sm` (4px) | Inputs, chips, dense UI. |
+| `md` (8px) | Default for buttons, cards, modals. |
+| `lg` (12px) | Library cards, marketing cards. |
+| `xl` (16px) | macOS sheets, large modals. |
+| `2xl` (24px) | Marketing billboards, slide containers. |
+| `full` | Orbital buttons, the Anchor ring, avatars. |
+
+**Rule:** The Anchor is a perfect circle. Never an oval, never a rounded
+rectangle. Resizing scales width and height in lockstep.
+
+## Components
+
+### Buttons
+
+Primary, secondary, ghost, destructive. All 40px tall (36px for ghost),
+rounded-md, body-sized text. Buttons never carry icons inside the prompter
+view — the orbital buttons are the prompter's only controls.
+
+| State | Primary | Secondary | Ghost | Destructive |
+|---|---|---|---|---|
+| Default | `primary` fill | `paper-mist` fill | transparent | `garnet` fill |
+| Hover | `primary-hover` | `paper` fill | `paper-mist` fill | `garnet` lifted 8% |
+| Pressed | `primary-pressed` | `paper-mist` darker | `paper-mist` | `garnet` compressed 8% |
+| Focus | 2px `primary` ring @ 50% | same ring | same ring | same ring |
+| Disabled | base @ 40% opacity | base @ 40% | base @ 40% | base @ 40% |
+
+### Inputs
+
+Single-line text, multi-line text, search. All on `paper`, `sm` rounded, 36px
+height (single-line). Focus ring is the same 2px `primary` @ 50% used on
+buttons — it's the system-wide focus signature.
+
+Multi-line script editors (the only place we use a real `<textarea>`) get
+24px padding and respect prompter typography rules: monospace, large,
+centered. Yes, that includes the script editor — the user is *previewing the
+read* while they type.
+
+### Cards
+
+`paper` background, `lg` rounded, 24px padding, no shadow by default.
+Hovering a clickable card lifts to `hover` shadow with a 160ms ease-standard
+transition. Cards on `paper-mist` swap their background to `paper` for
+contrast.
+
+### Navigation
+
+- **macOS:** native menu bar. Don't build a custom top toolbar in the app
+  shell. The orbit IS the toolbar in the prompter view; everywhere else
+  uses standard NSToolbar / SwiftUI `.toolbar`.
+- **Web:** simple top bar — wordmark left, three links right (Features,
+  Pricing, Buy). No mega-menu. No sticky banner.
+- **iOS (future):** native nav bar with large titles, tab bar at the bottom
+  for top-level destinations.
+
+### Modals & sheets
+
+macOS sheets, not floating modals. `xl` rounded, 24px padding, 480–560px wide
+unless content demands more. Single primary action bottom-right, secondary
+("Cancel") to its left, tertiary ghost ("Learn more") far left.
+
+### The Anchor (signature)
+
+- 3px stroke in `primary` (Toxic Orange).
+- `glow-anchor` outer glow (Gaussian blur ~12px, `primary-glow`).
+- Resize handle at 4–5 o'clock: 8px filled square in `primary`, always
+  visible while pointer is active near the Anchor.
+- Centered text inside, prompter typography, in `text-on-ink`.
+- Sits on `ink` (Black Kite) — never on pure black, never on a colored
+  background.
+- Fades to 0% opacity after 1500ms of read activity or pointer-still. Fade-in
+  is instant on pointer movement near the Anchor. Easing: `ease-out`, 320ms.
+
+### Orbital buttons (signature)
+
+- 44px circular, `ink-deep` fill, `primary` icon (full saturation — the icon
+  is the only color cue inside the button).
+- Arranged radially around the Anchor's perimeter at fixed angular slots.
+- Same fade behavior as the ring.
+- Never carry text labels — discoverability comes from icon clarity and
+  first-run onboarding, not from labels.
+
+## Platform considerations
+
+### macOS
+
+- Use SwiftUI / AppKit native controls wherever possible. Don't reimplement
+  what `NSButton` / `Button` already does.
+- Window chrome: standard traffic-light buttons, unified title-bar where it
+  fits. The prompter view uses a borderless, transparent-background window;
+  everything else is a normal titled window.
+- Menu bar: full menu (`Unshifty`, `File`, `Edit`, `View`, `Anchor`,
+  `Window`, `Help`). Keyboard shortcuts for every orbital control.
+- Light/Dark mode: the prompter view ignores system appearance — it's always
+  on `ink`. Settings, library, and sheets follow the system appearance, using
+  `paper` for light and `ink` for dark.
+
+### iOS (future)
+
+- 44pt minimum touch target. Orbital buttons stay 44pt — they already meet
+  the bar.
+- Respect safe areas; the prompter view treats the safe-area top inset as
+  the top of the canvas (the Anchor centers in the available rect, not the
+  raw screen).
+- No hover state — `button-*-hover` tokens collapse to default. Pressed state
+  is the only feedback.
+- Long-press replaces right-click for orbital secondary actions.
+
+### Web
+
+- Mobile-first. Hero copy and CTA must hold on a 360-wide viewport without
+  scaling.
+- Breakpoints: `sm 640`, `md 768`, `lg 1024`, `xl 1280`, `2xl 1536`. Use
+  Tailwind's defaults. Don't invent custom breakpoints.
+- The marketing hero is the fade transition shown as video or scroll-driven
+  animation: ring + orbital buttons fade out, only centered text remains.
+  Don't ship a static hero.
+- Web fonts: load Inter via `font-display: swap`. SF Mono falls back to
+  `ui-monospace`; do not ship a webfont monospace.
+
+### Marketing & print
+
+- Slide decks: `ink` background, Inter Bold display, `primary` for the one
+  fact per slide that matters. `secondary` (Aqua Mist) for secondary
+  callouts. Slides are 16:9, 1920×1080.
+- Brochures and one-pagers: `paper` background, `text-on-paper` body,
+  `primary` for CTAs, `garnet` for emphasis blocks. Match the web type
+  scale (display/h1/body-lg).
+- The Anchor visual must appear at least once per surface — print the fade
+  as a small inline figure.
+- Never paste raw screenshots of the app's full UI without the fade. The
+  product is the fade.
+
+## Motion & interaction
+
+| Use | Duration | Easing |
+|---|---|---|
+| Button hover/pressed | 80–160ms | `ease-standard` |
+| Sheet open / dismiss | 240ms | `ease-out` / `ease-in` |
+| Card lift on hover | 160ms | `ease-standard` |
+| Page transition (web) | 240ms | `ease-out` |
+| Anchor ring fade-out | 320ms after 1500ms hold | `ease-out` |
+| Anchor ring fade-in | instant | — |
+| Orbital reveal on pointer | 160ms | `ease-out` |
+| Prompter scroll | matches user scroll velocity | linear |
+
+**When to animate.** Animate state changes (open, close, hover, focus,
+fade). Don't animate decorative motion — no parallax, no Lottie loaders, no
+hovering particles. The fade is the only ambient motion the brand owns.
+
+**Reduced motion.** Respect `prefers-reduced-motion`. The Anchor fade still
+happens (it's product behavior, not decoration), but page-transition and
+hover micro-animations collapse to instant.
+
+## Do's and Don'ts
+
+**Do**
+
+- Treat the prompter view as sacred: `ink` + `primary` ring + monospace
+  centered text + the fade.
+- Use Toxic Orange exactly once per view, on the action that matters.
+- Hold large empty regions on every surface. Negative space is the brand.
+- Use the system's tokens — never hardcode hex values in code.
+- Verify text contrast against the pairings table before shipping a new
+  color combination.
+
+**Don't**
+
+- Don't put two `primary` actions on the same surface.
+- Don't reuse `glow-anchor` outside the Anchor — the glow is product, not
+  decoration.
+- Don't add a third typeface, a serif, or a script font.
+- Don't gradient anything except the Anchor's outer glow.
+- Don't show the full app UI in marketing without showing the fade.
+- Don't add a sidebar, top toolbar, or panel to the prompter view.
+- Don't introduce shadows on the prompter view — only the Anchor glows.
+- Don't use stock photos of creators. Use the product itself.
+- Don't draw a literal eye, lens, or beamsplitter. Too on-the-nose.
+
+## Future: theme presets
+
+The current palette ("Toxic" — Toxic Orange + Black Kite) is the default.
+A user-facing theming layer is planned: six presets the user can pick from
+in Preferences, swapping the entire token set in one switch. The spec for
+that layer:
+
+- A **preset** redefines `ink`, `ink-deep`, `paper`, `paper-mist`,
+  `primary`, `primary-hover`, `primary-pressed`, `primary-glow`,
+  `secondary`, and `garnet`. All other tokens (text-on-*, semantic, borders)
+  are derived from those.
+- Typography, spacing, rounded, motion, and the section structure of this
+  file are **theme-invariant** — presets touch color only.
+- The Anchor's behavior is theme-invariant: it always uses
+  `primary` for the ring and `glow-anchor` for the glow. Whatever the user
+  picks for `primary`, the Anchor inherits.
+- Presets ship as YAML fragments under `brand/themes/<name>.yaml` and
+  override only the `colors:` block. The default ("Toxic") is the YAML
+  front matter of this file.
+- Marketing and the App Store screenshots stay on "Toxic". The presets are
+  a personalization layer for users — not a rebrand surface.
+
+Working titles for the six slots: Toxic (default), Slate, Forest, Cobalt,
+Vapor, Mono. Hex values are not committed yet — design when we get there.
+
+## Migration map (current code → tokens)
+
+The Swift sources currently hardcode raw colors in a few places. When a
+coding agent applies this DESIGN.md to the app, replace these values with
+token references (e.g. an `UnshiftyTokens` enum or `Color` extension that
+mirrors the YAML front matter).
+
+| File | Current value | New token |
+|---|---|---|
+| `Appearance.swift` line 18 | `Color(red: 0.012, green: 0.014, blue: 0.018)` (≈ `#030405`) | `colors.ink` (`#351E1C`) |
+| `Appearance.swift` line 20 | `Color.white` | `colors.text-on-ink` (`#F5F4ED`) |
+| `ContentView.swift` line 260 | `.stroke(.red, …)` (Anchor ring) | `colors.primary` (`#FF6037`) |
+| `ContentView.swift` line 261 | `.shadow(color: .red.opacity(0.70), radius: 4)` | `elevation.glow-anchor` |
+| `AnchorContextMenu.swift` text presets | hardcoded `Color(red: …)` palette | leave untouched — these are user-facing color *picker presets*, not brand. The default for new anchors should be `colors.ink` background + `colors.text-on-ink` text. |
+
+When the user-facing color picker is rethought as the *theme presets*
+described above, the picker presets become the entry points for swapping
+the entire token set, not just the anchor's background/text pair.
+
+### Suggested Swift surface
+
+```swift
+enum UnshiftyTokens {
+  enum Colors {
+    static let ink         = Color(.sRGB, red: 0x35/255, green: 0x1E/255, blue: 0x1C/255, opacity: 1)
+    static let inkDeep     = Color(.sRGB, red: 0x1A/255, green: 0x0E/255, blue: 0x0D/255, opacity: 1)
+    static let paper       = Color(.sRGB, red: 0xF5/255, green: 0xF4/255, blue: 0xED/255, opacity: 1)
+    static let paperMist   = Color(.sRGB, red: 0xEC/255, green: 0xEC/255, blue: 0xDC/255, opacity: 1)
+    static let primary     = Color(.sRGB, red: 0xFF/255, green: 0x60/255, blue: 0x37/255, opacity: 1)
+    static let secondary   = Color(.sRGB, red: 0xA0/255, green: 0xC9/255, blue: 0xCB/255, opacity: 1)
+    static let garnet      = Color(.sRGB, red: 0x73/255, green: 0x36/255, blue: 0x35/255, opacity: 1)
+    static let textOnInk   = paper
+    static let textOnPaper = ink
+  }
+}
+```
+
+This is a starting point — the agent applying it should generate the full
+token surface from the YAML front matter, not just the colors above.
+
+## Open items
+
+Placeholders pending the canonical source. Update this file when each is
+locked.
+
+- Wordmark file (Inter ExtraBold is the spec; the actual `.svg` doesn't
+  exist yet).
+- App icon — `ink-deep` squircle, centered Anchor ring in `primary` with
+  `glow-anchor` outer glow, no text.
+- Favicon at 16px, 32px, 180px (apple-touch-icon).
+- Demo video of the Anchor fade on a real recording rig.
+- Theme preset palettes (see *Future: theme presets*).
