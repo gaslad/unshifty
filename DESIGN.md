@@ -656,15 +656,17 @@ Theme presets may remap the authored color tokens to create distinct visual
 moods, but each preset still uses the same token roles. `toxic_dark` is the
 reference-image palette: Burgundy Brown (`#3C0016`) as `ink`, bright reference
 red (`#FF2A27`) as `primary`, and red-tinted support tokens derived from that
-pair. The remaining presets still use the original Black Kite / Morning Snow
-foundation until they are refreshed one at a time.
+pair. `cobalt_dark` now displays as **Tokyo Night** and uses the Bright Red Plus
+reference palette: dark burgundy `ink` with `#F92424` as `primary`. The
+remaining presets still use the original Black Kite / Morning Snow foundation
+until they are refreshed one at a time.
 
 | Preset | mood | primary | secondary | prompter text |
 |---|---|---|---|---|
 | `toxic_dark` (default) | dark | `#FF2A27` bright reference red | `#FF6B61` coral red | **`primary`** (#FF2A27, AA 4.66:1) |
 | `toxic_light` | light | `#FF6037` Toxic Orange | `#A0C9CB` Aqua Mist | `text-on-ink` (paper) |
 | `forest_dark` | dark | `#469FA4` Aqua deep | `#A0C9CB` Aqua Mist | `text-on-ink` (paper) |
-| `cobalt_dark` | dark | `#D27A79` Garnet light | `#A0C9CB` Aqua Mist | `text-on-ink` (paper) |
+| `cobalt_dark` / Tokyo Night | dark | `#F92424` Bright Red Plus | `#FF6257` coral red | **`primary`** (#F92424, AA 4.54:1) |
 | `vapor_light` | light | `#469FA4` Aqua deep | `#A0C9CB` Aqua Mist | `text-on-paper` (ink) |
 | `mono_light` | light | `#D27A79` Garnet light | `#ECECDC` Amazon Mist | `text-on-paper` (ink) |
 
@@ -673,11 +675,13 @@ Derived per-preset (computed, not authored): `ink-deep` is a deeper form of
 `primary`; `primary-pressed` is a compressed `primary`; `primary-glow` =
 `primary` @ 40% opacity (hex suffix `66`).
 
-**Toxic Dark prompter text**: `toxic_dark` renders prompter text in bright
+**Reference-red prompter text**: `toxic_dark` renders prompter text in bright
 reference red (`#FF2A27`) on Burgundy Brown (`#3C0016`) — WCAG AA at 4.66:1.
-This deliberately falls short of AAA (7:1) to preserve the reference image's
-low-light red-on-burgundy character. `ThemeTests.swift` applies a relaxed ≥4.5
-floor for this pairing only; all other presets hold ≥7:1.
+Tokyo Night renders Bright Red Plus (`#F92424`) on dark burgundy (`#330414`) —
+WCAG AA at 4.54:1. These deliberately fall short of AAA (7:1) to preserve the
+reference images' low-light red-on-burgundy character. `ThemeTests.swift`
+applies a relaxed ≥4.5 floor for these reference-red pairings only; all other
+presets hold ≥7:1.
 
 ### Contrast (verified for every preset)
 

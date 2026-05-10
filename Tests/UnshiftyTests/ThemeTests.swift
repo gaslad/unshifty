@@ -111,6 +111,21 @@ final class ThemeTests: XCTestCase {
         assertSameRGBA(preset.garnet, hex("7A0820"), "toxic_dark garnet")
     }
 
+    func testCobaltDarkDisplaysAsTokyoNightAndUsesReferencePalette() {
+        let preset = ThemePresets.cobaltDark
+        XCTAssertEqual(preset.displayName, "Tokyo Night")
+        assertSameRGBA(preset.ink, hex("330414"), "cobalt_dark ink")
+        assertSameRGBA(preset.inkDeep, hex("1F000C"), "cobalt_dark ink-deep")
+        assertSameRGBA(preset.paper, hex("FFF1EF"), "cobalt_dark paper")
+        assertSameRGBA(preset.paperMist, hex("FFDAD6"), "cobalt_dark paper-mist")
+        assertSameRGBA(preset.primary, hex("F92424"), "cobalt_dark primary")
+        assertSameRGBA(preset.primaryHover, hex("FF423A"), "cobalt_dark primary-hover")
+        assertSameRGBA(preset.primaryPressed, hex("D7191D"), "cobalt_dark primary-pressed")
+        assertSameRGBA(preset.primaryGlow, hex("F9242466"), "cobalt_dark primary-glow")
+        assertSameRGBA(preset.secondary, hex("FF6257"), "cobalt_dark secondary")
+        assertSameRGBA(preset.garnet, hex("7A0820"), "cobalt_dark garnet")
+    }
+
     // MARK: 3. Contrast — every preset must clear the pairings table.
     //
     // Practical thresholds (see DESIGN.md "Pairings (verified contrast)"). The
@@ -162,11 +177,12 @@ final class ThemeTests: XCTestCase {
     }
 
     func testContrast_promptTextVsPromptBackground() {
-        // toxic_dark uses reference red as prompter text — AA (≥4.5) intentional for
-        // night-mode readability. All other presets use paper-on-ink or ink-on-paper (≥7).
+        // toxic_dark and Tokyo Night use reference red as prompter text — AA
+        // (≥4.5) intentional for night-mode readability. All other presets use
+        // paper-on-ink or ink-on-paper (≥7).
         for preset in Theme.allPresets {
             let r = contrastRatio(preset.promptText, preset.promptBackground)
-            let threshold: Double = preset.id == .toxicDark ? 4.5 : 7.0
+            let threshold: Double = [.toxicDark, .cobaltDark].contains(preset.id) ? 4.5 : 7.0
             XCTAssertGreaterThanOrEqual(r, threshold,
                 "\(preset.id.rawValue): promptText vs promptBackground = \(r) (need ≥\(threshold))")
         }

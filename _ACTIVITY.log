@@ -78,3 +78,4 @@
 2026-05-10T18:34 | codex | unshifty | cleared stale next task; repo now waits for a fresh brief
 2026-05-10T19:45 | codex | unshifty-app | completed conservative repo hygiene pass, rebuilt AGENTS.md, clarified design/viewport standards, and reran swift test
 2026-05-10T20:37 | codex | unshifty-app | updated Toxic Dark to burgundy/red reference palette; ThemeTests + full swift test green
+2026-05-10T20:44 | codex | unshifty-app | renamed Cobalt Dark display label to Tokyo Night and applied Bright Red Plus reference palette; tests green

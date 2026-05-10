@@ -87,20 +87,20 @@ enum ThemePresets {
 
     static let cobaltDark = Theme(
         id: .cobaltDark,
-        displayName: "Cobalt Dark",
+        displayName: "Tokyo Night",
         mood: .dark,
-        ink: hex("351E1C"),
-        inkDeep: hex("1A0E0D"),
-        paper: hex("F5F4ED"),
-        paperMist: hex("ECECDC"),
-        primary: hex("D27A79"),             // Garnet light — warm rose derived from garnet
-        primaryHover: hex("DA9190"),
-        primaryPressed: hex("C95F5E"),
-        primaryGlow: hex8("D27A7966"),
-        secondary: hex("A0C9CB"),
-        garnet: hex("733635"),
-        promptBackground: hex("351E1C"),    // ink
-        promptText: hex("F5F4ED")           // text-on-ink (= paper)
+        ink: hex("330414"),                 // Reference dark, lowered slightly for AA with Bright Red Plus
+        inkDeep: hex("1F000C"),
+        paper: hex("FFF1EF"),
+        paperMist: hex("FFDAD6"),
+        primary: hex("F92424"),             // Bright Red Plus
+        primaryHover: hex("FF423A"),
+        primaryPressed: hex("D7191D"),
+        primaryGlow: hex8("F9242466"),
+        secondary: hex("FF6257"),
+        garnet: hex("7A0820"),
+        promptBackground: hex("330414"),    // ink
+        promptText: hex("F92424")           // primary — Bright Red Plus on reference dark, AA (4.54:1) night-mode
     )
 
     static let vaporLight = Theme(

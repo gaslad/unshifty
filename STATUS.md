@@ -1,24 +1,24 @@
 # Status — Unshifty
 
-**Last updated:** 2026-05-10 20:37 AEST
-**Last session:** Updated the Toxic Dark theme palette from the provided burgundy/red reference image while leaving the other five theme palettes unchanged.
+**Last updated:** 2026-05-10 20:44 AEST
+**Last session:** Updated the former Cobalt Dark theme to display as Tokyo Night and use the Bright Red Plus reference palette while leaving the remaining themes unchanged.
 
 ## Current state
 - `main` contains the current pre-launch native macOS app architecture: SwiftPM executable, SwiftUI/AppKit UI, hand-mirrored theme presets, and local docs as the agent collaboration layer.
 - `AGENTS.md` now follows the canonical repo-agent structure and explicitly points design work to `DESIGN.md` as the source of truth.
-- `DESIGN.md` documents the current six preset system, including the corrected preset-color contract, the Toxic Dark reference-image palette, and the rule that raw color hexes live only in token definition surfaces.
+- `DESIGN.md` documents the current six preset system, including the corrected preset-color contract, the Toxic Dark and Tokyo Night reference-image palettes, and the rule that raw color hexes live only in token definition surfaces.
 - `docs/VIEWPORT_GEOMETRY.md` remains active as the Anchor geometry standard, not a stale handoff.
 - The old rename plan, completed Anchor chrome handoff, unused asset catalog, and unused script-library export helper were removed.
 
 ## Recently changed
-- Updated `brand/themes/toxic_dark.yaml` to use Burgundy Brown `#3C0016` as `ink`, bright reference red `#FF2A27` as `primary`, and red-tinted support colors.
-- Mirrored the Toxic Dark palette in `Sources/Unshifty/ThemePresets.swift` so app UI elements that consume the active theme use the new palette consistently.
-- Updated `DESIGN.md` to document Toxic Dark as the reference-image palette and clarify that remaining themes keep the old foundation until refreshed one at a time.
-- Added `ThemeTests.testToxicDarkUsesReferencePalette` to pin the new Toxic Dark token values and keep YAML/Swift parity guarded.
+- Updated `brand/themes/cobalt_dark.yaml` so the stable `cobalt_dark` preset displays as Tokyo Night, uses Bright Red Plus `#F92424` as `primary`, and uses dark burgundy `#330414` as `ink`.
+- Mirrored the Tokyo Night palette and display name in `Sources/Unshifty/ThemePresets.swift`.
+- Updated `DESIGN.md` to document Tokyo Night as the next reference-red palette while preserving the one-theme-at-a-time workflow.
+- Added `ThemeTests.testCobaltDarkDisplaysAsTokyoNightAndUsesReferencePalette` and allowed Tokyo Night's reference-red prompter pairing to use the same AA floor as Toxic Dark.
 
 ## Validation
-- `swift test --filter ThemeTests` passed: 29 tests, 0 failures.
-- `swift test` passed: 94 tests, 0 failures.
+- `swift test --filter ThemeTests` passed: 30 tests, 0 failures.
+- `swift test` passed: 95 tests, 0 failures.
 
 ## Known issues / blockers
 - No active blocker.

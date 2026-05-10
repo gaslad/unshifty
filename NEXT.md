@@ -7,7 +7,7 @@
 **Best-fit agent:** Claude Code or Codex — no implementation is pending; the next session should start from the next selected theme once it exists.
 
 ## Why
-Toxic Dark was updated from the provided burgundy/red reference image. The remaining palettes should be refreshed one at a time, and the next theme/reference has not been provided yet.
+Toxic Dark and Tokyo Night have been updated from their provided reference images. The remaining palettes should be refreshed one at a time, and the next theme/reference has not been provided yet.
 
 ## How to start
 - Read `AGENTS.md`, `STATUS.md`, `NEXT.md`, `DESIGN.md`, `brand/themes/<selected-theme>.yaml`, `Sources/Unshifty/ThemePresets.swift`, and `Tests/UnshiftyTests/ThemeTests.swift`.
