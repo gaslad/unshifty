@@ -2,16 +2,16 @@ name: forest_dark
 displayName: Forest Dark
 mood: dark
 colors:
-  ink: "#2C461F"
-  ink-deep: "#1B2D13"
-  paper: "#F4FFFC"
+  ink: "#013220"
+  ink-deep: "#001F14"
+  paper: "#F8FFFC"
   paper-mist: "#DDEDE9"
-  primary: "#95B1AD"
-  primary-hover: "#ABC8C4"
-  primary-pressed: "#7F9996"
-  primary-glow: "#95B1AD66"
-  secondary: "#9CB8B4"
-  garnet: "#1F3517"
+  primary: "#FF5E5B"
+  primary-hover: "#FF7772"
+  primary-pressed: "#E24745"
+  primary-glow: "#FF5E5B66"
+  secondary: "#FF8A84"
+  garnet: "#01402A"
 prompter:
   background: ink
-  text: primary           # Blue-gray on Irish Moss green — AA (4.58:1), reference match
+  text: primary           # Coral Red on Forest Night green — AA (4.74:1), reference match

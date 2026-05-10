@@ -113,16 +113,16 @@ final class ThemeTests: XCTestCase {
 
     func testForestDarkUsesReferencePalette() {
         let preset = ThemePresets.forestDark
-        assertSameRGBA(preset.ink, hex("2C461F"), "forest_dark ink")
-        assertSameRGBA(preset.inkDeep, hex("1B2D13"), "forest_dark ink-deep")
-        assertSameRGBA(preset.paper, hex("F4FFFC"), "forest_dark paper")
+        assertSameRGBA(preset.ink, hex("013220"), "forest_dark ink")
+        assertSameRGBA(preset.inkDeep, hex("001F14"), "forest_dark ink-deep")
+        assertSameRGBA(preset.paper, hex("F8FFFC"), "forest_dark paper")
         assertSameRGBA(preset.paperMist, hex("DDEDE9"), "forest_dark paper-mist")
-        assertSameRGBA(preset.primary, hex("95B1AD"), "forest_dark primary")
-        assertSameRGBA(preset.primaryHover, hex("ABC8C4"), "forest_dark primary-hover")
-        assertSameRGBA(preset.primaryPressed, hex("7F9996"), "forest_dark primary-pressed")
-        assertSameRGBA(preset.primaryGlow, hex("95B1AD66"), "forest_dark primary-glow")
-        assertSameRGBA(preset.secondary, hex("9CB8B4"), "forest_dark secondary")
-        assertSameRGBA(preset.garnet, hex("1F3517"), "forest_dark garnet")
+        assertSameRGBA(preset.primary, hex("FF5E5B"), "forest_dark primary")
+        assertSameRGBA(preset.primaryHover, hex("FF7772"), "forest_dark primary-hover")
+        assertSameRGBA(preset.primaryPressed, hex("E24745"), "forest_dark primary-pressed")
+        assertSameRGBA(preset.primaryGlow, hex("FF5E5B66"), "forest_dark primary-glow")
+        assertSameRGBA(preset.secondary, hex("FF8A84"), "forest_dark secondary")
+        assertSameRGBA(preset.garnet, hex("01402A"), "forest_dark garnet")
         assertSameRGBA(preset.promptBackground, preset.ink, "forest_dark prompt background")
         assertSameRGBA(preset.promptText, preset.primary, "forest_dark prompt text")
     }

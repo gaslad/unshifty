@@ -71,18 +71,18 @@ enum ThemePresets {
         id: .forestDark,
         displayName: "Forest Dark",
         mood: .dark,
-        ink: hex("2C461F"),                 // Irish Moss reference green
-        inkDeep: hex("1B2D13"),
-        paper: hex("F4FFFC"),
+        ink: hex("013220"),                 // Forest Night reference green
+        inkDeep: hex("001F14"),
+        paper: hex("F8FFFC"),
         paperMist: hex("DDEDE9"),
-        primary: hex("95B1AD"),             // reference blue-gray text, lifted for AA contrast
-        primaryHover: hex("ABC8C4"),
-        primaryPressed: hex("7F9996"),
-        primaryGlow: hex8("95B1AD66"),
-        secondary: hex("9CB8B4"),
-        garnet: hex("1F3517"),
-        promptBackground: hex("2C461F"),    // ink
-        promptText: hex("95B1AD")           // primary — blue-gray on Irish Moss, AA (4.58:1)
+        primary: hex("FF5E5B"),             // Coral Red
+        primaryHover: hex("FF7772"),
+        primaryPressed: hex("E24745"),
+        primaryGlow: hex8("FF5E5B66"),
+        secondary: hex("FF8A84"),
+        garnet: hex("01402A"),
+        promptBackground: hex("013220"),    // ink
+        promptText: hex("FF5E5B")           // primary — Coral Red on Forest Night, AA (4.74:1)
     )
 
     static let cobaltDark = Theme(
