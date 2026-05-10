@@ -16,8 +16,7 @@ let package = Package(
     targets: [
         .executableTarget(
             name: "Unshifty",
-            exclude: ["LensOpticEffect.metal"],
-            resources: [.process("Resources")]
+            exclude: ["LensOpticEffect.metal"]
         ),
         .testTarget(
             name: "UnshiftyTests",

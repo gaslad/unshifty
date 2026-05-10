@@ -1,19 +1,27 @@
 # Status — Unshifty
 
-**Last updated:** 2026-05-10 18:29 AEST
-**Last session:** Published `v0.1`, settled the GitHub visibility cleanup, and returned the handoff to real Unshifty product work.
+**Last updated:** 2026-05-10 19:45 AEST
+**Last session:** Completed a conservative repo hygiene pass: stale resources/docs removed, agent guidance rebuilt, design/viewport standards clarified, and validation rerun.
 
 ## Current state
-- `main` is current and clean; `origin/main` includes the visibility-policy docs merge (`3d26a50`).
-- `gaslad/unshifty` remains intentionally public with `main` as default and release `v0.1` live with `Unshifty-v0.1.zip` attached.
-- The app’s recent product work is landed on `main`: 6-theme preset system, brand-palette redesign, theme-aware orbital chrome icons, and the v0.1 packaging/release flow.
-- Theme switching resets prompt background/text to the active preset, while per-anchor color overrides in `AnchorContextMenu` remain local overrides by design.
+- `main` contains the current pre-launch native macOS app architecture: SwiftPM executable, SwiftUI/AppKit UI, hand-mirrored theme presets, and local docs as the agent collaboration layer.
+- `AGENTS.md` now follows the canonical repo-agent structure and explicitly points design work to `DESIGN.md` as the source of truth.
+- `DESIGN.md` documents the current six preset system, including the corrected preset-color contract and the rule that raw color hexes live only in token definition surfaces.
+- `docs/VIEWPORT_GEOMETRY.md` remains active as the Anchor geometry standard, not a stale handoff.
+- The old rename plan, completed Anchor chrome handoff, unused asset catalog, and unused script-library export helper were removed.
 
 ## Recently changed
-- Published the `v0.1` GitHub release and verified the zip asset download path.
-- Settled account-level repo visibility: `unshifty` and `ground-os` stay public; `hyperbot` and `markdownToGoogleDocs` were flipped private.
-- Recorded the visibility decision in repo docs, then cleared `NEXT.md` back to product work.
+- Removed stale docs: `docs/RENAME_TO_UNSHIFTY.md` and `docs/ANCHOR_BUTTONS_HANDOFF.md`.
+- Removed unused SwiftPM resources and the `.process("Resources")` target declaration.
+- Removed unused `ScriptLibrary.exportCurrentScript(to:)`; export remains handled by `ScriptEditorView.exportScript(_:)`.
+- Updated `LEARNINGS.md` references so deleted handoff docs are no longer treated as active entrypoints.
+- Verified no external SwiftPM dependencies are currently required.
+
+## Validation
+- `swift test` passed: 93 tests, 0 failures.
+- `swift build -c release --arch arm64` passed earlier in the cleanup.
+- `./scripts/build-app.sh` passed unsigned after clearing signing environment variables; the installed app executable was verified as Apple Silicon.
 
 ## Known issues / blockers
-- Anchor chrome still carries tertiary controls that the existing design handoff says should move off the orbital surface.
-- The strongest next cleanup is `docs/ANCHOR_BUTTONS_HANDOFF.md` item 2: move Mirror H / Mirror V into `AnchorContextMenu` and Settings, then remove those orbit buttons.
+- No active blocker.
+- No product implementation task is queued. Future work should start from a fresh brief and preserve the current standards/docs boundaries.

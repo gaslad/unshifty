@@ -6,7 +6,7 @@ Durable findings worth remembering across sessions. New entries on top.
 
 ## 2026-05-09 — A specific design-handoff doc format produces low-friction one-shot implementation
 
-The Anchor Chrome Buttons handoff at [docs/anchor-buttons-uxui-handoff.md](docs/anchor-buttons-uxui-handoff.md) was implemented end-to-end in one session — 12 punch-list items + 1 follow-up landed across 5 source files without rework. The doc's structure was load-bearing for that outcome. The recurring elements that earned their place:
+The now-removed Anchor Chrome Buttons handoff was implemented end-to-end in one session — 12 punch-list items + 1 follow-up landed across 5 source files without rework. The doc's structure was load-bearing for that outcome. The recurring elements that earned their place:
 
 - **Inventory table** with file:line references for every existing element being modified ([EdgeChromeOverlay.swift:112](Sources/Unshifty/EdgeChromeOverlay.swift), `Mirror H`, `-150°`, etc.). No grep round-trips needed.
 - **Cross-cutting issues** as a separate section before per-element decisions, so the *why* preceded the *what*.
@@ -39,7 +39,7 @@ With multiple worktrees (this session had 7 listed by `git worktree list`), each
 
 ## 2026-05-05 — Default Anchor viewport geometry is 90% start, 30% end, measured/wrapped height
 
-The current default script-viewer behavior is the visually approved Anchor geometry: reset/rewind places the first visible script line's top edge at 90% of Anchor height from the top, so the script starts with its nose 10% inside the lens; end-of-playback stops when the script bottom reaches 30% of Anchor height from the top, with no extra trailing line allowance. Maximum scroll must use the larger of live SwiftUI measurement and deterministic wrapped-height fallback so long scripts do not clamp early. If the user asks to "reset script viewer to default," restore this exact contract, then update `docs/VIEWPORT_GEOMETRY.md`, `AppearanceTests`, and rebuild `dist/Unshifty.app`. Fade is separate: keep `LensTextFadeMask` visual-only and do not bake fade math into scroll offsets.
+The current default script-viewer behavior is the visually approved Anchor geometry: reset/rewind places the first visible script line's top edge at 90% of Anchor height from the top, so the script starts with its nose 10% inside the Anchor; end-of-playback stops when the script bottom reaches 30% of Anchor height from the top, with no extra trailing line allowance. Maximum scroll must use the larger of live SwiftUI measurement and deterministic wrapped-height fallback so long scripts do not clamp early. If the user asks to "reset script viewer to default," restore this exact contract, then update `docs/VIEWPORT_GEOMETRY.md`, `AppearanceTests`, and rebuild `dist/Unshifty.app`. Fade is separate: keep `LensTextFadeMask` visual-only and do not bake fade math into scroll offsets.
 
 ## 2026-05-02 — Pre-launch is the cheap window for product and feature renames
 

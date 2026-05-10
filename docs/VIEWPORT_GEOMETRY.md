@@ -1,7 +1,9 @@
-# Viewport Geometry Contract
+# Viewport Geometry Standard
 
 This document locks the Anchor scroll behavior that was verified visually on
-2026-05-05. Treat these as product decisions, not incidental math.
+2026-05-05. Treat these as product decisions, not incidental math. This is an
+active engineering standard: Anchor geometry has regressed before when viewport
+math, measurement, fade, and visual effects were mixed together.
 
 ## Coordinate Model
 
@@ -35,9 +37,9 @@ viewer, Anchor viewport, or scroll geometry to default, restore these values.
 
 1. Reset/rewind starts the first visible script line's top edge at 90% of the
    Anchor height from the top. In plain terms, the script starts with its "nose"
-   10% inside the lens.
+   10% inside the Anchor.
 2. End-of-playback stops when the script bottom reaches 30% of the Anchor height
-   from the top. In plain terms, the script ends with its tail above the lens
+   from the top. In plain terms, the script ends with its tail above the Anchor
    center, still visible inside the Anchor.
 3. No additional trailing line allowance is applied after the 30% tail target.
 
@@ -46,8 +48,8 @@ These default values are enforced in `Appearance.resetAnchorOffset`,
 
 ## Separate Visual Layers
 
-The lens fade is a visual layer, not part of the scroll geometry contract.
-`LensTextFadeMask` applies the opacity gradient to the rendered lens container:
+The Anchor fade is a visual layer, not part of the scroll geometry contract.
+`LensTextFadeMask` applies the opacity gradient to the rendered Anchor container:
 40%-60% of Anchor height is fully readable, then opacity ramps toward the
 top/bottom edges. `LensFadeMaskTests` owns the readable-band and edge-opacity
 assertions.

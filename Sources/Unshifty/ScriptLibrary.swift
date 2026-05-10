@@ -169,18 +169,6 @@ final class ScriptLibrary: ObservableObject {
     _Replace this demo with your own script whenever you're ready. ⌘N creates a blank one, or ⌘O opens a Markdown file._
     """
 
-    @discardableResult
-    func exportCurrentScript(to url: URL) -> Bool {
-        saveCurrentScript()
-        guard let data = script.data(using: .utf8) else { return false }
-        do {
-            try data.write(to: url, options: [.atomic])
-            return true
-        } catch {
-            return false
-        }
-    }
-
     func saveCurrentScript() {
         guard let selectedScriptID else {
             return

@@ -5,7 +5,8 @@ description: >
   The visual system for Unshifty across macOS, iOS, web, and marketing.
   One palette, six brand colors, applied consistently everywhere: the
   prompter, the app shell, the website, slides, and brochures share the
-  same tokens. Toxic Orange is the action color and the Anchor ring;
+  same token model. Toxic Orange is the default action color and Anchor
+  ring; alternate presets remap `primary` to approved brand derivatives.
   Black Kite is the brand dark; Morning Snow is the brand light.
 colors:
   # Brand neutrals
@@ -251,7 +252,9 @@ macOS, iOS (future), web, and marketing. It is written to be consumed by both
 humans and coding agents.
 
 - **Tokens (YAML front matter)** are normative. Code should read these
-  values, not duplicate them. When `primary` changes, every surface changes.
+  values, not duplicate them at call sites. `ThemePresets.swift` is the one
+  hand-mirrored Swift token-definition file and must stay in parity with
+  `brand/themes/*.yaml` via `ThemeTests`.
 - **Prose (markdown body)** explains *why* and *where*. Token references
   appear inline as `{colors.primary}` so they can be resolved mechanically.
 - **Section order** follows the DESIGN.md spec: Overview, Colors,
@@ -259,8 +262,8 @@ humans and coding agents.
   platform/motion/dos guidance.
 
 If you're a coding agent applying this file: see *Migration map* at the
-bottom for the explicit mapping from hex values currently in source to new
-token names. Do not introduce new hex values — extend the token set first,
+bottom for the explicit mapping from historical hex values in source to token
+names. Do not introduce new call-site hex values — extend the token set first,
 then reference it.
 
 ## Overview
@@ -270,11 +273,13 @@ Anchor ring and orbital controls dissolve mid-read until only centered text
 remains floating in dark space. Every surface — in-app, web, slide, brochure —
 earns its right to exist by either showing that fade or getting out of its way.
 
-**One palette, applied everywhere.** The same six brand colors run from the
-prompter to the brochure. The prompter view leans on the dark side of the
-palette (`ink` + `primary` + `text-on-ink`); marketing leans on the light side
-(`paper` + `primary` + `text-on-paper`). They are the same system, lit
-differently — never two systems trying to look alike.
+**One token model, applied everywhere.** The same six brand colors run from the
+prompter to the brochure. The default prompter view leans on the dark side of
+the palette (`ink` + Toxic Orange `primary` + `text-on-ink`); alternate presets
+remap `primary` to approved brand derivatives while keeping the same roles.
+Marketing leans on the light side (`paper` + default `primary` +
+`text-on-paper`). They are the same system, lit differently — never two systems
+trying to look alike.
 
 This is the single source of truth. If a marketing page, App Store listing,
 slide deck, in-app label, or icon disagrees with this file, this file wins.
@@ -298,7 +303,9 @@ slide deck, in-app label, or icon disagrees with this file, this file wins.
 ## Colors
 
 The palette has six brand colors and a small derived set for semantics. Every
-color in the system is a token reference; raw hex values do not appear in code.
+color in the system is a token reference at call sites; raw hex values belong
+only in token definition surfaces (`DESIGN.md`, `brand/themes/*.yaml`, and
+`ThemePresets.swift`).
 
 ### Brand neutrals
 
@@ -313,7 +320,7 @@ color in the system is a token reference; raw hex values do not appear in code.
 
 | Token | Hex | Where it lives |
 |---|---|---|
-| `primary` (Toxic Orange) | `#FF6037` | The single brand action color. Primary CTAs, links, the Anchor ring, the resize handle, the icon's glow. |
+| `primary` (Toxic Orange default) | `#FF6037` | The default brand action color. Primary CTAs, links, the default Anchor ring, the resize handle, the icon's glow. Theme presets may remap `primary` to approved brand derivatives. |
 | `secondary` (Aqua Mist) | `#A0C9CB` | Cool counterweight. Info pills, secondary marketing accents, text links on dark when the orange would be too loud. |
 | `garnet` | `#733635` | Destructive actions, error surfaces, deep marketing accents (competitor comparison, footer). |
 

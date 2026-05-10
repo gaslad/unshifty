@@ -75,3 +75,5 @@
 2026-05-10T16:15 | claude | unshifty | Gatekeeper passed; theme-aware orbital icons + theme-cycle button shipped; v0.1 launch unblocked
 2026-05-10T18:18 | codex | unshifty-app | settled gaslad GitHub visibility policy: kept unshifty + ground-os public; flipped hyperbot + markdownToGoogleDocs private; updated handoff files
 2026-05-10T18:29 | codex | unshifty | removed completed GitHub follow-up from handoff; restored next product task
+2026-05-10T18:34 | codex | unshifty | cleared stale next task; repo now waits for a fresh brief
+2026-05-10T19:45 | codex | unshifty-app | completed conservative repo hygiene pass, rebuilt AGENTS.md, clarified design/viewport standards, and reran swift test
