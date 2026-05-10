@@ -98,6 +98,9 @@ struct EdgeChromeOverlay: View {
             // Far-left utility — theme cycler (demoted, ~y=center)
             themeButton.position(orbitalPosition(for: 180))
 
+            // Far-right utility — background opacity cycler (demoted, ~y=center)
+            opacityButton.position(orbitalPosition(for: 0))
+
             // Lower-left flanking — lock (demoted, ~y=183 relative to frame)
             lockButton.position(orbitalPosition(for: 160))
 
@@ -136,6 +139,22 @@ struct EdgeChromeOverlay: View {
         .accessibilityLabel("Cycle theme. Current: \(theme.displayName)")
     }
 
+    private var opacityButton: some View {
+        KeycapBtn(
+            symbol: "circle.lefthalf.filled",
+            variant: .round,
+            size: demotedOrbitalDiameter,
+            demoted: true,
+            iconTint: theme.textOnInk,
+            glowTint: theme.primary
+        ) {
+            cycleBackgroundOpacity()
+            chrome.register()
+        }
+        .help("Cycle background opacity — \(opacityPercentLabel)")
+        .accessibilityLabel("Cycle background opacity. Current: \(opacityPercentLabel)")
+    }
+
     private func cycleTheme() {
         let order = Theme.allPresets.map(\.id)
         guard let i = order.firstIndex(of: themeManager.preset) else {
@@ -143,6 +162,19 @@ struct EdgeChromeOverlay: View {
             return
         }
         themeManager.preset = order[(i + 1) % order.count]
+    }
+
+    private var opacityPercentLabel: String {
+        "\(Int((appearance.backgroundOpacity * 100).rounded()))%"
+    }
+
+    /// Steps opacity in 10% increments with a 20% floor to keep text readable
+    /// against bright desktop backgrounds.
+    private func cycleBackgroundOpacity() {
+        let minimum: Double = 0.2
+        let currentTenths = Int((appearance.backgroundOpacity * 10).rounded())
+        let next = Double(currentTenths - 1) / 10
+        appearance.backgroundOpacity = next < minimum ? 1.0 : max(minimum, next)
     }
 
     private var lockButton: some View {
@@ -352,4 +384,3 @@ struct EdgeChromeOverlay: View {
         max(46, 74 - min(anchorSize.width, anchorSize.height) * 0.05)
     }
 }
-
