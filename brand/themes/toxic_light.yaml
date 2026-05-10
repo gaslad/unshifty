@@ -1,0 +1,17 @@
+name: toxic_light
+displayName: Toxic Light
+mood: light
+colors:
+  ink: "#351E1C"
+  ink-deep: "#1A0E0D"
+  paper: "#F5F4ED"
+  paper-mist: "#ECECDC"
+  primary: "#FF6037"
+  primary-hover: "#FF7A55"
+  primary-pressed: "#E04A24"
+  primary-glow: "#FF603766"
+  secondary: "#A0C9CB"
+  garnet: "#733635"
+prompter:
+  background: ink
+  text: text-on-ink

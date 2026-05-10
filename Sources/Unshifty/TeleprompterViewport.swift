@@ -6,6 +6,7 @@ struct TeleprompterViewport: View {
     @EnvironmentObject private var library: ScriptLibrary
     @EnvironmentObject private var anchor: AnchorSettings
     @EnvironmentObject private var chrome: ChromeVisibility
+    @Environment(\.theme) private var theme
     @State private var dragResizeStart: CGSize?
     @State private var pinchResizeStart: CGSize?
     @State private var fontPinchStart: Double?
@@ -48,8 +49,8 @@ struct TeleprompterViewport: View {
                 }
                 .overlay {
                     Circle()
-                        .stroke(.red, lineWidth: 6)
-                        .shadow(color: .red.opacity(0.70), radius: 6, x: 0, y: 0)
+                        .stroke(theme.primary, lineWidth: 6)
+                        .shadow(color: theme.primaryGlow, radius: 6, x: 0, y: 0)
                         .opacity(anchorRingOpacity)
                         .animation(.easeOut(duration: 0.2), value: appearance.anchorRingEnabled)
                         .animation(anchorRingVisibilityAnimation, value: chrome.isVisible)
@@ -262,15 +263,15 @@ struct TeleprompterViewport: View {
                 .frame(width: 28, height: 28)
                 .overlay {
                     Circle()
-                        .stroke(.red.opacity(0.95), lineWidth: 2)
+                        .stroke(theme.primary.opacity(0.95), lineWidth: 2)
                 }
 
             Image(systemName: "arrow.left.and.right")
                 .font(.system(size: 12, weight: .bold))
-                .foregroundStyle(.red)
+                .foregroundStyle(theme.primary)
                 .rotationEffect(.degrees(45))
         }
-        .shadow(color: .red.opacity(0.50), radius: 4, x: 0, y: 0)
+        .shadow(color: theme.primaryGlow, radius: 4, x: 0, y: 0)
         .contentShape(Rectangle())
         .help("Drag to resize the Anchor.")
         .highPriorityGesture(anchorCircleDragResizeGesture(anchorDiameter: anchorDiameter))

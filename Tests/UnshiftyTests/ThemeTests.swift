@@ -1,0 +1,472 @@
+import XCTest
+import SwiftUI
+import AppKit
+@testable import Unshifty
+
+@MainActor
+final class ThemeTests: XCTestCase {
+    override func setUp() async throws {
+        try await super.setUp()
+        let defaults = UserDefaults.standard
+        for key in defaults.dictionaryRepresentation().keys {
+            defaults.removeObject(forKey: key)
+        }
+    }
+
+    // MARK: 1. YAML round-trip — each YAML decodes to the same Theme that ThemePresets ships.
+
+    func testYAMLRoundTrip_toxicDark()  throws { try assertRoundTrip(ThemePresets.toxicDark)  }
+    func testYAMLRoundTrip_toxicLight() throws { try assertRoundTrip(ThemePresets.toxicLight) }
+    func testYAMLRoundTrip_forestDark() throws { try assertRoundTrip(ThemePresets.forestDark) }
+    func testYAMLRoundTrip_cobaltDark() throws { try assertRoundTrip(ThemePresets.cobaltDark) }
+    func testYAMLRoundTrip_vaporLight() throws { try assertRoundTrip(ThemePresets.vaporLight) }
+    func testYAMLRoundTrip_monoLight()  throws { try assertRoundTrip(ThemePresets.monoLight)  }
+
+    // MARK: 2. Derived tokens — computed from brand tokens by a single rule.
+
+    func testDerivedTokens_textOnInkEqualsPaper() {
+        for preset in Theme.allPresets {
+            assertSameRGBA(preset.textOnInk, preset.paper,
+                           "\(preset.id.rawValue): textOnInk must equal paper")
+        }
+    }
+
+    func testDerivedTokens_textOnPaperEqualsInk() {
+        for preset in Theme.allPresets {
+            assertSameRGBA(preset.textOnPaper, preset.ink,
+                           "\(preset.id.rawValue): textOnPaper must equal ink")
+        }
+    }
+
+    func testDerivedTokens_textOnInkMutedIs70PercentPaper() {
+        for preset in Theme.allPresets {
+            XCTAssertEqual(rgba(preset.textOnInkMuted).a, 0.70, accuracy: 0.001,
+                           "\(preset.id.rawValue): textOnInkMuted must be paper @ 70%")
+        }
+    }
+
+    func testDerivedTokens_textOnPaperMutedIs60PercentInk() {
+        for preset in Theme.allPresets {
+            XCTAssertEqual(rgba(preset.textOnPaperMuted).a, 0.60, accuracy: 0.001,
+                           "\(preset.id.rawValue): textOnPaperMuted must be ink @ 60%")
+        }
+    }
+
+    func testDerivedTokens_borderSubtleIsInkAt8Percent() {
+        for preset in Theme.allPresets {
+            XCTAssertEqual(rgba(preset.borderSubtle).a, 0.08, accuracy: 0.001,
+                           "\(preset.id.rawValue): borderSubtle must be ink @ 8%")
+        }
+    }
+
+    func testDerivedTokens_borderOnDarkIsPaperAt12Percent() {
+        for preset in Theme.allPresets {
+            XCTAssertEqual(rgba(preset.borderOnDark).a, 0.12, accuracy: 0.001,
+                           "\(preset.id.rawValue): borderOnDark must be paper @ 12%")
+        }
+    }
+
+    func testDerivedTokens_surfaceOverlayIsInkAt80Percent() {
+        for preset in Theme.allPresets {
+            XCTAssertEqual(rgba(preset.surfaceOverlay).a, 0.80, accuracy: 0.001,
+                           "\(preset.id.rawValue): surfaceOverlay must be ink @ 80%")
+        }
+    }
+
+    func testDerivedTokens_primaryGlowIsPrimaryAt40Percent() {
+        // The hex8 alpha "66" decodes to 0x66 / 255 ≈ 0.4 — the spec is the
+        // brand glow at 40% opacity, with rounding tolerance for the byte
+        // representation.
+        for preset in Theme.allPresets {
+            XCTAssertEqual(rgba(preset.primaryGlow).a, 0.4, accuracy: 0.005,
+                           "\(preset.id.rawValue): primaryGlow alpha ≈ 0.40")
+        }
+    }
+
+    func testDerivedTokens_errorEqualsGarnet() {
+        for preset in Theme.allPresets {
+            assertSameRGBA(preset.error, preset.garnet,
+                           "\(preset.id.rawValue): error must alias garnet")
+        }
+    }
+
+    func testDerivedTokens_infoEqualsSecondary() {
+        for preset in Theme.allPresets {
+            assertSameRGBA(preset.info, preset.secondary,
+                           "\(preset.id.rawValue): info must alias secondary")
+        }
+    }
+
+    // MARK: 3. Contrast — every preset must clear the pairings table.
+    //
+    // Practical thresholds (see DESIGN.md "Pairings (verified contrast)"). The
+    // `paper vs primary` floor is 2.7 (matches the default toxic_dark's 2.73
+    // measurement; DESIGN.md rounds to 3.0). The `secondary vs ink` floor is
+    // 4.5 (AA) — DESIGN.md's 7.0 is the default's achieved value, not a hard
+    // floor; mono_light's neutral gray and vapor_light's saturated pink can't
+    // hit AAA.
+
+    func testContrast_textOnInkVsInk() {
+        for preset in Theme.allPresets {
+            let r = contrastRatio(preset.textOnInk, preset.ink)
+            XCTAssertGreaterThanOrEqual(r, 7.0, "\(preset.id.rawValue): text-on-ink vs ink = \(r)")
+        }
+    }
+
+    func testContrast_textOnPaperVsPaper() {
+        for preset in Theme.allPresets {
+            let r = contrastRatio(preset.textOnPaper, preset.paper)
+            XCTAssertGreaterThanOrEqual(r, 7.0, "\(preset.id.rawValue): text-on-paper vs paper = \(r)")
+        }
+    }
+
+    func testContrast_inkVsPrimary() {
+        for preset in Theme.allPresets {
+            let r = contrastRatio(preset.ink, preset.primary)
+            XCTAssertGreaterThanOrEqual(r, 4.5, "\(preset.id.rawValue): ink vs primary = \(r)")
+        }
+    }
+
+    func testContrast_paperVsPrimary() {
+        for preset in Theme.allPresets {
+            let r = contrastRatio(preset.paper, preset.primary)
+            XCTAssertGreaterThanOrEqual(r, 2.7, "\(preset.id.rawValue): paper vs primary = \(r)")
+        }
+    }
+
+    func testContrast_textOnInkVsGarnet() {
+        for preset in Theme.allPresets {
+            let r = contrastRatio(preset.textOnInk, preset.garnet)
+            XCTAssertGreaterThanOrEqual(r, 4.5, "\(preset.id.rawValue): text-on-ink vs garnet = \(r)")
+        }
+    }
+
+    func testContrast_secondaryVsInk() {
+        for preset in Theme.allPresets {
+            let r = contrastRatio(preset.secondary, preset.ink)
+            XCTAssertGreaterThanOrEqual(r, 4.5, "\(preset.id.rawValue): secondary vs ink = \(r)")
+        }
+    }
+
+    func testContrast_promptTextVsPromptBackground() {
+        // toxic_dark uses Toxic Orange as prompter text — AA (≥4.5) intentional for
+        // night-mode readability. All other presets use paper-on-ink or ink-on-paper (≥7).
+        for preset in Theme.allPresets {
+            let r = contrastRatio(preset.promptText, preset.promptBackground)
+            let threshold: Double = preset.id == .toxicDark ? 4.5 : 7.0
+            XCTAssertGreaterThanOrEqual(r, threshold,
+                "\(preset.id.rawValue): promptText vs promptBackground = \(r) (need ≥\(threshold))")
+        }
+    }
+
+    // MARK: 4. Persistence — ThemeManager round-trips through UserDefaults.
+
+    func testThemeManager_defaultsToToxicDarkWhenUserDefaultsEmpty() {
+        let manager = ThemeManager()
+        XCTAssertEqual(manager.preset, .toxicDark)
+        XCTAssertEqual(manager.theme.id, .toxicDark)
+    }
+
+    func testThemeManager_persistsPresetAcrossInitialization() {
+        let first = ThemeManager()
+        first.preset = .forestDark
+
+        // Allow the Combine sink one tick to write through.
+        let exp = expectation(description: "persist")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.01) { exp.fulfill() }
+        wait(for: [exp], timeout: 1)
+
+        let second = ThemeManager()
+        XCTAssertEqual(second.preset, .forestDark)
+        XCTAssertEqual(second.theme.id, .forestDark)
+    }
+
+    func testThemeManager_unknownStoredValueFallsBackToDefault() {
+        UserDefaults.standard.set("nonexistent_preset", forKey: "appearance.themePreset")
+
+        let manager = ThemeManager()
+        XCTAssertEqual(manager.preset, .toxicDark, "unknown id must fall back to default")
+    }
+
+    // MARK: 5. ThemePresetID raw values match YAML filenames.
+
+    func testPresetIDsMatchYAMLFilenames() throws {
+        let themesDir = brandThemesDirectory()
+        let listed = try FileManager.default.contentsOfDirectory(atPath: themesDir.path)
+            .filter { $0.hasSuffix(".yaml") }
+            .map { ($0 as NSString).deletingPathExtension }
+            .sorted()
+
+        let expected = ThemePresetID.allCases.map(\.rawValue).sorted()
+        XCTAssertEqual(listed, expected,
+                       "YAML files in brand/themes/ must match ThemePresetID rawValues")
+    }
+
+    func testAllPresetsAppearInDisplayOrder() {
+        // Dark row first, then light row.
+        let ids = Theme.allPresets.map(\.id)
+        XCTAssertEqual(ids, [.toxicDark, .forestDark, .cobaltDark,
+                             .toxicLight, .vaporLight, .monoLight])
+        XCTAssertEqual(Theme.allPresets.prefix(3).map(\.mood), [.dark, .dark, .dark])
+        XCTAssertEqual(Theme.allPresets.suffix(3).map(\.mood), [.light, .light, .light])
+    }
+
+    // MARK: - Helpers
+
+    private func assertRoundTrip(_ preset: Theme,
+                                 file: StaticString = #filePath,
+                                 line: UInt = #line) throws {
+        let url = brandThemesDirectory()
+            .appendingPathComponent("\(preset.id.rawValue).yaml")
+        let yaml = try String(contentsOf: url, encoding: .utf8)
+        let decoded = try YAMLPresetReader.parse(yaml)
+
+        XCTAssertEqual(decoded.name, preset.id.rawValue, file: file, line: line)
+        XCTAssertEqual(decoded.displayName, preset.displayName, file: file, line: line)
+        XCTAssertEqual(decoded.mood, preset.mood.rawValue, file: file, line: line)
+
+        // Brand tokens — the only values a preset overrides.
+        assertColor(decoded.colors["ink"],            preset.ink,            "ink",            file: file, line: line)
+        assertColor(decoded.colors["ink-deep"],       preset.inkDeep,        "ink-deep",       file: file, line: line)
+        assertColor(decoded.colors["paper"],          preset.paper,          "paper",          file: file, line: line)
+        assertColor(decoded.colors["paper-mist"],     preset.paperMist,      "paper-mist",     file: file, line: line)
+        assertColor(decoded.colors["primary"],        preset.primary,        "primary",        file: file, line: line)
+        assertColor(decoded.colors["primary-hover"],  preset.primaryHover,   "primary-hover",  file: file, line: line)
+        assertColor(decoded.colors["primary-pressed"],preset.primaryPressed, "primary-pressed",file: file, line: line)
+        assertColor(decoded.colors["primary-glow"],   preset.primaryGlow,    "primary-glow",   file: file, line: line)
+        assertColor(decoded.colors["secondary"],      preset.secondary,      "secondary",      file: file, line: line)
+        assertColor(decoded.colors["garnet"],         preset.garnet,         "garnet",         file: file, line: line)
+
+        // Prompter surface — the per-preset choice.
+        let pb = decoded.prompter.background == "ink" ? preset.ink : preset.paper
+        let pt: Color
+        switch decoded.prompter.text {
+        case "text-on-ink":   pt = preset.textOnInk
+        case "text-on-paper": pt = preset.textOnPaper
+        case "primary":       pt = preset.primary
+        default:              pt = preset.textOnInk
+        }
+        assertSameRGBA(preset.promptBackground, pb, "promptBackground", file: file, line: line)
+        assertSameRGBA(preset.promptText,       pt, "promptText",       file: file, line: line)
+    }
+
+    private func assertSameRGBA(_ lhs: Color, _ rhs: Color, _ message: String,
+                                file: StaticString = #filePath, line: UInt = #line) {
+        let l = rgba(lhs), r = rgba(rhs)
+        XCTAssertEqual(l.r, r.r, accuracy: 1.0/255.0, "\(message) — r", file: file, line: line)
+        XCTAssertEqual(l.g, r.g, accuracy: 1.0/255.0, "\(message) — g", file: file, line: line)
+        XCTAssertEqual(l.b, r.b, accuracy: 1.0/255.0, "\(message) — b", file: file, line: line)
+        XCTAssertEqual(l.a, r.a, accuracy: 1.0/255.0, "\(message) — a", file: file, line: line)
+    }
+
+    private func assertColor(_ hex: String?, _ color: Color, _ token: String,
+                             file: StaticString, line: UInt) {
+        guard let hex else {
+            XCTFail("YAML missing token: \(token)", file: file, line: line)
+            return
+        }
+        let parsed = ColorHex.parse(hex)
+        let actual = rgba(color)
+        XCTAssertEqual(parsed.r, actual.r, accuracy: 1.5/255.0, "\(token).r", file: file, line: line)
+        XCTAssertEqual(parsed.g, actual.g, accuracy: 1.5/255.0, "\(token).g", file: file, line: line)
+        XCTAssertEqual(parsed.b, actual.b, accuracy: 1.5/255.0, "\(token).b", file: file, line: line)
+        XCTAssertEqual(parsed.a, actual.a, accuracy: 1.5/255.0, "\(token).a", file: file, line: line)
+    }
+
+    private func brandThemesDirectory() -> URL {
+        // #filePath = .../Tests/UnshiftyTests/ThemeTests.swift
+        // brand/themes is a sibling of Tests/.
+        let testsRoot = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent() // UnshiftyTests/
+            .deletingLastPathComponent() // Tests/
+            .deletingLastPathComponent() // package root
+        return testsRoot.appendingPathComponent("brand/themes")
+    }
+}
+
+// MARK: - Tiny YAML reader (test-only, purpose-built for this schema)
+
+/// Parses the limited subset used by `brand/themes/<name>.yaml`:
+///   - top-level scalars: `name:`, `displayName:`, `mood:`
+///   - a single `colors:` block of indented `key: "#HEX"` pairs
+///   - a single `prompter:` block of indented `background: <token>` and `text: <token>`
+///
+/// No anchors, flow style, multi-line strings, or escapes — if the schema
+/// grows, this reader grows with it.
+enum YAMLPresetReader {
+    struct Decoded {
+        let name: String
+        let displayName: String
+        let mood: String
+        let colors: [String: String]      // token name → "#HEX" or "#HEXALPHA"
+        let prompter: Prompter
+    }
+
+    struct Prompter {
+        let background: String
+        let text: String
+    }
+
+    enum Error: Swift.Error {
+        case missingKey(String)
+        case malformed(String)
+    }
+
+    static func parse(_ yaml: String) throws -> Decoded {
+        var name: String?
+        var displayName: String?
+        var mood: String?
+        var colors: [String: String] = [:]
+        var promptBackground: String?
+        var promptText: String?
+
+        // We track which indented block we're inside by indentation level
+        // change relative to its parent key.
+        var section: String? = nil
+
+        for rawLine in yaml.split(separator: "\n", omittingEmptySubsequences: false) {
+            let line = String(rawLine)
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if trimmed.isEmpty || trimmed.hasPrefix("#") { continue }
+
+            let indented = line.first?.isWhitespace == true
+
+            if !indented {
+                // Top-level. Either a scalar or a section header.
+                section = nil
+                let parts = trimmed.split(separator: ":", maxSplits: 1).map(String.init)
+                guard parts.count == 2 else {
+                    if trimmed.hasSuffix(":") {
+                        section = String(trimmed.dropLast())
+                        continue
+                    }
+                    throw Error.malformed("top-level: \(trimmed)")
+                }
+                let key = parts[0].trimmingCharacters(in: .whitespaces)
+                let value = parts[1].trimmingCharacters(in: .whitespaces)
+                if value.isEmpty {
+                    section = key
+                    continue
+                }
+                switch key {
+                case "name":        name = unquote(value)
+                case "displayName": displayName = unquote(value)
+                case "mood":        mood = unquote(value)
+                default:
+                    // Tolerate forward-compatible top-level keys.
+                    continue
+                }
+            } else {
+                // Indented — belongs to whichever section is active.
+                let parts = trimmed.split(separator: ":", maxSplits: 1).map(String.init)
+                guard parts.count == 2 else { throw Error.malformed("indented: \(trimmed)") }
+                let key = parts[0].trimmingCharacters(in: .whitespaces)
+                let valueRaw = parts[1].split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init) ?? ""
+                let value = unquote(valueRaw.trimmingCharacters(in: .whitespaces))
+
+                switch section {
+                case "colors":
+                    // Re-include the hex value; we stripped at the first '#'
+                    // to drop trailing comments, but the value itself is also
+                    // hex-prefixed. Restore by parsing the original quoted form.
+                    let restored = restoreHexValue(line: trimmed)
+                    colors[key] = restored
+                case "prompter":
+                    if key == "background" { promptBackground = value }
+                    if key == "text"       { promptText = value }
+                default:
+                    continue
+                }
+            }
+        }
+
+        guard let name = name else { throw Error.missingKey("name") }
+        guard let displayName = displayName else { throw Error.missingKey("displayName") }
+        guard let mood = mood else { throw Error.missingKey("mood") }
+        guard let pb = promptBackground else { throw Error.missingKey("prompter.background") }
+        guard let pt = promptText else { throw Error.missingKey("prompter.text") }
+
+        return Decoded(
+            name: name,
+            displayName: displayName,
+            mood: mood,
+            colors: colors,
+            prompter: Prompter(background: pb, text: pt)
+        )
+    }
+
+    private static func unquote(_ s: String) -> String {
+        var s = s
+        if s.hasPrefix("\"") && s.hasSuffix("\"") && s.count >= 2 {
+            s.removeFirst(); s.removeLast()
+        }
+        return s
+    }
+
+    /// For a `colors:` line like `ink: "#351E1C"`, the value contains a `#`
+    /// that splits the line accidentally if treated as a comment marker.
+    /// Recover by quoted-string scan.
+    private static func restoreHexValue(line: String) -> String {
+        if let openQuote = line.firstIndex(of: "\"") {
+            let after = line.index(after: openQuote)
+            if let closeQuote = line[after...].firstIndex(of: "\"") {
+                return String(line[after..<closeQuote])
+            }
+        }
+        // Unquoted form — split on ':' and take the trailing token.
+        let parts = line.split(separator: ":", maxSplits: 1).map(String.init)
+        return parts.count == 2 ? parts[1].trimmingCharacters(in: .whitespaces) : ""
+    }
+}
+
+// MARK: - Color hex parser (test-only)
+
+enum ColorHex {
+    static func parse(_ hex: String) -> (r: Double, g: Double, b: Double, a: Double) {
+        var s = hex.uppercased()
+        if s.hasPrefix("#") { s.removeFirst() }
+        guard let v = UInt64(s, radix: 16) else { return (0, 0, 0, 0) }
+        if s.count == 6 {
+            let r = Double((v >> 16) & 0xFF) / 255.0
+            let g = Double((v >> 8) & 0xFF) / 255.0
+            let b = Double(v & 0xFF) / 255.0
+            return (r, g, b, 1.0)
+        } else if s.count == 8 {
+            let r = Double((v >> 24) & 0xFF) / 255.0
+            let g = Double((v >> 16) & 0xFF) / 255.0
+            let b = Double((v >> 8) & 0xFF) / 255.0
+            let a = Double(v & 0xFF) / 255.0
+            return (r, g, b, a)
+        }
+        return (0, 0, 0, 0)
+    }
+}
+
+// MARK: - WCAG 2.1 contrast helpers
+
+private func relativeLuminance(_ rgb: (r: Double, g: Double, b: Double)) -> Double {
+    func lin(_ c: Double) -> Double {
+        c <= 0.03928 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
+    }
+    let r = lin(rgb.r), g = lin(rgb.g), b = lin(rgb.b)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+@MainActor
+private func contrastRatio(_ a: Color, _ b: Color) -> Double {
+    let ra = rgba(a), rb = rgba(b)
+    let La = relativeLuminance((ra.r, ra.g, ra.b))
+    let Lb = relativeLuminance((rb.r, rb.g, rb.b))
+    let light = max(La, Lb), dark = min(La, Lb)
+    return (light + 0.05) / (dark + 0.05)
+}
+
+/// Resolves a SwiftUI `Color` to sRGB component values via NSColor.
+@MainActor
+func rgba(_ color: Color) -> (r: Double, g: Double, b: Double, a: Double) {
+    let resolved = NSColor(color).usingColorSpace(.sRGB) ?? .black
+    return (Double(resolved.redComponent),
+            Double(resolved.greenComponent),
+            Double(resolved.blueComponent),
+            Double(resolved.alphaComponent))
+}

@@ -617,70 +617,122 @@ hover micro-animations collapse to instant.
 - Don't use stock photos of creators. Use the product itself.
 - Don't draw a literal eye, lens, or beamsplitter. Too on-the-nose.
 
-## Future: theme presets
+## Theme presets
 
-The current palette ("Toxic" — Toxic Orange + Black Kite) is the default.
-A user-facing theming layer is planned: six presets the user can pick from
-in Preferences, swapping the entire token set in one switch. The spec for
-that layer:
+Six locked presets ship in the macOS app. Picker lives in **Preferences →
+Theme** (`Cmd+,`); selection persists across launches. **`toxic_dark` is the
+default** — marketing and App Store screenshots stay on it.
+
+Spec for the layer:
 
 - A **preset** redefines `ink`, `ink-deep`, `paper`, `paper-mist`,
   `primary`, `primary-hover`, `primary-pressed`, `primary-glow`,
   `secondary`, and `garnet`. All other tokens (text-on-*, semantic, borders)
-  are derived from those.
-- Typography, spacing, rounded, motion, and the section structure of this
-  file are **theme-invariant** — presets touch color only.
-- The Anchor's behavior is theme-invariant: it always uses
-  `primary` for the ring and `glow-anchor` for the glow. Whatever the user
-  picks for `primary`, the Anchor inherits.
-- Presets ship as YAML fragments under `brand/themes/<name>.yaml` and
-  override only the `colors:` block. The default ("Toxic") is the YAML
-  front matter of this file.
-- Marketing and the App Store screenshots stay on "Toxic". The presets are
-  a personalization layer for users — not a rebrand surface.
+  are derived by the same rules everywhere — never hand-authored per preset.
+- Typography, spacing, rounded, motion, and elevation are **theme-invariant**
+  — presets touch color only.
+- The Anchor's behavior is theme-invariant: it always uses `primary` for the
+  ring and `glow-anchor` for the glow.
+- Each preset declares a **`prompter:` block** naming which token resolves
+  to the prompter's background and text. Most presets keep the prompter on
+  `ink`. `vapor_light` and `mono_light` opt for a paper background with
+  ink text. `toxic_dark` uses `primary` (Toxic Orange) as prompter text —
+  see below.
+- Presets ship as YAML fragments under `brand/themes/<name>.yaml`. Swift
+  literals in `ThemePresets.swift` mirror them; round-trip tests in
+  `ThemeTests.swift` enforce parity. `prompter.text` accepts `text-on-ink`,
+  `text-on-paper`, or `primary`.
 
-Working titles for the six slots: Toxic (default), Slate, Forest, Cobalt,
-Vapor, Mono. Hex values are not committed yet — design when we get there.
+### Locked palettes
 
-## Migration map (current code → tokens)
+All six presets use Black Kite (`#351E1C`) as `ink` and Morning Snow
+(`#F5F4ED`) as `paper`. The `primary` accent color is the only token that
+varies between presets; `secondary` and `garnet` are drawn from the same
+canonical brand set. No hue outside the six brand colors (Black Kite,
+Morning Snow, Amazon Mist, Aqua Mist, Toxic Orange, Garnet) or their direct
+derivatives is permitted.
 
-The Swift sources currently hardcode raw colors in a few places. When a
-coding agent applies this DESIGN.md to the app, replace these values with
-token references (e.g. an `UnshiftyTokens` enum or `Color` extension that
-mirrors the YAML front matter).
+| Preset | mood | primary | secondary | prompter text |
+|---|---|---|---|---|
+| `toxic_dark` (default) | dark | `#FF6037` Toxic Orange | `#A0C9CB` Aqua Mist | **`primary`** (#FF6037, AA 5.16:1) |
+| `toxic_light` | light | `#FF6037` Toxic Orange | `#A0C9CB` Aqua Mist | `text-on-ink` (paper) |
+| `forest_dark` | dark | `#469FA4` Aqua deep | `#A0C9CB` Aqua Mist | `text-on-ink` (paper) |
+| `cobalt_dark` | dark | `#D27A79` Garnet light | `#A0C9CB` Aqua Mist | `text-on-ink` (paper) |
+| `vapor_light` | light | `#469FA4` Aqua deep | `#A0C9CB` Aqua Mist | `text-on-paper` (ink) |
+| `mono_light` | light | `#D27A79` Garnet light | `#ECECDC` Amazon Mist | `text-on-paper` (ink) |
 
-| File | Current value | New token |
+Derived per-preset (computed, not authored): `ink-deep` = `#1A0E0D`; `paper-mist` = `#ECECDC`; `primary-hover` ≈ `primary` lightened ~6%; `primary-pressed` ≈ `primary` darkened ~7%; `primary-glow` = `primary` @ 40% opacity (hex suffix `66`).
+
+**Toxic Dark prompter text**: `toxic_dark` renders prompter text in Toxic
+Orange (`#FF6037`) on Black Kite (`#351E1C`) — WCAG AA at 5.16:1. This
+deliberately falls short of AAA (7:1) to deliver a night-mode-friendly warm
+glow. `ThemeTests.swift` applies a relaxed ≥4.5 floor for this pairing only;
+all other presets hold ≥7:1.
+
+### Contrast (verified for every preset)
+
+`ThemeTests.swift` asserts the pairings table holds for all six presets.
+Floors: `text-on-ink vs ink ≥ 7`, `text-on-paper vs paper ≥ 7`,
+`ink vs primary ≥ 4.5`, `paper vs primary ≥ 2.7` (UI-component context only),
+`text-on-ink vs garnet ≥ 4.5`, `secondary vs ink ≥ 4.5`,
+`promptText vs promptBackground ≥ 4.5` for `toxic_dark` / ≥ 7 for all others.
+Marketing is unaffected — only the app shell re-skins.
+
+### Switch behavior
+
+Picking a preset in Preferences immediately resets `appearance.backgroundColor`
+and `appearance.textColor` to the new theme's prompter surface — a deliberate
+"fresh start." After the switch, the per-anchor color picker
+(`AnchorContextMenu`) still lets the user override locally; that override
+persists until the next theme switch.
+
+## Migration map (resolved)
+
+The original migration is done — every call site below now reads from the
+active `Theme` (via `@Environment(\.theme)`). Hex literals appear only in
+`ThemePresets.swift` (token *definitions*, not call sites).
+
+| File | Was | Now |
 |---|---|---|
-| `Appearance.swift` line 18 | `Color(red: 0.012, green: 0.014, blue: 0.018)` (≈ `#030405`) | `colors.ink` (`#351E1C`) |
-| `Appearance.swift` line 20 | `Color.white` | `colors.text-on-ink` (`#F5F4ED`) |
-| `ContentView.swift` line 260 | `.stroke(.red, …)` (Anchor ring) | `colors.primary` (`#FF6037`) |
-| `ContentView.swift` line 261 | `.shadow(color: .red.opacity(0.70), radius: 4)` | `elevation.glow-anchor` |
-| `AnchorContextMenu.swift` text presets | hardcoded `Color(red: …)` palette | leave untouched — these are user-facing color *picker presets*, not brand. The default for new anchors should be `colors.ink` background + `colors.text-on-ink` text. |
+| `Appearance.swift:18` | `Color(red: 0.012, green: 0.014, blue: 0.018)` (≈ `#030405`) | `Theme.default.promptBackground` (active theme's `ink` for default-presets, `paper` for `vapor_light`/`mono_light`) |
+| `Appearance.swift:20` | `Color.white` | `Theme.default.promptText` |
+| `TeleprompterViewport.swift:51` (Anchor ring stroke) | `.stroke(.red, lineWidth: 6)` | `.stroke(theme.primary, lineWidth: 6)` |
+| `TeleprompterViewport.swift:52` (Anchor ring shadow) | `.shadow(color: .red.opacity(0.70), …)` | `.shadow(color: theme.primaryGlow, …)` |
+| `TeleprompterViewport.swift:265, 270, 273` (resize handle) | `.red` stroke / icon / shadow | `theme.primary` / `theme.primary` / `theme.primaryGlow` |
+| `ContentView.swift:260` (bottom progress bar stroke) | `.stroke(.red, …)` | `.stroke(theme.primary, …)` |
+| `ContentView.swift:261` (bottom progress bar shadow) | `.shadow(color: .red.opacity(0.70), …)` | `.shadow(color: theme.primaryGlow, …)` |
+| `AnchorContextMenu.swift:149-168` (per-anchor picker palette) | hardcoded `Color(red: …)` palette | **left untouched** — these are per-anchor user *overrides*, not theme tokens. |
 
-When the user-facing color picker is rethought as the *theme presets*
-described above, the picker presets become the entry points for swapping
-the entire token set, not just the anchor's background/text pair.
+**Note:** the original Migration map cited `ContentView.swift:260-261` as the
+"Anchor ring." Those lines are actually the bottom progress bar — the real
+Anchor ring stroke is in `TeleprompterViewport.swift:51-52`. Both migrated to
+`theme.primary` / `theme.primaryGlow`.
 
-### Suggested Swift surface
+### Known follow-ups (not in current migration scope)
+
+These are red/black/white literals that would benefit from theme tokens but
+fell outside the original Migration map. Surface as a separate cleanup pass:
+
+- `ScriptListRow.swift:73` — `.red` delete icon → `theme.garnet`.
+- `FirstRunCoachmarks.swift:45` — `Color.black.opacity(0.55)` overlay →
+  `theme.surfaceOverlay` (which is `ink @ 80%`).
+- `KeycapButton.swift` — `Color.black` / `Color.white` for grain/sheen
+  effects. These are visual-chrome effects, not brand colors; leave for now.
+
+### Swift surface (shipped)
 
 ```swift
-enum UnshiftyTokens {
-  enum Colors {
-    static let ink         = Color(.sRGB, red: 0x35/255, green: 0x1E/255, blue: 0x1C/255, opacity: 1)
-    static let inkDeep     = Color(.sRGB, red: 0x1A/255, green: 0x0E/255, blue: 0x0D/255, opacity: 1)
-    static let paper       = Color(.sRGB, red: 0xF5/255, green: 0xF4/255, blue: 0xED/255, opacity: 1)
-    static let paperMist   = Color(.sRGB, red: 0xEC/255, green: 0xEC/255, blue: 0xDC/255, opacity: 1)
-    static let primary     = Color(.sRGB, red: 0xFF/255, green: 0x60/255, blue: 0x37/255, opacity: 1)
-    static let secondary   = Color(.sRGB, red: 0xA0/255, green: 0xC9/255, blue: 0xCB/255, opacity: 1)
-    static let garnet      = Color(.sRGB, red: 0x73/255, green: 0x36/255, blue: 0x35/255, opacity: 1)
-    static let textOnInk   = paper
-    static let textOnPaper = ink
-  }
-}
+@Environment(\.theme) private var theme        // value-type read path
+@EnvironmentObject private var themeManager: ThemeManager  // write path
+
+theme.ink, theme.primary, theme.primaryGlow, theme.garnet, …
+themeManager.preset = .vaporLight              // triggers re-skin + persist
 ```
 
-This is a starting point — the agent applying it should generate the full
-token surface from the YAML front matter, not just the colors above.
+`Theme` is a value type with the brand tokens plus the prompter mapping;
+derived tokens (`textOnInk`, `borderSubtle`, etc.) are computed properties.
+`ThemeManager` is an `@ObservableObject` that loads/saves via the existing
+`Persistence` pattern using key `"appearance.themePreset"`.
 
 ## Open items
 
@@ -693,4 +745,3 @@ locked.
   `glow-anchor` outer glow, no text.
 - Favicon at 16px, 32px, 180px (apple-touch-icon).
 - Demo video of the Anchor fade on a real recording rig.
-- Theme preset palettes (see *Future: theme presets*).

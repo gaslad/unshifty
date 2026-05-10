@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Minimal Cmd+, preferences. Only houses system integrations that genuinely
-/// don't have a natural direct-manipulation home — the anchor itself owns
+/// Minimal Cmd+, preferences. Houses the theme picker and system integrations
+/// that don't have a natural direct-manipulation home — the anchor itself owns
 /// everything else (color, fade, alignment, mirror, anchor size, speed, etc.).
 struct PreferencesSheet: View {
     @EnvironmentObject private var globalHotkeys: GlobalHotkeyManager
@@ -10,6 +10,10 @@ struct PreferencesSheet: View {
 
     var body: some View {
         Form {
+            Section("Theme") {
+                ThemePickerView()
+            }
+
             Section {
                 Toggle(isOn: $globalHotkeys.enabled) {
                     Label("Global Hotkeys", systemImage: "keyboard")
@@ -35,7 +39,7 @@ struct PreferencesSheet: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 420, height: 360)
+        .frame(width: 480, height: 560)
     }
 
     private var remoteToggleLabel: String {

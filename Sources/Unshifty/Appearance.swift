@@ -15,12 +15,13 @@ final class Appearance: ObservableObject {
     /// Fraction of the anchor height that fades in/out at each edge (symmetric
     /// top and bottom). 0 = no fade, 0.4 = aggressive.
     @Published var fadeAmount: Double = 0.20
-    @Published var backgroundColor = Color(red: 0.012, green: 0.014, blue: 0.018)
+    @Published var backgroundColor: Color = Theme.default.promptBackground
     @Published var backgroundOpacity: Double = 1
-    @Published var textColor = Color.white
+    @Published var textColor: Color = Theme.default.promptText
     @Published var progressBarEnabled = true
-    /// Whether the red anchor-edge ring (used for setup/resize feedback) is shown
-    /// when pointer activity reveals the Anchor chrome.
+    /// Whether the anchor-edge ring (rendered in the active theme's `primary`,
+    /// used for setup/resize feedback) is shown when pointer activity reveals
+    /// the Anchor chrome.
     @Published var anchorRingEnabled = true
 
     private var cancellables = Set<AnyCancellable>()
