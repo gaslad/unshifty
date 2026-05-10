@@ -18,7 +18,8 @@
 ## Validation
 - `swift test --filter ThemeTests` passed: 30 tests, 0 failures.
 - `swift test` passed: 95 tests, 0 failures.
-- Final clean installed-app build/open verification to run after this correction is committed, so About does not show a dirty build.
+- `./scripts/build-app.sh` passed from clean `main`; installed app launched.
+- Installed app binary stamp verified as `main @ dbef9bf (2026-05-10 21:00)` before this final status-only record update.
 
 ## Known issues / blockers
 - No active blocker.
