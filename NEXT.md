@@ -1,20 +1,21 @@
 # Next — Unshifty
 
-**Wait for the next implementation brief before starting new implementation.**
+**Add an Opacity button opposite the Themes button so background opacity can be adjusted in 10% increments.**
 
-**Intelligence:** Low
-**Effort:** Low
-**Best-fit agent:** Claude Code or Codex — no implementation is pending; the next session should start from a fresh brief.
+**Intelligence:** Medium
+**Effort:** Medium
+**Best-fit agent:** Codex — the task is a scoped SwiftUI/AppKit UI implementation with clear behavior and validation needs.
 
 ## Why
-All six theme palettes have been updated from their provided reference images: Toxic Dark, Toxic Light, Forest Dark, Tokyo Night, Vapor Light, and Berry Light. No next implementation task has been selected yet.
+The app already has a Themes control in the chrome. The next product improvement is to add a matching Opacity control on the opposite side so the user can adjust background opacity quickly without digging through deeper settings. The control should change opacity in 10% increments and update the relevant appearance state consistently.
 
 ## How to start
-- Read `AGENTS.md`, `STATUS.md`, and this file.
-- Wait for the user to provide the next concrete implementation brief.
-- If the next task touches visual design, also read `DESIGN.md`, the relevant theme YAML/Swift files, and `Tests/UnshiftyTests/ThemeTests.swift`.
+- Read `AGENTS.md`, `STATUS.md`, `DESIGN.md`, and the UI files around the current Themes button.
+- Locate the existing Themes button implementation with `rg "Themes|Theme"` in `Sources/Unshifty/`.
+- Add an opposite-side Opacity button/control that changes background opacity in 10% increments and keeps text readable.
+- Run the focused relevant tests, then `swift test`; perform manual visual QA via a rebuilt installed app.
 
 ## Done when
-- A fresh brief has been scoped into exactly one task.
-- Validation for that task passes.
-- `STATUS.md`, `NEXT.md`, and `_ACTIVITY.log` reflect the outcome before closeout.
+- The new Opacity control appears opposite the Themes button and can adjust background opacity in 10% steps.
+- The opacity change is persisted or reset according to the app's existing appearance-state conventions.
+- Tests pass, the installed app is rebuilt/opened for review, About shows the current clean commit, and git status is clean.

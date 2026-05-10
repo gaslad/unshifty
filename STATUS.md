@@ -1,7 +1,7 @@
 # Status — Unshifty
 
-**Last updated:** 2026-05-10 21:49 AEST
-**Last session:** Redid Tokyo Night to the Void black/red reference palette while keeping the repo closeout clean.
+**Last updated:** 2026-05-10 22:02 AEST
+**Last session:** Wrapped the theme-palette pass and queued the next UI task: add an Opacity button opposite Themes.
 
 ## Current state
 - `main` contains the current pre-launch native macOS app architecture: SwiftPM executable, SwiftUI/AppKit UI, hand-mirrored theme presets, and local docs as the agent collaboration layer.
@@ -14,6 +14,7 @@
 - Updated `brand/themes/cobalt_dark.yaml` so Tokyo Night uses Void black `#100101` as `ink` / prompter background and red `#FF0033` as `primary` / prompter text.
 - Mirrored the Tokyo Night reference palette in `Sources/Unshifty/ThemePresets.swift`.
 - Updated `DESIGN.md` and `ThemeTests` to document and guard the revised Tokyo Night reference pairing.
+- Added a handoff-only next task to implement an Opacity button opposite the Themes button.
 
 ## Validation
 - `swift test --filter ThemeTests` passed: 34 tests, 0 failures.
@@ -23,3 +24,4 @@
 ## Known issues / blockers
 - No active blocker.
 - The six theme palettes have now all been refreshed from provided references.
+- Next implementation task is queued in `NEXT.md`.
