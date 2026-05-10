@@ -1,24 +1,22 @@
 # Status — Unshifty
 
-**Last updated:** 2026-05-10 14:55 AEST
-**Last session:** Shipped the 6-theme preset system end-to-end (Theme value type, ThemeManager, EnvironmentKey, 2×3 swatch picker in Preferences, full migration of every red/black-default call site listed in `DESIGN.md`'s Migration map). 92/92 tests pass; signed + notarized + stapled build installed. User manual-verified and queued three follow-ups for next session.
+**Last updated:** 2026-05-10 16:15 AEST
+**Last session:** Cleared the v0.1 launch blocker (Gatekeeper live-test passed cleanly with simulated Safari quarantine), then knocked out two queued theme-touched follow-ups: orbital chrome icons now follow `theme.textOnInk` with active-glow on `theme.primary`, and a new paintpalette button on the orbit cycles through all 6 presets.
 
 ## Current state
-- Working branch: `claude/focused-northcutt-63459d` (worktree at `.claude/worktrees/focused-northcutt-63459d`). Worktree is dirty — theme implementation uncommitted. `main` still at `9dd5b56`.
-- `swift test` green: **92 tests, 0 failures** (65 prior + 27 new in `Tests/UnshiftyTests/ThemeTests.swift`).
-- `~/Applications/Unshifty.app` is signed, notarized (`status: Accepted`), stapled, installed. BuildInfo stamped `claude/focused-northcutt-63459d @ 9dd5b56-dirty (2026-05-10 14:46)`.
-- Theme system live: Cmd+, → Theme picker shows 6 presets in a 2×3 grid (3 dark / 3 light). Selection persists via `appearance.themePreset` in UserDefaults; switching a preset resets the prompter background/text to that theme's defaults.
-- Six presets shipped: `toxic_dark` (default), `toxic_light`, `forest_dark`, `cobalt_dark`, `vapor_light`, `mono_light`. YAML canonical at `brand/themes/<id>.yaml`; Swift literals mirror in `Sources/Unshifty/ThemePresets.swift`; round-trip tests enforce parity. Every preset clears the contrast pairings table.
-- `DESIGN.md` updated: `## Future: theme presets` lifted to `## Theme presets` with locked palette table; Migration map corrected (the original mis-cited `ContentView.swift:260-261` as the Anchor ring — those are the bottom progress bar; the real ring is `TeleprompterViewport.swift:51-52`).
+- Working branch: `claude/zealous-antonelli-f59f90` (rebased on `claude/focused-northcutt-63459d` at `03238fb feat: 6-theme preset system + brand-palette redesign`). `main` still at `9dd5b56` — preset system + redesign + chrome polish all unmerged.
+- Worktree: dirty with 2 uncommitted files (chrome polish from this session). `git status --short`: `M Sources/Unshifty/EdgeChromeOverlay.swift`, `M Sources/Unshifty/KeycapButton.swift`. Total +69/-9.
+- `swift test` green: **93 tests, 0 failures** (28 in `ThemeTests.swift` including `testContrast_promptTextVsPromptBackground`).
+- `~/Applications/Unshifty.app` is signed (AWAKEN STUDIOS NF83JA9W26), notarized (`Accepted`, submission `7ab2bf43`), stapled, installed. Stamped today at 16:14.
+- **Gatekeeper: clean pass.** `spctl --assess` returns `accepted, source=Notarized Developer ID` even with simulated Safari quarantine attribute. New users will get the standard "downloaded from internet" dialog, not the scary "unidentified developer" one. v0.1 launch blocker cleared.
+- Theme-aware orbit chrome live: Lock, Float, Speed pair, Font pair, and Reset render icons in `theme.textOnInk` (paper) and active glow in `theme.primary`. Ember play hero left intentionally untouched (brand-action signal). New theme-cycle button at angle 180° (paintpalette icon, demoted size 44) cycles through `Theme.allPresets` order on tap.
 
 ## Recently changed
-- New: `Sources/Unshifty/Theme.swift`, `ThemePresets.swift`, `Theme+Environment.swift`, `ThemeManager.swift`, `ThemePickerView.swift`; `Tests/UnshiftyTests/ThemeTests.swift`; six YAMLs under `brand/themes/`.
-- Modified: `Appearance.swift` (defaults pull from `Theme.default`), `TeleprompterViewport.swift` (Anchor ring + resize handle on `theme.primary` / `theme.primaryGlow`), `ContentView.swift` (progress bar on theme), `PreferencesSheet.swift` (Theme section at top, sheet 480×560), `UnshiftyApp.swift` (ThemeManager wired to both window + Settings; `onPresetChanged` resets prompter colors), `DESIGN.md` (palette table + corrected Migration map).
+- Modified: `Sources/Unshifty/KeycapButton.swift` — added optional `iconTint`/`glowTint` overrides to `KeycapButton`, `KeycapSegmentedPair`, and the `KeycapBtn` factory; default behavior unchanged when nil.
+- Modified: `Sources/Unshifty/EdgeChromeOverlay.swift` — pulled in `@EnvironmentObject ThemeManager` and `@Environment(\.theme)`; wired theme overrides on the 5 matte-tone orbital buttons; added `themeButton` view + `cycleTheme()` helper; added theme button at angle 180° in the corners ZStack.
 
 ## Known issues / blockers
-- **User feedback queued for next session** (no functional bugs):
-  1. **Off-brand palettes.** `cobalt_dark` (saturated blue) and `vapor_light` (saturated purple) introduce hues outside the canonical 6-color reference (Black Kite, Morning Snow, Amazon Mist, Aqua Mist, Toxic Orange, Garnet). Need redesign to stay inside brand. Forest and Mono survived user review.
-  2. **Toxic Light vs Toxic Dark visually identical.** Same hexes; the `mood` flag has nothing to render against because no light-shell layout exists yet. User proposal: differentiate via prompter text color — Toxic Dark uses `primary` (Toxic Orange) text on `ink` for night-mode-friendly reading; Toxic Light keeps paper-on-ink.
-  3. **Orbital button icons should follow theme text color** (currently theme-invariant). Discrete mechanical change.
-- AnchorContextMenu's per-anchor color picker palette (`AnchorContextMenu.swift:149-168`) now overlaps semantically with themes — needs a future review pass; explicitly out of scope for this iteration.
-- Worktree dirty — needs commit/merge before next iteration.
+- Worktree dirty — chrome polish needs to be committed before a clean v0.1 cut.
+- `claude/focused-northcutt-63459d` and `claude/zealous-antonelli-f59f90` both unmerged. `main` doesn't yet contain the preset system, palette redesign, or chrome polish. Need a branch-strategy decision: single squashed PR, or two commits (preset system, then chrome polish).
+- **AnchorContextMenu revamp deferred** — genuine design pass needed (menu hierarchy, swatch UI, reset semantics for per-anchor overrides vs theme defaults). Not safe to freelance autonomously. See `Sources/Unshifty/AnchorContextMenu.swift:149-168` for the hardcoded per-anchor color palette that overlaps semantically with themes.
+- Theme button placement at angle 180° is deliberately asymmetric (no mirror at angle 0°). Visually breaks the perfect ⌒-arc symmetry — user may want to relocate or balance with another control. Easy to revisit.
