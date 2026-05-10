@@ -1,0 +1,17 @@
+name: cosmos_marble
+displayName: Cosmos Marble
+mood: light
+colors:
+  ink: "#631716"
+  ink-deep: "#3B0B0B"
+  paper: "#F6FAFC"
+  paper-mist: "#D7E8F0"
+  primary: "#74A5BE"
+  primary-hover: "#8CB7CD"
+  primary-pressed: "#5F8FAA"
+  primary-glow: "#74A5BE66"
+  secondary: "#A8C9D8"
+  garnet: "#4E0F0E"
+prompter:
+  background: primary
+  text: text-on-paper     # Dark red on Cosmos Marble — AA (4.73:1), reference match

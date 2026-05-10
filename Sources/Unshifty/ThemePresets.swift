@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The six locked presets, hand-mirrored from `brand/themes/*.yaml`. The YAML
+/// The locked presets, hand-mirrored from `brand/themes/*.yaml`. The YAML
 /// files are the canonical spec; this file mirrors them. Round-trip tests in
 /// `ThemeTests.swift` enforce that the two stay in sync.
 ///
@@ -137,5 +137,59 @@ enum ThemePresets {
         garnet: hex("4C102B"),
         promptBackground: hex("E7B7C2"),    // paper
         promptText: hex("120D10")           // text-on-paper (= ink) — near-black on Berry, AAA (10.96:1)
+    )
+
+    static let cherryCola = Theme(
+        id: .cherryCola,
+        displayName: "Cherry Cola",
+        mood: .dark,
+        ink: hex("9A0002"),                 // Cherry Cola reference red
+        inkDeep: hex("5E0001"),
+        paper: hex("F5F4ED"),
+        paperMist: hex("EADDD6"),
+        primary: hex("EEE6DF"),             // Cream reference text
+        primaryHover: hex("FFF1EA"),
+        primaryPressed: hex("D8C5BD"),
+        primaryGlow: hex8("EEE6DF66"),
+        secondary: hex("F5C4BC"),
+        garnet: hex("5E0001"),
+        promptBackground: hex("9A0002"),    // ink
+        promptText: hex("EEE6DF")           // primary — cream on Cherry Cola, AAA (7.17:1)
+    )
+
+    static let cosmosMarble = Theme(
+        id: .cosmosMarble,
+        displayName: "Cosmos Marble",
+        mood: .light,
+        ink: hex("631716"),                 // Dark red reference text
+        inkDeep: hex("3B0B0B"),
+        paper: hex("F6FAFC"),
+        paperMist: hex("D7E8F0"),
+        primary: hex("74A5BE"),             // Cosmos Marble reference blue
+        primaryHover: hex("8CB7CD"),
+        primaryPressed: hex("5F8FAA"),
+        primaryGlow: hex8("74A5BE66"),
+        secondary: hex("A8C9D8"),
+        garnet: hex("4E0F0E"),
+        promptBackground: hex("74A5BE"),    // primary
+        promptText: hex("631716")           // text-on-paper (= ink) — dark red on Cosmos Marble, AA (4.73:1)
+    )
+
+    static let candyBlush = Theme(
+        id: .candyBlush,
+        displayName: "Candy Blush",
+        mood: .light,
+        ink: hex("351E1C"),
+        inkDeep: hex("1A0E0D"),
+        paper: hex("FFF5E4"),
+        paperMist: hex("ED7ABD"),           // Pink reference background
+        primary: hex("FFE7C0"),             // Candy Blush reference text
+        primaryHover: hex("FFF0D6"),
+        primaryPressed: hex("EED2A8"),
+        primaryGlow: hex8("FFE7C066"),
+        secondary: hex("ED7ABD"),
+        garnet: hex("6E2752"),
+        promptBackground: hex("351E1C"),    // ink
+        promptText: hex("FFE7C0")           // primary — Candy Blush cream on Black Kite, AAA (12.88:1)
     )
 }

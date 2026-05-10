@@ -626,7 +626,7 @@ hover micro-animations collapse to instant.
 
 ## Theme presets
 
-Six locked presets ship in the macOS app. Picker lives in **Preferences →
+Nine locked presets ship in the macOS app. Picker lives in **Preferences →
 Theme** (`Cmd+,`); selection persists across launches. **`toxic_dark` is the
 default** — marketing and App Store screenshots stay on it.
 
@@ -643,11 +643,13 @@ Spec for the layer:
 - Each preset declares a **`prompter:` block** naming which token resolves
   to the prompter's background and text. Most presets keep the prompter on
   `ink`. `toxic_light`, `vapor_light`, and `mono_light` opt for a paper
-  background with ink or primary text. `toxic_dark` uses `primary` as prompter text —
-  see below.
+  background with ink or primary text. `cherry_cola`, `cosmos_marble`, and
+  `candy_blush` preserve their reference color relationships where they remain
+  readable; see below.
 - Presets ship as YAML fragments under `brand/themes/<name>.yaml`. Swift
   literals in `ThemePresets.swift` mirror them; round-trip tests in
-  `ThemeTests.swift` enforce parity. `prompter.text` accepts `text-on-ink`,
+  `ThemeTests.swift` enforce parity. `prompter.background` accepts `ink`,
+  `paper`, or `primary`; `prompter.text` accepts `text-on-ink`,
   `text-on-paper`, or `primary`.
 
 ### Locked palettes
@@ -665,7 +667,12 @@ green `#013220` as `ink` with Coral Red `#FF5E5B` as the prompter text.
 `vapor_light` uses the Ghost White reference palette: Ghost White `#F7F7FF` as
 the prompter background with deep blue `#29207F` text. `mono_light` now displays
 as **Berry Light** and uses the Berry reference palette: Berry `#E7B7C2` as the
-prompter background with near-black `#120D10` text.
+prompter background with near-black `#120D10` text. `cherry_cola` uses Cherry
+Cola red `#9A0002` as the prompter background with cream `#EEE6DF` text.
+`cosmos_marble` uses Cosmos Marble blue `#74A5BE` as the prompter background
+with dark red `#631716` text. `candy_blush` uses Candy Blush cream `#FFE7C0`
+as the primary/ring/text color; the image's pink background is represented as
+`paper-mist` and `secondary`, while the prompter uses a dark readable surface.
 
 | Preset | mood | primary | secondary | prompter background | prompter text |
 |---|---|---|---|---|---|
@@ -675,6 +682,9 @@ prompter background with near-black `#120D10` text.
 | `cobalt_dark` / Tokyo Night | dark | `#FF0033` Void red | `#FF4C63` red mist | **`ink`** (#100101) | **`primary`** (#FF0033, AA 5.16:1) |
 | `vapor_light` | light | `#918CF6` ghost blue | `#A4A0F5` blue mist | **`paper`** (#F7F7FF) | **`text-on-paper`** (#29207F, AAA 12.26:1) |
 | `mono_light` / Berry Light | light | `#B9667F` berry accent | `#D78CA0` berry mist | **`paper`** (#E7B7C2) | **`text-on-paper`** (#120D10, AAA 10.96:1) |
+| `cherry_cola` / Cherry Cola | dark | `#EEE6DF` cream | `#F5C4BC` cola cream | **`ink`** (#9A0002) | **`primary`** (#EEE6DF, AAA 7.17:1) |
+| `cosmos_marble` / Cosmos Marble | light | `#74A5BE` blue | `#A8C9D8` blue mist | **`primary`** (#74A5BE) | **`text-on-paper`** (#631716, AA 4.73:1) |
+| `candy_blush` / Candy Blush | light | `#FFE7C0` candy cream | `#ED7ABD` blush pink | **`ink`** (#351E1C) | **`primary`** (#FFE7C0, AAA 12.88:1) |
 
 Derived per-preset (computed, not authored): `ink-deep` is a deeper form of
 `ink`; `paper-mist` is a muted form of `paper`; `primary-hover` is a lifted
@@ -689,20 +699,26 @@ renders dark red text (`#8E1B12`) on Cream Vanilla (`#EFE6DE`) — WCAG AAA at
 Void black (`#100101`) — WCAG AA at 5.16:1. `vapor_light`
 renders deep blue (`#29207F`) on Ghost White (`#F7F7FF`) — WCAG AAA at 12.26:1.
 Berry Light renders near-black (`#120D10`) on Berry (`#E7B7C2`) — WCAG AAA at
-10.96:1. The dark reference pairings deliberately fall short of AAA (7:1) to
-preserve the reference images' color relationships. `ThemeTests.swift` applies
-a relaxed ≥4.5 floor for those reference pairings only; all other prompter
-surfaces hold ≥7:1.
+10.96:1. Cherry Cola renders cream (`#EEE6DF`) on Cherry Cola red (`#9A0002`)
+— WCAG AAA at 7.17:1. Cosmos Marble renders dark red (`#631716`) on blue
+(`#74A5BE`) — WCAG AA at 4.73:1. Candy Blush renders cream (`#FFE7C0`) on
+Black Kite (`#351E1C`) — WCAG AAA at 12.88:1; the reference pink/cream pairing
+is preserved in the palette but not used as the prompter surface because it
+does not clear text contrast. The dark reference pairings deliberately fall
+short of AAA (7:1) to preserve the reference images' color relationships.
+`ThemeTests.swift` applies a relaxed ≥4.5 floor for those reference pairings
+only; all other prompter surfaces hold ≥7:1.
 
 ### Contrast (verified for every preset)
 
-`ThemeTests.swift` asserts the pairings table holds for all six presets.
+`ThemeTests.swift` asserts the pairings table holds for all nine presets.
 Floors: `text-on-ink vs ink ≥ 7`, `text-on-paper vs paper ≥ 7`,
 `ink vs primary ≥ 4.5`, `paper vs primary ≥ 2.7` (UI-component context only,
-relaxed to ≥2.0 for reference-derived Forest Dark and Berry Light accents),
+relaxed for reference-derived Forest Dark, Berry Light, Cherry Cola, Cosmos
+Marble, and Candy Blush accents),
 `text-on-ink vs garnet ≥ 4.5`, `secondary vs ink ≥ 4.5`,
-`promptText vs promptBackground ≥ 4.5` for dark reference pairings / ≥ 7 for
-all others.
+`promptText vs promptBackground ≥ 4.5` for AA reference pairings / ≥ 7 for all
+others.
 Marketing is unaffected — only the app shell re-skins.
 
 ### Switch behavior

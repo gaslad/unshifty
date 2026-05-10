@@ -10,6 +10,9 @@ enum ThemePresetID: String, CaseIterable, Identifiable {
     case cobaltDark = "cobalt_dark"
     case vaporLight = "vapor_light"
     case monoLight = "mono_light"
+    case cherryCola = "cherry_cola"
+    case cosmosMarble = "cosmos_marble"
+    case candyBlush = "candy_blush"
 
     var id: String { rawValue }
 }
@@ -70,7 +73,7 @@ extension Theme {
     /// App Store screenshots, and first-run launch all use this.
     static var `default`: Theme { ThemePresets.toxicDark }
 
-    /// Six locked presets in display order: dark row first, light row second.
+    /// Locked presets in display order.
     static var allPresets: [Theme] {
         [
             ThemePresets.toxicDark,
@@ -78,7 +81,10 @@ extension Theme {
             ThemePresets.cobaltDark,
             ThemePresets.toxicLight,
             ThemePresets.vaporLight,
-            ThemePresets.monoLight
+            ThemePresets.monoLight,
+            ThemePresets.cherryCola,
+            ThemePresets.cosmosMarble,
+            ThemePresets.candyBlush
         ]
     }
 
@@ -92,6 +98,9 @@ extension Theme {
         case .cobaltDark: return ThemePresets.cobaltDark
         case .vaporLight: return ThemePresets.vaporLight
         case .monoLight:  return ThemePresets.monoLight
+        case .cherryCola: return ThemePresets.cherryCola
+        case .cosmosMarble: return ThemePresets.cosmosMarble
+        case .candyBlush: return ThemePresets.candyBlush
         }
     }
 }

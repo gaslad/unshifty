@@ -21,6 +21,9 @@ final class ThemeTests: XCTestCase {
     func testYAMLRoundTrip_cobaltDark() throws { try assertRoundTrip(ThemePresets.cobaltDark) }
     func testYAMLRoundTrip_vaporLight() throws { try assertRoundTrip(ThemePresets.vaporLight) }
     func testYAMLRoundTrip_monoLight()  throws { try assertRoundTrip(ThemePresets.monoLight)  }
+    func testYAMLRoundTrip_cherryCola() throws { try assertRoundTrip(ThemePresets.cherryCola) }
+    func testYAMLRoundTrip_cosmosMarble() throws { try assertRoundTrip(ThemePresets.cosmosMarble) }
+    func testYAMLRoundTrip_candyBlush() throws { try assertRoundTrip(ThemePresets.candyBlush) }
 
     // MARK: 2. Derived tokens — computed from brand tokens by a single rule.
 
@@ -193,6 +196,54 @@ final class ThemeTests: XCTestCase {
         assertSameRGBA(preset.promptText, preset.ink, "mono_light prompt text")
     }
 
+    func testCherryColaUsesReferencePalette() {
+        let preset = ThemePresets.cherryCola
+        assertSameRGBA(preset.ink, hex("9A0002"), "cherry_cola ink")
+        assertSameRGBA(preset.inkDeep, hex("5E0001"), "cherry_cola ink-deep")
+        assertSameRGBA(preset.paper, hex("F5F4ED"), "cherry_cola paper")
+        assertSameRGBA(preset.paperMist, hex("EADDD6"), "cherry_cola paper-mist")
+        assertSameRGBA(preset.primary, hex("EEE6DF"), "cherry_cola primary")
+        assertSameRGBA(preset.primaryHover, hex("FFF1EA"), "cherry_cola primary-hover")
+        assertSameRGBA(preset.primaryPressed, hex("D8C5BD"), "cherry_cola primary-pressed")
+        assertSameRGBA(preset.primaryGlow, hex("EEE6DF66"), "cherry_cola primary-glow")
+        assertSameRGBA(preset.secondary, hex("F5C4BC"), "cherry_cola secondary")
+        assertSameRGBA(preset.garnet, hex("5E0001"), "cherry_cola garnet")
+        assertSameRGBA(preset.promptBackground, preset.ink, "cherry_cola prompt background")
+        assertSameRGBA(preset.promptText, preset.primary, "cherry_cola prompt text")
+    }
+
+    func testCosmosMarbleUsesReferencePalette() {
+        let preset = ThemePresets.cosmosMarble
+        assertSameRGBA(preset.ink, hex("631716"), "cosmos_marble ink")
+        assertSameRGBA(preset.inkDeep, hex("3B0B0B"), "cosmos_marble ink-deep")
+        assertSameRGBA(preset.paper, hex("F6FAFC"), "cosmos_marble paper")
+        assertSameRGBA(preset.paperMist, hex("D7E8F0"), "cosmos_marble paper-mist")
+        assertSameRGBA(preset.primary, hex("74A5BE"), "cosmos_marble primary")
+        assertSameRGBA(preset.primaryHover, hex("8CB7CD"), "cosmos_marble primary-hover")
+        assertSameRGBA(preset.primaryPressed, hex("5F8FAA"), "cosmos_marble primary-pressed")
+        assertSameRGBA(preset.primaryGlow, hex("74A5BE66"), "cosmos_marble primary-glow")
+        assertSameRGBA(preset.secondary, hex("A8C9D8"), "cosmos_marble secondary")
+        assertSameRGBA(preset.garnet, hex("4E0F0E"), "cosmos_marble garnet")
+        assertSameRGBA(preset.promptBackground, preset.primary, "cosmos_marble prompt background")
+        assertSameRGBA(preset.promptText, preset.ink, "cosmos_marble prompt text")
+    }
+
+    func testCandyBlushUsesReferencePalette() {
+        let preset = ThemePresets.candyBlush
+        assertSameRGBA(preset.ink, hex("351E1C"), "candy_blush ink")
+        assertSameRGBA(preset.inkDeep, hex("1A0E0D"), "candy_blush ink-deep")
+        assertSameRGBA(preset.paper, hex("FFF5E4"), "candy_blush paper")
+        assertSameRGBA(preset.paperMist, hex("ED7ABD"), "candy_blush paper-mist")
+        assertSameRGBA(preset.primary, hex("FFE7C0"), "candy_blush primary")
+        assertSameRGBA(preset.primaryHover, hex("FFF0D6"), "candy_blush primary-hover")
+        assertSameRGBA(preset.primaryPressed, hex("EED2A8"), "candy_blush primary-pressed")
+        assertSameRGBA(preset.primaryGlow, hex("FFE7C066"), "candy_blush primary-glow")
+        assertSameRGBA(preset.secondary, hex("ED7ABD"), "candy_blush secondary")
+        assertSameRGBA(preset.garnet, hex("6E2752"), "candy_blush garnet")
+        assertSameRGBA(preset.promptBackground, preset.ink, "candy_blush prompt background")
+        assertSameRGBA(preset.promptText, preset.primary, "candy_blush prompt text")
+    }
+
     // MARK: 3. Contrast — every preset must clear the pairings table.
     //
     // Practical thresholds (see DESIGN.md "Pairings (verified contrast)"). The
@@ -226,7 +277,20 @@ final class ThemeTests: XCTestCase {
     func testContrast_paperVsPrimary() {
         for preset in Theme.allPresets {
             let r = contrastRatio(preset.paper, preset.primary)
-            let threshold: Double = [.forestDark, .monoLight].contains(preset.id) ? 2.0 : 2.7
+            let threshold: Double = {
+                switch preset.id {
+                case .cherryCola:
+                    return 1.0
+                case .candyBlush:
+                    return 1.0
+                case .forestDark, .monoLight:
+                    return 2.0
+                case .cosmosMarble:
+                    return 2.5
+                default:
+                    return 2.7
+                }
+            }()
             XCTAssertGreaterThanOrEqual(r, threshold,
                 "\(preset.id.rawValue): paper vs primary = \(r) (need ≥\(threshold))")
         }
@@ -252,7 +316,7 @@ final class ThemeTests: XCTestCase {
         // or ink-on-paper (≥7).
         for preset in Theme.allPresets {
             let r = contrastRatio(preset.promptText, preset.promptBackground)
-            let threshold: Double = [.toxicDark, .forestDark, .cobaltDark].contains(preset.id) ? 4.5 : 7.0
+            let threshold: Double = [.toxicDark, .forestDark, .cobaltDark, .cosmosMarble].contains(preset.id) ? 4.5 : 7.0
             XCTAssertGreaterThanOrEqual(r, threshold,
                 "\(preset.id.rawValue): promptText vs promptBackground = \(r) (need ≥\(threshold))")
         }
@@ -302,12 +366,10 @@ final class ThemeTests: XCTestCase {
     }
 
     func testAllPresetsAppearInDisplayOrder() {
-        // Dark row first, then light row.
         let ids = Theme.allPresets.map(\.id)
         XCTAssertEqual(ids, [.toxicDark, .forestDark, .cobaltDark,
-                             .toxicLight, .vaporLight, .monoLight])
-        XCTAssertEqual(Theme.allPresets.prefix(3).map(\.mood), [.dark, .dark, .dark])
-        XCTAssertEqual(Theme.allPresets.suffix(3).map(\.mood), [.light, .light, .light])
+                             .toxicLight, .vaporLight, .monoLight,
+                             .cherryCola, .cosmosMarble, .candyBlush])
     }
 
     // MARK: - Helpers

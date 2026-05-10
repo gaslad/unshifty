@@ -1,0 +1,17 @@
+name: cherry_cola
+displayName: Cherry Cola
+mood: dark
+colors:
+  ink: "#9A0002"
+  ink-deep: "#5E0001"
+  paper: "#F5F4ED"
+  paper-mist: "#EADDD6"
+  primary: "#EEE6DF"
+  primary-hover: "#FFF1EA"
+  primary-pressed: "#D8C5BD"
+  primary-glow: "#EEE6DF66"
+  secondary: "#F5C4BC"
+  garnet: "#5E0001"
+prompter:
+  background: ink
+  text: primary           # Cream on Cherry Cola — AAA (7.17:1), reference match
