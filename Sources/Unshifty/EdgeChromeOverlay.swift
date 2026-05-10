@@ -12,6 +12,8 @@ struct EdgeChromeOverlay: View {
     @EnvironmentObject private var playback: PlaybackEngine
     @EnvironmentObject private var chrome: ChromeVisibility
     @EnvironmentObject private var library: ScriptLibrary
+    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(\.theme) private var theme
 
     let anchorSize: CGSize
 
@@ -93,6 +95,9 @@ struct EdgeChromeOverlay: View {
             // This places Lock/Float at the same y, Speed/Font at the same y — three
             // clean horizontal rows with ~33pt breathing room between each.
 
+            // Far-left utility — theme cycler (demoted, ~y=center)
+            themeButton.position(orbitalPosition(for: 180))
+
             // Lower-left flanking — lock (demoted, ~y=183 relative to frame)
             lockButton.position(orbitalPosition(for: 160))
 
@@ -112,13 +117,43 @@ struct EdgeChromeOverlay: View {
 
     // MARK: - Bottom-arc utility buttons (demoted)
 
+    /// Theme cycler — taps step through `Theme.allPresets` in display order
+    /// (3 dark, then 3 light). Faster than opening Preferences (Cmd+,) when the
+    /// user just wants to compare looks.
+    private var themeButton: some View {
+        KeycapBtn(
+            symbol: "paintpalette",
+            variant: .round,
+            size: demotedOrbitalDiameter,
+            demoted: true,
+            iconTint: theme.textOnInk,
+            glowTint: theme.primary
+        ) {
+            cycleTheme()
+            chrome.register()
+        }
+        .help("Cycle theme — \(theme.displayName)")
+        .accessibilityLabel("Cycle theme. Current: \(theme.displayName)")
+    }
+
+    private func cycleTheme() {
+        let order = Theme.allPresets.map(\.id)
+        guard let i = order.firstIndex(of: themeManager.preset) else {
+            themeManager.preset = order.first ?? .toxicDark
+            return
+        }
+        themeManager.preset = order[(i + 1) % order.count]
+    }
+
     private var lockButton: some View {
         KeycapBtn(
             symbol: anchor.anchorLocked ? "lock" : "lock.open",
             variant: .round,
             size: demotedOrbitalDiameter,
             isActive: anchor.anchorLocked,
-            demoted: true
+            demoted: true,
+            iconTint: theme.textOnInk,
+            glowTint: theme.primary
         ) {
             anchor.anchorLocked.toggle()
             chrome.register()
@@ -133,7 +168,9 @@ struct EdgeChromeOverlay: View {
             variant: .round,
             size: demotedOrbitalDiameter,
             isActive: anchor.overlayMode,
-            demoted: true
+            demoted: true,
+            iconTint: theme.textOnInk,
+            glowTint: theme.primary
         ) {
             anchor.overlayMode.toggle()
             chrome.register()
@@ -155,7 +192,8 @@ struct EdgeChromeOverlay: View {
             leftAction: { adjustSpeed(by: -11); chrome.register() },
             rightAction: { adjustSpeed(by: 11); chrome.register() },
             leftLongPress: { openSpeedSlider() },
-            rightLongPress: { openSpeedSlider() }
+            rightLongPress: { openSpeedSlider() },
+            iconTint: theme.textOnInk
         )
         .popover(isPresented: $showSpeedSlider) {
             KeycapSliderPopover(
@@ -192,7 +230,8 @@ struct EdgeChromeOverlay: View {
             leftAction: { adjustFontSize(by: -2) },
             rightAction: { adjustFontSize(by: 2) },
             leftLongPress: { openFontSlider() },
-            rightLongPress: { openFontSlider() }
+            rightLongPress: { openFontSlider() },
+            iconTint: theme.textOnInk
         )
         .popover(isPresented: $showFontSlider) {
             KeycapSliderPopover(
@@ -219,7 +258,13 @@ struct EdgeChromeOverlay: View {
 
     private var transportCluster: some View {
         HStack(spacing: 18) {
-            KeycapBtn(symbol: "arrow.uturn.backward", variant: .round, size: 57) {
+            KeycapBtn(
+                symbol: "arrow.uturn.backward",
+                variant: .round,
+                size: 57,
+                iconTint: theme.textOnInk,
+                glowTint: theme.primary
+            ) {
                 playback.resetScroll(armsCountdown: true)
                 chrome.register()
             }

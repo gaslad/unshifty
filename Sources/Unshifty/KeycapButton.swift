@@ -120,6 +120,12 @@ struct KeycapButton<Content: View>: View {
     /// "set occasionally" controls that share the orbit with frequently-used
     /// ones (e.g. Lock, Float). Active state still pops to full opacity.
     var demoted: Bool = false
+    /// Optional theme-follow overrides. When set, the icon and active-glow
+    /// render in the active theme's tokens instead of the tone's hardcoded
+    /// hex defaults. Used by orbit chrome so utility buttons read in the
+    /// active theme's text color and active state glows in `theme.primary`.
+    var iconTint: Color? = nil
+    var glowTint: Color? = nil
     var action: (() -> Void)?
     /// Fired on press ≥ 0.35s. When set, taps shorter than that fire `action`,
     /// longer presses fire `onLongPress`. When `nil`, every press fires `action`.
@@ -216,7 +222,7 @@ struct KeycapButton<Content: View>: View {
                 }
 
                 content()
-                    .foregroundStyle(p.iconColor)
+                    .foregroundStyle(iconTint ?? p.iconColor)
                     .opacity((demoted && !isActive) ? 0.6 : 1.0)
             }
             .frame(width: capW, height: capH)
@@ -225,7 +231,7 @@ struct KeycapButton<Content: View>: View {
             .animation(pressAnim, value: pressing)
         }
         .frame(width: bw, height: size)
-        .shadow(color: isActive ? p.glowColor.opacity(0.55) : .clear, radius: isActive ? 14 : 0)
+        .shadow(color: isActive ? (glowTint ?? p.glowColor).opacity(0.55) : .clear, radius: isActive ? 14 : 0)
         // Keyboard / switch-control focus ring — sits ~3pt outside the bezel.
         .overlay(
             bShape
@@ -294,6 +300,8 @@ extension KeycapButton where Content == KeycapSymbol {
         isActive: Bool = false,
         isDisabled: Bool = false,
         demoted: Bool = false,
+        iconTint: Color? = nil,
+        glowTint: Color? = nil,
         action: (() -> Void)? = nil
     ) {
         self.tone = tone
@@ -302,6 +310,8 @@ extension KeycapButton where Content == KeycapSymbol {
         self.isActive = isActive
         self.isDisabled = isDisabled
         self.demoted = demoted
+        self.iconTint = iconTint
+        self.glowTint = glowTint
         self.action = action
         let s = size
         self.content = { KeycapSymbol(symbol: symbol, size: s) }
@@ -326,6 +336,9 @@ struct KeycapSegmentedPair: View {
     /// regular action and longer ones fire `onLongPress`. Mirrors KeycapButton.
     var leftLongPress: (() -> Void)? = nil
     var rightLongPress: (() -> Void)? = nil
+    /// Optional theme-follow override. When set, both segment icons render in
+    /// this color instead of the tone's default. Mirrors `KeycapButton.iconTint`.
+    var iconTint: Color? = nil
 
     @GestureState private var leftPressing = false
     @GestureState private var rightPressing = false
@@ -447,7 +460,7 @@ struct KeycapSegmentedPair: View {
             }
 
             KeycapSymbol(symbol: symbol, size: size)
-                .foregroundStyle(p.iconColor)
+                .foregroundStyle(iconTint ?? p.iconColor)
         }
         .frame(width: segW, height: capH)
         .clipShape(capShape)
@@ -542,13 +555,15 @@ func KeycapBtn(
     isActive: Bool = false,
     isDisabled: Bool = false,
     demoted: Bool = false,
+    iconTint: Color? = nil,
+    glowTint: Color? = nil,
     onLongPress: (() -> Void)? = nil,
     action: @escaping () -> Void
 ) -> KeycapButton<KeycapSymbol> {
     var btn = KeycapButton(
         symbol: symbol, tone: tone, variant: variant,
         size: size, isActive: isActive, isDisabled: isDisabled,
-        demoted: demoted, action: action
+        demoted: demoted, iconTint: iconTint, glowTint: glowTint, action: action
     )
     btn.onLongPress = onLongPress
     return btn
