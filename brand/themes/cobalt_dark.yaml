@@ -13,5 +13,5 @@ colors:
   secondary: "#FF6257"
   garnet: "#7A0820"
 prompter:
-  background: ink
-  text: primary           # Bright Red Plus on reference dark — AA (4.54:1), night-mode
+  background: primary
+  text: text-on-paper     # Dark ink on Bright Red Plus — AA (4.54:1), reference match

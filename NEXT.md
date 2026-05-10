@@ -14,10 +14,11 @@ Toxic Dark and Tokyo Night have been updated from their provided reference image
 - Treat `DESIGN.md` as the source of truth for visual design changes.
 - Update only the selected theme's YAML/Swift preset/design notes/tests; do not modify other theme palettes in the same step.
 - Run `swift test --filter ThemeTests`, then full `swift test`.
-- Run `./scripts/build-app.sh` and launch `~/Applications/Unshifty.app` so the updated theme is visible immediately.
+- Make sure the change is on `main`, run `./scripts/build-app.sh`, and launch `~/Applications/Unshifty.app` so the updated theme is visible immediately.
 
 ## Done when
 - The next selected theme has a distinct palette, mirrored between YAML and Swift.
 - Contrast tests pass and any exact-palette guard is updated for that theme.
 - The rebuilt installed app is open for visual review.
+- About shows the current `main @ shorthash` build and `git status --short` is clean.
 - `STATUS.md`, `NEXT.md`, and `_ACTIVITY.log` reflect the outcome.

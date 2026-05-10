@@ -99,8 +99,8 @@ enum ThemePresets {
         primaryGlow: hex8("F9242466"),
         secondary: hex("FF6257"),
         garnet: hex("7A0820"),
-        promptBackground: hex("330414"),    // ink
-        promptText: hex("F92424")           // primary — Bright Red Plus on reference dark, AA (4.54:1) night-mode
+        promptBackground: hex("F92424"),    // primary — Bright Red Plus reference background
+        promptText: hex("330414")           // text-on-paper — dark ink on red, AA (4.54:1)
     )
 
     static let vaporLight = Theme(

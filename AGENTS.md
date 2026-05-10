@@ -96,13 +96,18 @@ At the end of every session, in order:
    Effort labels, or explicitly state that no implementation task is queued.
 4. Append a concise entry to `_ACTIVITY.log` when repo state materially changes.
 5. Confirm validation performed and list every file updated.
+6. End clean: if work happened on a task branch and needs to be visible in the
+   installed app, fast-forward or merge it to `main` before the visual build;
+   run the required validation/build/open loop; verify the About build string
+   when visual review matters; finish with `git status --short` empty.
 
 ## Validation
 
 - Run `swift test` for non-GUI validation.
 - Run `swift test --filter ThemeTests` when changing themes, palettes,
   `DESIGN.md`, `brand/themes/*.yaml`, or `ThemePresets.swift`.
-- After theme, palette, or visual design changes pass tests, run
+- After theme, palette, or visual design changes pass tests, make sure the
+  change is on `main`, run
   `./scripts/build-app.sh` and launch the installed
   `~/Applications/Unshifty.app` so the human can review the change immediately.
   This is the default visual-review closeout for palette work.

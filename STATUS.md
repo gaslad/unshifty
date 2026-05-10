@@ -1,7 +1,7 @@
 # Status — Unshifty
 
-**Last updated:** 2026-05-10 20:50 AEST
-**Last session:** Made build/install/open the default closeout for future theme and palette changes so visual updates are immediately reviewable in the app.
+**Last updated:** 2026-05-10 21:00 AEST
+**Last session:** Corrected Tokyo Night to match the reference direction: Bright Red Plus background with dark burgundy text, and tightened the clean-closeout rule.
 
 ## Current state
 - `main` contains the current pre-launch native macOS app architecture: SwiftPM executable, SwiftUI/AppKit UI, hand-mirrored theme presets, and local docs as the agent collaboration layer.
@@ -11,16 +11,14 @@
 - The old rename plan, completed Anchor chrome handoff, unused asset catalog, and unused script-library export helper were removed.
 
 ## Recently changed
-- Updated `brand/themes/cobalt_dark.yaml` so the stable `cobalt_dark` preset displays as Tokyo Night, uses Bright Red Plus `#F92424` as `primary`, and uses dark burgundy `#330414` as `ink`.
-- Mirrored the Tokyo Night palette and display name in `Sources/Unshifty/ThemePresets.swift`.
-- Updated `DESIGN.md` to document Tokyo Night as the next reference-red palette while preserving the one-theme-at-a-time workflow.
-- Added `ThemeTests.testCobaltDarkDisplaysAsTokyoNightAndUsesReferencePalette` and allowed Tokyo Night's reference-red prompter pairing to use the same AA floor as Toxic Dark.
-- Updated `AGENTS.md` and `NEXT.md` so future theme/palette changes default to running tests, `./scripts/build-app.sh`, and launching the installed app for immediate visual review.
+- Corrected Tokyo Night's prompter surface: `primary` Bright Red Plus `#F92424` is now the background and dark burgundy `ink` `#330414` is the text.
+- Updated `brand/themes/cobalt_dark.yaml`, `Sources/Unshifty/ThemePresets.swift`, `DESIGN.md`, and `ThemeTests` so YAML can declare `prompter.background: primary`.
+- Updated `AGENTS.md` and `NEXT.md` so future visual changes default to landing on `main`, rebuilding/opening the installed app, verifying About, and ending with a clean git status.
 
 ## Validation
 - `swift test --filter ThemeTests` passed: 30 tests, 0 failures.
 - `swift test` passed: 95 tests, 0 failures.
-- Docs-only workflow update after the Tokyo Night commit; no additional test run required.
+- Final clean installed-app build/open verification to run after this correction is committed, so About does not show a dirty build.
 
 ## Known issues / blockers
 - No active blocker.

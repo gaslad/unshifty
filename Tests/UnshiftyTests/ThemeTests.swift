@@ -124,6 +124,8 @@ final class ThemeTests: XCTestCase {
         assertSameRGBA(preset.primaryGlow, hex("F9242466"), "cobalt_dark primary-glow")
         assertSameRGBA(preset.secondary, hex("FF6257"), "cobalt_dark secondary")
         assertSameRGBA(preset.garnet, hex("7A0820"), "cobalt_dark garnet")
+        assertSameRGBA(preset.promptBackground, preset.primary, "cobalt_dark prompt background")
+        assertSameRGBA(preset.promptText, preset.ink, "cobalt_dark prompt text")
     }
 
     // MARK: 3. Contrast — every preset must clear the pairings table.
@@ -177,8 +179,8 @@ final class ThemeTests: XCTestCase {
     }
 
     func testContrast_promptTextVsPromptBackground() {
-        // toxic_dark and Tokyo Night use reference red as prompter text — AA
-        // (≥4.5) intentional for night-mode readability. All other presets use
+        // Toxic Dark and Tokyo Night use reference red pairings — AA (≥4.5)
+        // intentional for brand-faithful readability. All other presets use
         // paper-on-ink or ink-on-paper (≥7).
         for preset in Theme.allPresets {
             let r = contrastRatio(preset.promptText, preset.promptBackground)
@@ -267,7 +269,13 @@ final class ThemeTests: XCTestCase {
         assertColor(decoded.colors["garnet"],         preset.garnet,         "garnet",         file: file, line: line)
 
         // Prompter surface — the per-preset choice.
-        let pb = decoded.prompter.background == "ink" ? preset.ink : preset.paper
+        let pb: Color
+        switch decoded.prompter.background {
+        case "ink":     pb = preset.ink
+        case "paper":   pb = preset.paper
+        case "primary": pb = preset.primary
+        default:        pb = preset.ink
+        }
         let pt: Color
         switch decoded.prompter.text {
         case "text-on-ink":   pt = preset.textOnInk
