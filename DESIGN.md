@@ -652,29 +652,32 @@ Spec for the layer:
 
 ### Locked palettes
 
-All six presets use Black Kite (`#351E1C`) as `ink` and Morning Snow
-(`#F5F4ED`) as `paper`. The `primary` accent color is the only token that
-varies between presets; `secondary` and `garnet` are drawn from the same
-canonical brand set. No hue outside the six brand colors (Black Kite,
-Morning Snow, Amazon Mist, Aqua Mist, Toxic Orange, Garnet) or their direct
-derivatives is permitted.
+Theme presets may remap the authored color tokens to create distinct visual
+moods, but each preset still uses the same token roles. `toxic_dark` is the
+reference-image palette: Burgundy Brown (`#3C0016`) as `ink`, bright reference
+red (`#FF2A27`) as `primary`, and red-tinted support tokens derived from that
+pair. The remaining presets still use the original Black Kite / Morning Snow
+foundation until they are refreshed one at a time.
 
 | Preset | mood | primary | secondary | prompter text |
 |---|---|---|---|---|
-| `toxic_dark` (default) | dark | `#FF6037` Toxic Orange | `#A0C9CB` Aqua Mist | **`primary`** (#FF6037, AA 5.16:1) |
+| `toxic_dark` (default) | dark | `#FF2A27` bright reference red | `#FF6B61` coral red | **`primary`** (#FF2A27, AA 4.66:1) |
 | `toxic_light` | light | `#FF6037` Toxic Orange | `#A0C9CB` Aqua Mist | `text-on-ink` (paper) |
 | `forest_dark` | dark | `#469FA4` Aqua deep | `#A0C9CB` Aqua Mist | `text-on-ink` (paper) |
 | `cobalt_dark` | dark | `#D27A79` Garnet light | `#A0C9CB` Aqua Mist | `text-on-ink` (paper) |
 | `vapor_light` | light | `#469FA4` Aqua deep | `#A0C9CB` Aqua Mist | `text-on-paper` (ink) |
 | `mono_light` | light | `#D27A79` Garnet light | `#ECECDC` Amazon Mist | `text-on-paper` (ink) |
 
-Derived per-preset (computed, not authored): `ink-deep` = `#1A0E0D`; `paper-mist` = `#ECECDC`; `primary-hover` ≈ `primary` lightened ~6%; `primary-pressed` ≈ `primary` darkened ~7%; `primary-glow` = `primary` @ 40% opacity (hex suffix `66`).
+Derived per-preset (computed, not authored): `ink-deep` is a deeper form of
+`ink`; `paper-mist` is a muted form of `paper`; `primary-hover` is a lifted
+`primary`; `primary-pressed` is a compressed `primary`; `primary-glow` =
+`primary` @ 40% opacity (hex suffix `66`).
 
-**Toxic Dark prompter text**: `toxic_dark` renders prompter text in Toxic
-Orange (`#FF6037`) on Black Kite (`#351E1C`) — WCAG AA at 5.16:1. This
-deliberately falls short of AAA (7:1) to deliver a night-mode-friendly warm
-glow. `ThemeTests.swift` applies a relaxed ≥4.5 floor for this pairing only;
-all other presets hold ≥7:1.
+**Toxic Dark prompter text**: `toxic_dark` renders prompter text in bright
+reference red (`#FF2A27`) on Burgundy Brown (`#3C0016`) — WCAG AA at 4.66:1.
+This deliberately falls short of AAA (7:1) to preserve the reference image's
+low-light red-on-burgundy character. `ThemeTests.swift` applies a relaxed ≥4.5
+floor for this pairing only; all other presets hold ≥7:1.
 
 ### Contrast (verified for every preset)
 

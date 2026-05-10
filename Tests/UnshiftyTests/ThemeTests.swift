@@ -97,11 +97,24 @@ final class ThemeTests: XCTestCase {
         }
     }
 
+    func testToxicDarkUsesReferencePalette() {
+        let preset = ThemePresets.toxicDark
+        assertSameRGBA(preset.ink, hex("3C0016"), "toxic_dark ink")
+        assertSameRGBA(preset.inkDeep, hex("26000E"), "toxic_dark ink-deep")
+        assertSameRGBA(preset.paper, hex("FFF1EF"), "toxic_dark paper")
+        assertSameRGBA(preset.paperMist, hex("FFDAD6"), "toxic_dark paper-mist")
+        assertSameRGBA(preset.primary, hex("FF2A27"), "toxic_dark primary")
+        assertSameRGBA(preset.primaryHover, hex("FF4A42"), "toxic_dark primary-hover")
+        assertSameRGBA(preset.primaryPressed, hex("E0181E"), "toxic_dark primary-pressed")
+        assertSameRGBA(preset.primaryGlow, hex("FF2A2766"), "toxic_dark primary-glow")
+        assertSameRGBA(preset.secondary, hex("FF6B61"), "toxic_dark secondary")
+        assertSameRGBA(preset.garnet, hex("7A0820"), "toxic_dark garnet")
+    }
+
     // MARK: 3. Contrast — every preset must clear the pairings table.
     //
     // Practical thresholds (see DESIGN.md "Pairings (verified contrast)"). The
-    // `paper vs primary` floor is 2.7 (matches the default toxic_dark's 2.73
-    // measurement; DESIGN.md rounds to 3.0). The `secondary vs ink` floor is
+    // `paper vs primary` floor is 2.7 (UI component context). The `secondary vs ink` floor is
     // 4.5 (AA) — DESIGN.md's 7.0 is the default's achieved value, not a hard
     // floor; mono_light's neutral gray and vapor_light's saturated pink can't
     // hit AAA.
@@ -149,7 +162,7 @@ final class ThemeTests: XCTestCase {
     }
 
     func testContrast_promptTextVsPromptBackground() {
-        // toxic_dark uses Toxic Orange as prompter text — AA (≥4.5) intentional for
+        // toxic_dark uses reference red as prompter text — AA (≥4.5) intentional for
         // night-mode readability. All other presets use paper-on-ink or ink-on-paper (≥7).
         for preset in Theme.allPresets {
             let r = contrastRatio(preset.promptText, preset.promptBackground)
@@ -271,6 +284,11 @@ final class ThemeTests: XCTestCase {
         XCTAssertEqual(parsed.g, actual.g, accuracy: 1.5/255.0, "\(token).g", file: file, line: line)
         XCTAssertEqual(parsed.b, actual.b, accuracy: 1.5/255.0, "\(token).b", file: file, line: line)
         XCTAssertEqual(parsed.a, actual.a, accuracy: 1.5/255.0, "\(token).a", file: file, line: line)
+    }
+
+    private func hex(_ value: String) -> Color {
+        let parsed = ColorHex.parse(value)
+        return Color(.sRGB, red: parsed.r, green: parsed.g, blue: parsed.b, opacity: parsed.a)
     }
 
     private func brandThemesDirectory() -> URL {

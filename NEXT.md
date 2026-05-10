@@ -1,19 +1,21 @@
 # Next — Unshifty
 
-**Wait for the next product change request before starting new implementation.**
+**Wait for the next theme palette brief before starting new implementation.**
 
 **Intelligence:** Low
 **Effort:** Low
-**Best-fit agent:** Claude Code or Codex — no implementation is pending; the next session should start from the new brief once it exists.
+**Best-fit agent:** Claude Code or Codex — no implementation is pending; the next session should start from the next selected theme once it exists.
 
 ## Why
-The repo hygiene pass is complete and the current app architecture is documented. Adding speculative product work here would create stale state.
+Toxic Dark was updated from the provided burgundy/red reference image. The remaining palettes should be refreshed one at a time, and the next theme/reference has not been provided yet.
 
 ## How to start
-- Read `AGENTS.md`, `STATUS.md`, `NEXT.md`, `DESIGN.md`, and any domain doc relevant to the new brief.
+- Read `AGENTS.md`, `STATUS.md`, `NEXT.md`, `DESIGN.md`, `brand/themes/<selected-theme>.yaml`, `Sources/Unshifty/ThemePresets.swift`, and `Tests/UnshiftyTests/ThemeTests.swift`.
 - Treat `DESIGN.md` as the source of truth for visual design changes.
-- Treat `docs/VIEWPORT_GEOMETRY.md` as the active Anchor geometry standard for viewport or scroll-position work.
+- Update only the selected theme's YAML/Swift preset/design notes/tests; do not modify other theme palettes in the same step.
+- Run `swift test --filter ThemeTests`, then full `swift test`.
 
 ## Done when
-- A new concrete product brief exists.
-- The next task is scoped from current docs, not from stale cleanup notes.
+- The next selected theme has a distinct palette, mirrored between YAML and Swift.
+- Contrast tests pass and any exact-palette guard is updated for that theme.
+- `STATUS.md`, `NEXT.md`, and `_ACTIVITY.log` reflect the outcome.
