@@ -102,6 +102,10 @@ At the end of every session, in order:
 - Run `swift test` for non-GUI validation.
 - Run `swift test --filter ThemeTests` when changing themes, palettes,
   `DESIGN.md`, `brand/themes/*.yaml`, or `ThemePresets.swift`.
+- After theme, palette, or visual design changes pass tests, run
+  `./scripts/build-app.sh` and launch the installed
+  `~/Applications/Unshifty.app` so the human can review the change immediately.
+  This is the default visual-review closeout for palette work.
 - Run `./scripts/build-app.sh` when changing bundle resources, scripts, signing,
   icons, packaging, `Info.plist`, entitlements, or `BuildInfo` behavior.
 - Use manual visual QA for Anchor geometry, window behavior, and other
@@ -157,9 +161,9 @@ performing manual visual QA against a built app.
 ## Build And GUI Boundaries
 
 Do not launch GUI apps or interact with live app windows unless explicitly
-asked, or as a side effect of running `./scripts/build-app.sh`. The build script
-quits any running Unshifty instance and installs the bundle to
-`~/Applications/Unshifty.app`.
+asked, as part of the default theme/palette visual-review closeout, or as a side
+effect of running `./scripts/build-app.sh`. The build script quits any running
+Unshifty instance and installs the bundle to `~/Applications/Unshifty.app`.
 
 If signing hangs on timestamp/keychain access during validation, rerun
 `./scripts/build-app.sh` with `DEVELOPER_ID_APPLICATION` and
