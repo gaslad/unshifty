@@ -1,6 +1,6 @@
 # Status — Unshifty
 
-**Last updated:** 2026-05-11 08:57 AEST
+**Last updated:** 2026-05-11 08:59 AEST
 **Last session:** Added the Cherry Cola, Cosmos Marble, and Candy Blush theme presets on top of the accepted Opacity keycap state.
 
 ## Current state
@@ -20,7 +20,9 @@
 ## Validation
 - `swift test --filter ThemeTests` passed: 40 tests, 0 failures.
 - `swift test` passed: 105 tests, 0 failures.
-- Clean installed-app build/open verification is part of this closeout and will be reported after the branch is merged to `main`.
+- `./scripts/build-app.sh` was attempted after merging to `main`, but sandboxed SwiftPM could not write `/Users/gaston/.cache/clang/ModuleCache`.
+- Unsandboxed rerun was not approved by the automated escalation reviewer because the script can sign/notarize and overwrite `~/Applications/Unshifty.app`.
+- Installed-app build/open/About verification was not completed in this session.
 
 ## Known issues / blockers
-- No active blocker.
+- Installed-app closeout is pending: run `./scripts/build-app.sh` from an unrestricted Terminal context, open `~/Applications/Unshifty.app`, and verify About shows the current clean `main` commit without a `-dirty` suffix.

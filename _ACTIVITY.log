@@ -91,3 +91,4 @@
 2026-05-10T22:18 | codex | unshifty-app | added opposite-side Opacity keycap (10% step cycle with 20% floor), ran 99-test suite, rebuilt/signed/notarized/stapled/installed/launched app
 2026-05-11T08:37 | codex | unshifty-app | manual QA confirmed opacity control looks good; handoff docs updated and NEXT reset to wait-for-brief
 2026-05-11T08:57 | codex | unshifty-app | added Cherry Cola, Cosmos Marble, and Candy Blush theme presets; ThemeTests 40/40 and full swift test 105/105 green
+2026-05-11T08:59 | codex | unshifty-app | merged nine-preset work to main; installed-app build/open closeout blocked by sandbox cache writes and rejected unsandboxed script escalation
