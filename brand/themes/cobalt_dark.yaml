@@ -2,16 +2,16 @@ name: cobalt_dark
 displayName: Tokyo Night
 mood: dark
 colors:
-  ink: "#330414"
-  ink-deep: "#1F000C"
+  ink: "#100101"
+  ink-deep: "#050000"
   paper: "#FFF1EF"
   paper-mist: "#FFDAD6"
-  primary: "#F92424"
-  primary-hover: "#FF423A"
-  primary-pressed: "#D7191D"
-  primary-glow: "#F9242466"
-  secondary: "#FF6257"
-  garnet: "#7A0820"
+  primary: "#FF0033"
+  primary-hover: "#FF2A4D"
+  primary-pressed: "#D9002A"
+  primary-glow: "#FF003366"
+  secondary: "#FF4C63"
+  garnet: "#7A001C"
 prompter:
-  background: primary
-  text: text-on-paper     # Dark ink on Bright Red Plus — AA (4.54:1), reference match
+  background: ink
+  text: primary           # Red on Void black — AA (5.16:1), reference match

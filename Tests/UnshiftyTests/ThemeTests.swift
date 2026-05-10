@@ -146,18 +146,18 @@ final class ThemeTests: XCTestCase {
     func testCobaltDarkDisplaysAsTokyoNightAndUsesReferencePalette() {
         let preset = ThemePresets.cobaltDark
         XCTAssertEqual(preset.displayName, "Tokyo Night")
-        assertSameRGBA(preset.ink, hex("330414"), "cobalt_dark ink")
-        assertSameRGBA(preset.inkDeep, hex("1F000C"), "cobalt_dark ink-deep")
+        assertSameRGBA(preset.ink, hex("100101"), "cobalt_dark ink")
+        assertSameRGBA(preset.inkDeep, hex("050000"), "cobalt_dark ink-deep")
         assertSameRGBA(preset.paper, hex("FFF1EF"), "cobalt_dark paper")
         assertSameRGBA(preset.paperMist, hex("FFDAD6"), "cobalt_dark paper-mist")
-        assertSameRGBA(preset.primary, hex("F92424"), "cobalt_dark primary")
-        assertSameRGBA(preset.primaryHover, hex("FF423A"), "cobalt_dark primary-hover")
-        assertSameRGBA(preset.primaryPressed, hex("D7191D"), "cobalt_dark primary-pressed")
-        assertSameRGBA(preset.primaryGlow, hex("F9242466"), "cobalt_dark primary-glow")
-        assertSameRGBA(preset.secondary, hex("FF6257"), "cobalt_dark secondary")
-        assertSameRGBA(preset.garnet, hex("7A0820"), "cobalt_dark garnet")
-        assertSameRGBA(preset.promptBackground, preset.primary, "cobalt_dark prompt background")
-        assertSameRGBA(preset.promptText, preset.ink, "cobalt_dark prompt text")
+        assertSameRGBA(preset.primary, hex("FF0033"), "cobalt_dark primary")
+        assertSameRGBA(preset.primaryHover, hex("FF2A4D"), "cobalt_dark primary-hover")
+        assertSameRGBA(preset.primaryPressed, hex("D9002A"), "cobalt_dark primary-pressed")
+        assertSameRGBA(preset.primaryGlow, hex("FF003366"), "cobalt_dark primary-glow")
+        assertSameRGBA(preset.secondary, hex("FF4C63"), "cobalt_dark secondary")
+        assertSameRGBA(preset.garnet, hex("7A001C"), "cobalt_dark garnet")
+        assertSameRGBA(preset.promptBackground, preset.ink, "cobalt_dark prompt background")
+        assertSameRGBA(preset.promptText, preset.primary, "cobalt_dark prompt text")
     }
 
     func testVaporLightUsesGhostWhiteReferencePalette() {

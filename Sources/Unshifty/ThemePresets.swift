@@ -89,18 +89,18 @@ enum ThemePresets {
         id: .cobaltDark,
         displayName: "Tokyo Night",
         mood: .dark,
-        ink: hex("330414"),                 // Reference dark, lowered slightly for AA with Bright Red Plus
-        inkDeep: hex("1F000C"),
+        ink: hex("100101"),                 // Void reference black
+        inkDeep: hex("050000"),
         paper: hex("FFF1EF"),
         paperMist: hex("FFDAD6"),
-        primary: hex("F92424"),             // Bright Red Plus
-        primaryHover: hex("FF423A"),
-        primaryPressed: hex("D7191D"),
-        primaryGlow: hex8("F9242466"),
-        secondary: hex("FF6257"),
-        garnet: hex("7A0820"),
-        promptBackground: hex("F92424"),    // primary — Bright Red Plus reference background
-        promptText: hex("330414")           // text-on-paper — dark ink on red, AA (4.54:1)
+        primary: hex("FF0033"),             // Void reference red text
+        primaryHover: hex("FF2A4D"),
+        primaryPressed: hex("D9002A"),
+        primaryGlow: hex8("FF003366"),
+        secondary: hex("FF4C63"),
+        garnet: hex("7A001C"),
+        promptBackground: hex("100101"),    // ink — Void black reference background
+        promptText: hex("FF0033")           // primary — red on Void black, AA (5.16:1)
     )
 
     static let vaporLight = Theme(

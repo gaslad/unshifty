@@ -1,7 +1,7 @@
 # Status — Unshifty
 
-**Last updated:** 2026-05-10 21:45 AEST
-**Last session:** Updated Vapor Light to Ghost White and renamed Mono Light to Berry Light while keeping the repo closeout clean.
+**Last updated:** 2026-05-10 21:49 AEST
+**Last session:** Redid Tokyo Night to the Void black/red reference palette while keeping the repo closeout clean.
 
 ## Current state
 - `main` contains the current pre-launch native macOS app architecture: SwiftPM executable, SwiftUI/AppKit UI, hand-mirrored theme presets, and local docs as the agent collaboration layer.
@@ -11,10 +11,9 @@
 - The old rename plan, completed Anchor chrome handoff, unused asset catalog, and unused script-library export helper were removed.
 
 ## Recently changed
-- Updated `brand/themes/vapor_light.yaml` so Vapor Light uses Ghost White `#F7F7FF` as `paper` / prompter background and deep blue `#29207F` as `ink` / prompter text.
-- Updated `brand/themes/mono_light.yaml` display name from Mono Light to Berry Light and set the Berry palette: `#E7B7C2` background with near-black `#120D10` text.
-- Mirrored both light reference palettes in `Sources/Unshifty/ThemePresets.swift`.
-- Updated `DESIGN.md` and `ThemeTests` to document and guard the Vapor Light and Berry Light reference pairings.
+- Updated `brand/themes/cobalt_dark.yaml` so Tokyo Night uses Void black `#100101` as `ink` / prompter background and red `#FF0033` as `primary` / prompter text.
+- Mirrored the Tokyo Night reference palette in `Sources/Unshifty/ThemePresets.swift`.
+- Updated `DESIGN.md` and `ThemeTests` to document and guard the revised Tokyo Night reference pairing.
 
 ## Validation
 - `swift test --filter ThemeTests` passed: 34 tests, 0 failures.
