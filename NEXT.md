@@ -1,20 +1,21 @@
 # Next — Unshifty
 
-**Commit or merge the handoff-only visibility-policy update, then return to normal Unshifty product work.**
+**Move Mirror H and Mirror V out of the orbital chrome into the right-click Anchor menu and Settings, then remove the orbit buttons.**
 
-**Intelligence:** Low
-**Effort:** Low
-**Best-fit agent:** Codex or Claude Code — this is a narrow repo-state follow-through, not product implementation.
+**Intelligence:** Medium
+**Effort:** Medium
+**Best-fit agent:** Codex — the task is a scoped SwiftUI/AppKit implementation already specified in the repo’s design handoff.
 
 ## Why
-The account-level visibility decision is finished. `hyperbot` and `markdownToGoogleDocs` are private, while `unshifty` and `ground-os` remain public by explicit choice. The only remaining work in this repo is to land the handoff-file update cleanly so future sessions do not reopen the same privacy question from stale notes.
+The GitHub/release housekeeping is finished. The clearest remaining product task is the existing tertiary-control cleanup in `docs/ANCHOR_BUTTONS_HANDOFF.md`: mirror toggles do not belong on the orbital surface, and moving them into `AnchorContextMenu` plus Settings reduces chrome clutter without changing the core reading interaction.
 
 ## How to start
-- Review `git status --short` in `/Users/gaston/Projects/unshifty-app`.
-- Commit the handoff-only changes on `repo/github-visibility-review`.
-- Merge or cherry-pick that commit wherever you want the durable repo history to live.
-- After that, resume the next real Unshifty product task from a clean branch.
+- Read `docs/ANCHOR_BUTTONS_HANDOFF.md`, especially item 2 in the implementation punch list.
+- Inspect `Sources/Unshifty/AnchorContextMenu.swift`, `Sources/Unshifty/EdgeChromeOverlay.swift`, and the anchor-related settings surface in `Sources/Unshifty/SettingsView.swift`.
+- Remove `mirrorHButton`, `mirrorVButton`, and their orbit positions after equivalent controls exist in the menu and Settings.
+- Run `swift test` after the UI/control wiring changes.
 
 ## Done when
-- The handoff files in `unshifty-app` record the settled GitHub visibility policy with no ambiguity.
-- The current branch is either merged or intentionally parked with a clean explanation.
+- Mirror H and Mirror V are available from the Anchor right-click menu.
+- Equivalent mirror controls exist in Settings under the Anchor-related section.
+- The two mirror orbit buttons are gone and `swift test` passes.
