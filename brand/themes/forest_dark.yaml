@@ -1,0 +1,17 @@
+name: forest_dark
+displayName: Forest Dark
+mood: dark
+colors:
+  ink: "#351E1C"
+  ink-deep: "#1A0E0D"
+  paper: "#F5F4ED"
+  paper-mist: "#ECECDC"
+  primary: "#469FA4"
+  primary-hover: "#53B0B6"
+  primary-pressed: "#3B878B"
+  primary-glow: "#469FA466"
+  secondary: "#A0C9CB"
+  garnet: "#733635"
+prompter:
+  background: ink
+  text: text-on-ink

@@ -8,6 +8,7 @@ struct ContentView: View {
     @EnvironmentObject private var playback: PlaybackEngine
     @EnvironmentObject private var chrome: ChromeVisibility
     @EnvironmentObject private var coachmarks: CoachmarksState
+    @Environment(\.theme) private var theme
 
     var body: some View {
         GeometryReader { proxy in
@@ -257,8 +258,8 @@ struct ContentView: View {
             path.move(to: CGPoint(x: 0, y: lineWidth / 2))
             path.addLine(to: CGPoint(x: width * clampedProgress, y: lineWidth / 2))
         }
-        .stroke(.red, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-        .shadow(color: .red.opacity(0.70), radius: 4, x: 0, y: 0)
+        .stroke(theme.primary, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+        .shadow(color: theme.primaryGlow, radius: 4, x: 0, y: 0)
         .frame(width: width, height: lineWidth)
         .opacity(clampedProgress > 0 ? 1 : 0)
         .animation(.linear(duration: 0.12), value: clampedProgress)

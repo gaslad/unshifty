@@ -1,22 +1,22 @@
 # Status — Unshifty
 
-**Last updated:** 2026-05-10 14:00 AEST
-**Last session:** Shipped ⌒-shape orbit + Lock fix + tortoise/rabbit Speed pair + double-click-outside-ring float gesture; rebalanced orbit angles for symmetric layout; landed `DESIGN.md` as the source-of-truth design-token spec.
+**Last updated:** 2026-05-10 16:15 AEST
+**Last session:** Cleared the v0.1 launch blocker (Gatekeeper live-test passed cleanly with simulated Safari quarantine), then knocked out two queued theme-touched follow-ups: orbital chrome icons now follow `theme.textOnInk` with active-glow on `theme.primary`, and a new paintpalette button on the orbit cycles through all 6 presets.
 
 ## Current state
-- Active branch: `main` at `49231a9`. Single worktree at `/Users/gaston/Projects/unshifty-app`. Working tree clean (only `?? .claude/worktrees/`).
-- `swift test` green: 65 tests, 0 failures.
-- `~/Applications/Unshifty.app` is signed, notarized, stapled, and launch-verified on a fresh macOS user account. Signing/notary infra persistent (`AC_NOTARY` keychain profile, `DEVELOPER_ID_APPLICATION` + `NOTARYTOOL_PROFILE` exported in `~/.zshrc`).
-- Anchor chrome is now ⌒-shape (bottom-half-only orbit). Lock honoured across all three scrub paths. Speed is a tortoise/rabbit `KeycapSegmentedPair` with long-press → slider. Double-click on the stage background toggles 75%-size + 75%-opacity float; right-click on the stage background opens a page-background context menu.
-- `DESIGN.md` (696 lines) is committed at the repo root: YAML token surface, typography/spacing/rounded/motion/elevation tokens, future theme-presets contract, and migration map from hardcoded color call sites to `theme.<token>` indirection.
+- Working branch: `claude/zealous-antonelli-f59f90` (rebased on `claude/focused-northcutt-63459d` at `03238fb feat: 6-theme preset system + brand-palette redesign`). `main` still at `9dd5b56` — preset system + redesign + chrome polish all unmerged.
+- Worktree: dirty with 2 uncommitted files (chrome polish from this session). `git status --short`: `M Sources/Unshifty/EdgeChromeOverlay.swift`, `M Sources/Unshifty/KeycapButton.swift`. Total +69/-9.
+- `swift test` green: **93 tests, 0 failures** (28 in `ThemeTests.swift` including `testContrast_promptTextVsPromptBackground`).
+- `~/Applications/Unshifty.app` is signed (AWAKEN STUDIOS NF83JA9W26), notarized (`Accepted`, submission `7ab2bf43`), stapled, installed. Stamped today at 16:14.
+- **Gatekeeper: clean pass.** `spctl --assess` returns `accepted, source=Notarized Developer ID` even with simulated Safari quarantine attribute. New users will get the standard "downloaded from internet" dialog, not the scary "unidentified developer" one. v0.1 launch blocker cleared.
+- Theme-aware orbit chrome live: Lock, Float, Speed pair, Font pair, and Reset render icons in `theme.textOnInk` (paper) and active glow in `theme.primary`. Ember play hero left intentionally untouched (brand-action signal). New theme-cycle button at angle 180° (paintpalette icon, demoted size 44) cycles through `Theme.allPresets` order on tap.
 
 ## Recently changed
-- `Sources/Unshifty/EdgeChromeOverlay.swift` — ⌒-shape orbit with symmetric angles (Float 20°, Font pair 45°, Speed pair 135°, Lock 160°); tortoise/rabbit Speed pair (`309353b`, `7f763f6`).
-- `Sources/Unshifty/ContentView.swift` — scroll-wheel Lock guard; double-click + right-click gestures on stage background (`309353b`).
-- `Sources/Unshifty/TeleprompterViewport.swift` — viewport drag-scrub Lock guard (`309353b`).
-- `Sources/Unshifty/WindowConfigurator.swift` — float mode reworked from full-screen fill to 75%-frame + `alphaValue=0.75`, with pre-float frame restore (`309353b`).
-- `Sources/Unshifty/AnchorContextMenu.swift` — `AnchorColorPresets` made internal so `ContentView` can reuse it (`309353b`).
-- `DESIGN.md` — new at repo root (`49231a9`).
+- Modified: `Sources/Unshifty/KeycapButton.swift` — added optional `iconTint`/`glowTint` overrides to `KeycapButton`, `KeycapSegmentedPair`, and the `KeycapBtn` factory; default behavior unchanged when nil.
+- Modified: `Sources/Unshifty/EdgeChromeOverlay.swift` — pulled in `@EnvironmentObject ThemeManager` and `@Environment(\.theme)`; wired theme overrides on the 5 matte-tone orbital buttons; added `themeButton` view + `cycleTheme()` helper; added theme button at angle 180° in the corners ZStack.
 
 ## Known issues / blockers
-- None functional. Older Dock launchers may still point at a per-checkout `dist/Unshifty.app`; drag `~/Applications/Unshifty.app` into the Dock to refresh. Mirror H/V deliberately not duplicated into `PreferencesSheet.swift` — anchor owns mirror (LEARNINGS 2026-05-09).
+- Worktree dirty — chrome polish needs to be committed before a clean v0.1 cut.
+- `claude/focused-northcutt-63459d` and `claude/zealous-antonelli-f59f90` both unmerged. `main` doesn't yet contain the preset system, palette redesign, or chrome polish. Need a branch-strategy decision: single squashed PR, or two commits (preset system, then chrome polish).
+- **AnchorContextMenu revamp deferred** — genuine design pass needed (menu hierarchy, swatch UI, reset semantics for per-anchor overrides vs theme defaults). Not safe to freelance autonomously. See `Sources/Unshifty/AnchorContextMenu.swift:149-168` for the hardcoded per-anchor color palette that overlaps semantically with themes.
+- Theme button placement at angle 180° is deliberately asymmetric (no mirror at angle 0°). Visually breaks the perfect ⌒-arc symmetry — user may want to relocate or balance with another control. Easy to revisit.

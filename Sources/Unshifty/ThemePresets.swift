@@ -1,0 +1,141 @@
+import SwiftUI
+
+/// The six locked presets, hand-mirrored from `brand/themes/*.yaml`. The YAML
+/// files are the canonical spec; this file mirrors them. Round-trip tests in
+/// `ThemeTests.swift` enforce that the two stay in sync.
+///
+/// `Color(.sRGB, …)` is the only place hex values are permitted in source —
+/// these are token *definitions*, not *call sites*.
+enum ThemePresets {
+
+    // MARK: Helpers
+
+    /// Decodes a 6-digit hex (e.g. "FF6037") to an sRGB `Color` at full alpha.
+    private static func hex(_ hex: String) -> Color {
+        let value = UInt32(hex, radix: 16) ?? 0
+        let r = Double((value >> 16) & 0xFF) / 255.0
+        let g = Double((value >> 8) & 0xFF) / 255.0
+        let b = Double(value & 0xFF) / 255.0
+        return Color(.sRGB, red: r, green: g, blue: b, opacity: 1)
+    }
+
+    /// Decodes an 8-digit hex with alpha (e.g. "FF603766") to an sRGB `Color`.
+    private static func hex8(_ hex: String) -> Color {
+        let value = UInt32(hex, radix: 16) ?? 0
+        let r = Double((value >> 24) & 0xFF) / 255.0
+        let g = Double((value >> 16) & 0xFF) / 255.0
+        let b = Double((value >> 8) & 0xFF) / 255.0
+        let a = Double(value & 0xFF) / 255.0
+        return Color(.sRGB, red: r, green: g, blue: b, opacity: a)
+    }
+
+    // MARK: Presets
+
+    static let toxicDark = Theme(
+        id: .toxicDark,
+        displayName: "Toxic Dark",
+        mood: .dark,
+        ink: hex("351E1C"),
+        inkDeep: hex("1A0E0D"),
+        paper: hex("F5F4ED"),
+        paperMist: hex("ECECDC"),
+        primary: hex("FF6037"),
+        primaryHover: hex("FF7A55"),
+        primaryPressed: hex("E04A24"),
+        primaryGlow: hex8("FF603766"),
+        secondary: hex("A0C9CB"),
+        garnet: hex("733635"),
+        promptBackground: hex("351E1C"),    // ink
+        promptText: hex("FF6037")           // primary — Toxic Orange on Black Kite, AA (5.16:1) night-mode
+    )
+
+    static let toxicLight = Theme(
+        id: .toxicLight,
+        displayName: "Toxic Light",
+        mood: .light,
+        ink: hex("351E1C"),
+        inkDeep: hex("1A0E0D"),
+        paper: hex("F5F4ED"),
+        paperMist: hex("ECECDC"),
+        primary: hex("FF6037"),
+        primaryHover: hex("FF7A55"),
+        primaryPressed: hex("E04A24"),
+        primaryGlow: hex8("FF603766"),
+        secondary: hex("A0C9CB"),
+        garnet: hex("733635"),
+        promptBackground: hex("351E1C"),    // ink
+        promptText: hex("F5F4ED")           // text-on-ink
+    )
+
+    static let forestDark = Theme(
+        id: .forestDark,
+        displayName: "Forest Dark",
+        mood: .dark,
+        ink: hex("351E1C"),
+        inkDeep: hex("1A0E0D"),
+        paper: hex("F5F4ED"),
+        paperMist: hex("ECECDC"),
+        primary: hex("469FA4"),             // Aqua Mist deep — teal derived from secondary
+        primaryHover: hex("53B0B6"),
+        primaryPressed: hex("3B878B"),
+        primaryGlow: hex8("469FA466"),
+        secondary: hex("A0C9CB"),
+        garnet: hex("733635"),
+        promptBackground: hex("351E1C"),    // ink
+        promptText: hex("F5F4ED")           // text-on-ink (= paper)
+    )
+
+    static let cobaltDark = Theme(
+        id: .cobaltDark,
+        displayName: "Cobalt Dark",
+        mood: .dark,
+        ink: hex("351E1C"),
+        inkDeep: hex("1A0E0D"),
+        paper: hex("F5F4ED"),
+        paperMist: hex("ECECDC"),
+        primary: hex("D27A79"),             // Garnet light — warm rose derived from garnet
+        primaryHover: hex("DA9190"),
+        primaryPressed: hex("C95F5E"),
+        primaryGlow: hex8("D27A7966"),
+        secondary: hex("A0C9CB"),
+        garnet: hex("733635"),
+        promptBackground: hex("351E1C"),    // ink
+        promptText: hex("F5F4ED")           // text-on-ink (= paper)
+    )
+
+    static let vaporLight = Theme(
+        id: .vaporLight,
+        displayName: "Vapor Light",
+        mood: .light,
+        ink: hex("351E1C"),
+        inkDeep: hex("1A0E0D"),
+        paper: hex("F5F4ED"),
+        paperMist: hex("ECECDC"),
+        primary: hex("469FA4"),             // Aqua Mist deep — teal derived from secondary
+        primaryHover: hex("53B0B6"),
+        primaryPressed: hex("3B878B"),
+        primaryGlow: hex8("469FA466"),
+        secondary: hex("A0C9CB"),
+        garnet: hex("733635"),
+        promptBackground: hex("F5F4ED"),    // paper
+        promptText: hex("351E1C")           // text-on-paper (= ink)
+    )
+
+    static let monoLight = Theme(
+        id: .monoLight,
+        displayName: "Mono Light",
+        mood: .light,
+        ink: hex("351E1C"),
+        inkDeep: hex("1A0E0D"),
+        paper: hex("F5F4ED"),
+        paperMist: hex("ECECDC"),
+        primary: hex("D27A79"),             // Garnet light — warm rose derived from garnet
+        primaryHover: hex("DA9190"),
+        primaryPressed: hex("C95F5E"),
+        primaryGlow: hex8("D27A7966"),
+        secondary: hex("ECECDC"),           // Amazon Mist — near-neutral for minimal character
+        garnet: hex("733635"),
+        promptBackground: hex("F5F4ED"),    // paper
+        promptText: hex("351E1C")           // text-on-paper (= ink)
+    )
+}

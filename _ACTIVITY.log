@@ -71,3 +71,5 @@
 2026-05-09T19:00 | claude | unshifty | aligned on next anchor chrome iteration: ⌒-shape orbit + Lock fix + tortoise/rabbit speed pair + double-click float gesture; STATUS/NEXT updated for handoff
 
 2026-05-10T14:00 | claude | unshifty | shipped ⌒-orbit/Lock-fix/speed-pair/dbl-click-float + symmetric-angle-rebalance; landed DESIGN.md; handed off 6-theme preset system
+2026-05-10T14:55 | claude | unshifty | shipped 6-theme preset system (Theme value type, ThemeManager, picker, full migration); 92/92 tests; signed/notarized build; user flagged 4 off-brand palettes + Toxic L/D parity for next session
+2026-05-10T16:15 | claude | unshifty | Gatekeeper passed; theme-aware orbital icons + theme-cycle button shipped; v0.1 launch unblocked

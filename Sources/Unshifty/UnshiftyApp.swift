@@ -11,6 +11,7 @@ struct UnshiftyApp: App {
     @StateObject private var globalHotkeys = GlobalHotkeyManager()
     @StateObject private var menuBar = MenuBarController()
     @StateObject private var remote = RemoteControlManager()
+    @StateObject private var themeManager = ThemeManager()
 
     var body: some Scene {
         WindowGroup("Unshifty", id: "teleprompter") {
@@ -24,6 +25,8 @@ struct UnshiftyApp: App {
                 .environmentObject(globalHotkeys)
                 .environmentObject(menuBar)
                 .environmentObject(remote)
+                .environmentObject(themeManager)
+                .environment(\.theme, themeManager.theme)
                 .frame(minWidth: 900, minHeight: 600)
                 .background(WindowConfigurator(
                     overlayMode: anchor.overlayMode,
@@ -53,6 +56,14 @@ struct UnshiftyApp: App {
                     remote.onNudgeBack = { [weak playback, weak appearance] in
                         let step = CGFloat(appearance?.fontSize ?? 42) * 1.4
                         playback?.nudge(by: -step)
+                    }
+                    themeManager.onPresetChanged = { [weak appearance] theme in
+                        // A theme switch is a deliberate "fresh start" — reset the
+                        // prompter surface to the new theme's defaults. Per-anchor
+                        // overrides (set after the switch) still persist via the
+                        // existing AnchorContextMenu picker.
+                        appearance?.backgroundColor = theme.promptBackground
+                        appearance?.textColor = theme.promptText
                     }
 
                     // Persisted toggles deferred their side effects until the
@@ -86,6 +97,8 @@ struct UnshiftyApp: App {
                 .environmentObject(globalHotkeys)
                 .environmentObject(menuBar)
                 .environmentObject(remote)
+                .environmentObject(themeManager)
+                .environment(\.theme, themeManager.theme)
         }
     }
 }
