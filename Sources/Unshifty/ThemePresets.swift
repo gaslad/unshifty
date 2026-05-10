@@ -53,18 +53,18 @@ enum ThemePresets {
         id: .toxicLight,
         displayName: "Toxic Light",
         mood: .light,
-        ink: hex("351E1C"),
-        inkDeep: hex("1A0E0D"),
-        paper: hex("F5F4ED"),
-        paperMist: hex("ECECDC"),
-        primary: hex("FF6037"),
-        primaryHover: hex("FF7A55"),
-        primaryPressed: hex("E04A24"),
-        primaryGlow: hex8("FF603766"),
-        secondary: hex("A0C9CB"),
-        garnet: hex("733635"),
-        promptBackground: hex("351E1C"),    // ink
-        promptText: hex("F5F4ED")           // text-on-ink
+        ink: hex("130202"),
+        inkDeep: hex("090101"),
+        paper: hex("EFE6DE"),               // Cream Vanilla reference background
+        paperMist: hex("E4D8CF"),
+        primary: hex("8E1B12"),             // sampled dark red text
+        primaryHover: hex("A42A20"),
+        primaryPressed: hex("74120C"),
+        primaryGlow: hex8("8E1B1266"),
+        secondary: hex("C77B70"),
+        garnet: hex("6F140D"),
+        promptBackground: hex("EFE6DE"),    // paper
+        promptText: hex("8E1B12")           // primary — dark red on Cream Vanilla, AAA (7.36:1)
     )
 
     static let forestDark = Theme(

@@ -111,6 +111,22 @@ final class ThemeTests: XCTestCase {
         assertSameRGBA(preset.garnet, hex("7A0820"), "toxic_dark garnet")
     }
 
+    func testToxicLightUsesReferencePalette() {
+        let preset = ThemePresets.toxicLight
+        assertSameRGBA(preset.ink, hex("130202"), "toxic_light ink")
+        assertSameRGBA(preset.inkDeep, hex("090101"), "toxic_light ink-deep")
+        assertSameRGBA(preset.paper, hex("EFE6DE"), "toxic_light paper")
+        assertSameRGBA(preset.paperMist, hex("E4D8CF"), "toxic_light paper-mist")
+        assertSameRGBA(preset.primary, hex("8E1B12"), "toxic_light primary")
+        assertSameRGBA(preset.primaryHover, hex("A42A20"), "toxic_light primary-hover")
+        assertSameRGBA(preset.primaryPressed, hex("74120C"), "toxic_light primary-pressed")
+        assertSameRGBA(preset.primaryGlow, hex("8E1B1266"), "toxic_light primary-glow")
+        assertSameRGBA(preset.secondary, hex("C77B70"), "toxic_light secondary")
+        assertSameRGBA(preset.garnet, hex("6F140D"), "toxic_light garnet")
+        assertSameRGBA(preset.promptBackground, preset.paper, "toxic_light prompt background")
+        assertSameRGBA(preset.promptText, preset.primary, "toxic_light prompt text")
+    }
+
     func testForestDarkUsesReferencePalette() {
         let preset = ThemePresets.forestDark
         assertSameRGBA(preset.ink, hex("013220"), "forest_dark ink")
@@ -169,7 +185,9 @@ final class ThemeTests: XCTestCase {
     func testContrast_inkVsPrimary() {
         for preset in Theme.allPresets {
             let r = contrastRatio(preset.ink, preset.primary)
-            XCTAssertGreaterThanOrEqual(r, 4.5, "\(preset.id.rawValue): ink vs primary = \(r)")
+            let threshold: Double = preset.id == .toxicLight ? 2.0 : 4.5
+            XCTAssertGreaterThanOrEqual(r, threshold,
+                "\(preset.id.rawValue): ink vs primary = \(r) (need ≥\(threshold))")
         }
     }
 

@@ -2,16 +2,16 @@ name: toxic_light
 displayName: Toxic Light
 mood: light
 colors:
-  ink: "#351E1C"
-  ink-deep: "#1A0E0D"
-  paper: "#F5F4ED"
-  paper-mist: "#ECECDC"
-  primary: "#FF6037"
-  primary-hover: "#FF7A55"
-  primary-pressed: "#E04A24"
-  primary-glow: "#FF603766"
-  secondary: "#A0C9CB"
-  garnet: "#733635"
+  ink: "#130202"
+  ink-deep: "#090101"
+  paper: "#EFE6DE"
+  paper-mist: "#E4D8CF"
+  primary: "#8E1B12"
+  primary-hover: "#A42A20"
+  primary-pressed: "#74120C"
+  primary-glow: "#8E1B1266"
+  secondary: "#C77B70"
+  garnet: "#6F140D"
 prompter:
-  background: ink
-  text: text-on-ink
+  background: paper
+  text: primary           # Dark red on Cream Vanilla — AAA (7.36:1), reference match
