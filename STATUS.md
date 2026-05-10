@@ -1,22 +1,28 @@
 # Status — Unshifty
 
-**Last updated:** 2026-05-10 16:15 AEST
-**Last session:** Cleared the v0.1 launch blocker (Gatekeeper live-test passed cleanly with simulated Safari quarantine), then knocked out two queued theme-touched follow-ups: orbital chrome icons now follow `theme.textOnInk` with active-glow on `theme.primary`, and a new paintpalette button on the orbit cycles through all 6 presets.
+**Last updated:** 2026-05-10 18:18 AEST
+**Last session:** Settled the `gaslad` GitHub visibility policy for every public repo and flipped the accidental/high-risk ones private.
 
 ## Current state
-- Working branch: `claude/zealous-antonelli-f59f90` (rebased on `claude/focused-northcutt-63459d` at `03238fb feat: 6-theme preset system + brand-palette redesign`). `main` still at `9dd5b56` — preset system + redesign + chrome polish all unmerged.
-- Worktree: dirty with 2 uncommitted files (chrome polish from this session). `git status --short`: `M Sources/Unshifty/EdgeChromeOverlay.swift`, `M Sources/Unshifty/KeycapButton.swift`. Total +69/-9.
-- `swift test` green: **93 tests, 0 failures** (28 in `ThemeTests.swift` including `testContrast_promptTextVsPromptBackground`).
-- `~/Applications/Unshifty.app` is signed (AWAKEN STUDIOS NF83JA9W26), notarized (`Accepted`, submission `7ab2bf43`), stapled, installed. Stamped today at 16:14.
-- **Gatekeeper: clean pass.** `spctl --assess` returns `accepted, source=Notarized Developer ID` even with simulated Safari quarantine attribute. New users will get the standard "downloaded from internet" dialog, not the scary "unidentified developer" one. v0.1 launch blocker cleared.
-- Theme-aware orbit chrome live: Lock, Float, Speed pair, Font pair, and Reset render icons in `theme.textOnInk` (paper) and active glow in `theme.primary`. Ember play hero left intentionally untouched (brand-action signal). New theme-cycle button at angle 180° (paintpalette icon, demoted size 44) cycles through `Theme.allPresets` order on tap.
+- Working branch: `repo/github-visibility-review`.
+- Repo hygiene: prior dirty handoff edits were checkpointed to `codex/dirty-checkpoint-2026-05-10-1813`; `main` was returned clean before starting this branch.
+- Public/private boundary under `gaslad` is now explicit:
+  - Keep public: `gaslad/unshifty`, `gaslad/ground-os`
+  - Keep private: `gaslad/hyperbot`, `gaslad/markdownToGoogleDocs`, plus the existing 9 private repos
+- Live GitHub check now shows 2 public repos and 11 private repos under `gaslad`.
+- `gaslad/unshifty` remains intentionally public: release `v0.1` is live, `main` is the default branch, and the README/recent history clearly support public distribution.
+- `gaslad/ground-os` remains intentionally public: the repo is a public-facing system/template drop with an onboarding README and a single initial commit that matches the description.
+- `gaslad/hyperbot` is now private: it is an active trading-automation repo with tracked operational/reporting artifacts and a public installer/README that pointed at live trading flows.
+- `gaslad/markdownToGoogleDocs` is now private: it was an empty dormant repo with no branch content and no evidence of intentional public distribution.
 
 ## Recently changed
-- Modified: `Sources/Unshifty/KeycapButton.swift` — added optional `iconTint`/`glowTint` overrides to `KeycapButton`, `KeycapSegmentedPair`, and the `KeycapBtn` factory; default behavior unchanged when nil.
-- Modified: `Sources/Unshifty/EdgeChromeOverlay.swift` — pulled in `@EnvironmentObject ThemeManager` and `@Environment(\.theme)`; wired theme overrides on the 5 matte-tone orbital buttons; added `themeButton` view + `cycleTheme()` helper; added theme button at angle 180° in the corners ZStack.
+- Ran `gh repo list gaslad --limit 200 --json name,nameWithOwner,visibility,isPrivate,defaultBranchRef,url` to verify the live account state before and after edits.
+- Reviewed the four public repos against README/docs/commit/release signals.
+- Executed:
+  - `gh repo edit gaslad/hyperbot --visibility private --accept-visibility-change-consequences`
+  - `gh repo edit gaslad/markdownToGoogleDocs --visibility private --accept-visibility-change-consequences`
+- Updated this repo's handoff files so the visibility policy is recorded as a settled decision, not an open audit.
 
 ## Known issues / blockers
-- Worktree dirty — chrome polish needs to be committed before a clean v0.1 cut.
-- `claude/focused-northcutt-63459d` and `claude/zealous-antonelli-f59f90` both unmerged. `main` doesn't yet contain the preset system, palette redesign, or chrome polish. Need a branch-strategy decision: single squashed PR, or two commits (preset system, then chrome polish).
-- **AnchorContextMenu revamp deferred** — genuine design pass needed (menu hierarchy, swatch UI, reset semantics for per-anchor overrides vs theme defaults). Not safe to freelance autonomously. See `Sources/Unshifty/AnchorContextMenu.swift:149-168` for the hardcoded per-anchor color palette that overlaps semantically with themes.
-- Theme button placement at angle 180° is deliberately asymmetric (no mirror at angle 0°). Visually breaks the perfect ⌒-arc symmetry — user may want to relocate or balance with another control. Easy to revisit.
+- No blocker remains on the repo-visibility audit itself.
+- `repo/github-visibility-review` now contains the handoff-file updates from this session and should be committed or merged deliberately.
