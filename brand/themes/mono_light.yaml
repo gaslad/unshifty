@@ -1,17 +1,17 @@
 name: mono_light
-displayName: Mono Light
+displayName: Berry Light
 mood: light
 colors:
-  ink: "#351E1C"
-  ink-deep: "#1A0E0D"
-  paper: "#F5F4ED"
-  paper-mist: "#ECECDC"
-  primary: "#D27A79"
-  primary-hover: "#DA9190"
-  primary-pressed: "#C95F5E"
-  primary-glow: "#D27A7966"
-  secondary: "#ECECDC"
-  garnet: "#733635"
+  ink: "#120D10"
+  ink-deep: "#070405"
+  paper: "#E7B7C2"
+  paper-mist: "#DCA8B5"
+  primary: "#B9667F"
+  primary-hover: "#CA7C94"
+  primary-pressed: "#9C4E68"
+  primary-glow: "#B9667F66"
+  secondary: "#D78CA0"
+  garnet: "#4C102B"
 prompter:
   background: paper
-  text: text-on-paper
+  text: text-on-paper     # Near-black on Berry, AAA (10.96:1), reference match

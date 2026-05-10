@@ -2,16 +2,16 @@ name: vapor_light
 displayName: Vapor Light
 mood: light
 colors:
-  ink: "#351E1C"
-  ink-deep: "#1A0E0D"
-  paper: "#F5F4ED"
-  paper-mist: "#ECECDC"
-  primary: "#469FA4"
-  primary-hover: "#53B0B6"
-  primary-pressed: "#3B878B"
-  primary-glow: "#469FA466"
-  secondary: "#A0C9CB"
-  garnet: "#733635"
+  ink: "#29207F"
+  ink-deep: "#171052"
+  paper: "#F7F7FF"
+  paper-mist: "#ECECFA"
+  primary: "#918CF6"
+  primary-hover: "#A29DFF"
+  primary-pressed: "#756DE0"
+  primary-glow: "#918CF666"
+  secondary: "#A4A0F5"
+  garnet: "#342070"
 prompter:
   background: paper
-  text: text-on-paper
+  text: text-on-paper     # Deep blue on Ghost White, AAA (12.26:1), reference match

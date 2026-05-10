@@ -642,8 +642,8 @@ Spec for the layer:
   ring and `glow-anchor` for the glow.
 - Each preset declares a **`prompter:` block** naming which token resolves
   to the prompter's background and text. Most presets keep the prompter on
-  `ink`. `vapor_light` and `mono_light` opt for a paper background with
-  ink text. `toxic_dark` uses `primary` (Toxic Orange) as prompter text —
+  `ink`. `toxic_light`, `vapor_light`, and `mono_light` opt for a paper
+  background with ink or primary text. `toxic_dark` uses `primary` as prompter text —
   see below.
 - Presets ship as YAML fragments under `brand/themes/<name>.yaml`. Swift
   literals in `ThemePresets.swift` mirror them; round-trip tests in
@@ -661,9 +661,11 @@ as the prompter background with dark red `#8E1B12` text. `cobalt_dark` now
 displays as **Tokyo Night** and uses the Bright Red Plus reference palette:
 `#F92424` as the prompter background with dark burgundy `ink` text.
 `forest_dark` now uses the Forest Night / Coral Red reference palette: deep
-green `#013220` as `ink` with Coral Red `#FF5E5B` as the prompter text. The remaining
-presets still use the original Black Kite / Morning Snow foundation until they
-are refreshed one at a time.
+green `#013220` as `ink` with Coral Red `#FF5E5B` as the prompter text.
+`vapor_light` uses the Ghost White reference palette: Ghost White `#F7F7FF` as
+the prompter background with deep blue `#29207F` text. `mono_light` now displays
+as **Berry Light** and uses the Berry reference palette: Berry `#E7B7C2` as the
+prompter background with near-black `#120D10` text.
 
 | Preset | mood | primary | secondary | prompter background | prompter text |
 |---|---|---|---|---|---|
@@ -671,8 +673,8 @@ are refreshed one at a time.
 | `toxic_light` | light | `#8E1B12` dark red | `#C77B70` muted red | **`paper`** (#EFE6DE) | **`primary`** (#8E1B12, AAA 7.36:1) |
 | `forest_dark` | dark | `#FF5E5B` Coral Red | `#FF8A84` coral mist | `ink` (`#013220`) | **`primary`** (#FF5E5B, AA 4.74:1) |
 | `cobalt_dark` / Tokyo Night | dark | `#F92424` Bright Red Plus | `#FF6257` coral red | **`primary`** (#F92424) | **`text-on-paper`** (#330414, AA 4.54:1) |
-| `vapor_light` | light | `#469FA4` Aqua deep | `#A0C9CB` Aqua Mist | `paper` | `text-on-paper` (ink) |
-| `mono_light` | light | `#D27A79` Garnet light | `#ECECDC` Amazon Mist | `paper` | `text-on-paper` (ink) |
+| `vapor_light` | light | `#918CF6` ghost blue | `#A4A0F5` blue mist | **`paper`** (#F7F7FF) | **`text-on-paper`** (#29207F, AAA 12.26:1) |
+| `mono_light` / Berry Light | light | `#B9667F` berry accent | `#D78CA0` berry mist | **`paper`** (#E7B7C2) | **`text-on-paper`** (#120D10, AAA 10.96:1) |
 
 Derived per-preset (computed, not authored): `ink-deep` is a deeper form of
 `ink`; `paper-mist` is a muted form of `paper`; `primary-hover` is a lifted
@@ -682,21 +684,25 @@ Derived per-preset (computed, not authored): `ink-deep` is a deeper form of
 **Reference prompter surfaces**: `toxic_dark` renders bright reference red text
 (`#FF2A27`) on Burgundy Brown (`#3C0016`) — WCAG AA at 4.66:1. `toxic_light`
 renders dark red text (`#8E1B12`) on Cream Vanilla (`#EFE6DE`) — WCAG AAA at
-7.36:1. `forest_dark`
-renders Coral Red (`#FF5E5B`) on Forest Night green (`#013220`) — WCAG AA at
-4.74:1. Tokyo Night renders dark burgundy text (`#330414`) on Bright Red Plus
-(`#F92424`) — WCAG AA at 4.54:1. These deliberately fall short of AAA (7:1) to
+7.36:1. `forest_dark` renders Coral Red (`#FF5E5B`) on Forest Night green
+(`#013220`) — WCAG AA at 4.74:1. Tokyo Night renders dark burgundy text
+(`#330414`) on Bright Red Plus (`#F92424`) — WCAG AA at 4.54:1. `vapor_light`
+renders deep blue (`#29207F`) on Ghost White (`#F7F7FF`) — WCAG AAA at 12.26:1.
+Berry Light renders near-black (`#120D10`) on Berry (`#E7B7C2`) — WCAG AAA at
+10.96:1. The dark reference pairings deliberately fall short of AAA (7:1) to
 preserve the reference images' color relationships. `ThemeTests.swift` applies
-a relaxed ≥4.5 floor for these reference pairings only; all other presets hold
-≥7:1.
+a relaxed ≥4.5 floor for those reference pairings only; all other prompter
+surfaces hold ≥7:1.
 
 ### Contrast (verified for every preset)
 
 `ThemeTests.swift` asserts the pairings table holds for all six presets.
 Floors: `text-on-ink vs ink ≥ 7`, `text-on-paper vs paper ≥ 7`,
-`ink vs primary ≥ 4.5`, `paper vs primary ≥ 2.7` (UI-component context only),
+`ink vs primary ≥ 4.5`, `paper vs primary ≥ 2.7` (UI-component context only,
+relaxed to ≥2.0 for reference-derived Forest Dark and Berry Light accents),
 `text-on-ink vs garnet ≥ 4.5`, `secondary vs ink ≥ 4.5`,
-`promptText vs promptBackground ≥ 4.5` for `toxic_dark` / ≥ 7 for all others.
+`promptText vs promptBackground ≥ 4.5` for dark reference pairings / ≥ 7 for
+all others.
 Marketing is unaffected — only the app shell re-skins.
 
 ### Switch behavior

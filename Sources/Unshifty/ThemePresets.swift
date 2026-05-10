@@ -107,35 +107,35 @@ enum ThemePresets {
         id: .vaporLight,
         displayName: "Vapor Light",
         mood: .light,
-        ink: hex("351E1C"),
-        inkDeep: hex("1A0E0D"),
-        paper: hex("F5F4ED"),
-        paperMist: hex("ECECDC"),
-        primary: hex("469FA4"),             // Aqua Mist deep — teal derived from secondary
-        primaryHover: hex("53B0B6"),
-        primaryPressed: hex("3B878B"),
-        primaryGlow: hex8("469FA466"),
-        secondary: hex("A0C9CB"),
-        garnet: hex("733635"),
-        promptBackground: hex("F5F4ED"),    // paper
-        promptText: hex("351E1C")           // text-on-paper (= ink)
+        ink: hex("29207F"),                 // Deep blue reference text
+        inkDeep: hex("171052"),
+        paper: hex("F7F7FF"),               // Ghost White reference background
+        paperMist: hex("ECECFA"),
+        primary: hex("918CF6"),
+        primaryHover: hex("A29DFF"),
+        primaryPressed: hex("756DE0"),
+        primaryGlow: hex8("918CF666"),
+        secondary: hex("A4A0F5"),
+        garnet: hex("342070"),
+        promptBackground: hex("F7F7FF"),    // paper
+        promptText: hex("29207F")           // text-on-paper (= ink) — deep blue on Ghost White, AAA (12.26:1)
     )
 
     static let monoLight = Theme(
         id: .monoLight,
-        displayName: "Mono Light",
+        displayName: "Berry Light",
         mood: .light,
-        ink: hex("351E1C"),
-        inkDeep: hex("1A0E0D"),
-        paper: hex("F5F4ED"),
-        paperMist: hex("ECECDC"),
-        primary: hex("D27A79"),             // Garnet light — warm rose derived from garnet
-        primaryHover: hex("DA9190"),
-        primaryPressed: hex("C95F5E"),
-        primaryGlow: hex8("D27A7966"),
-        secondary: hex("ECECDC"),           // Amazon Mist — near-neutral for minimal character
-        garnet: hex("733635"),
-        promptBackground: hex("F5F4ED"),    // paper
-        promptText: hex("351E1C")           // text-on-paper (= ink)
+        ink: hex("120D10"),                 // Near-black reference text
+        inkDeep: hex("070405"),
+        paper: hex("E7B7C2"),               // Berry reference background
+        paperMist: hex("DCA8B5"),
+        primary: hex("B9667F"),
+        primaryHover: hex("CA7C94"),
+        primaryPressed: hex("9C4E68"),
+        primaryGlow: hex8("B9667F66"),
+        secondary: hex("D78CA0"),
+        garnet: hex("4C102B"),
+        promptBackground: hex("E7B7C2"),    // paper
+        promptText: hex("120D10")           // text-on-paper (= ink) — near-black on Berry, AAA (10.96:1)
     )
 }
