@@ -658,15 +658,16 @@ reference-image palette: Burgundy Brown (`#3C0016`) as `ink`, bright reference
 red (`#FF2A27`) as `primary`, and red-tinted support tokens derived from that
 pair. `cobalt_dark` now displays as **Tokyo Night** and uses the Bright Red Plus
 reference palette: `#F92424` as the prompter background with dark burgundy
-`ink` text. The
-remaining presets still use the original Black Kite / Morning Snow foundation
-until they are refreshed one at a time.
+`ink` text. `forest_dark` now uses the Irish Moss reference palette: green
+`#2C461F` as `ink` with blue-gray `#95B1AD` as the prompter text. The remaining
+presets still use the original Black Kite / Morning Snow foundation until they
+are refreshed one at a time.
 
 | Preset | mood | primary | secondary | prompter background | prompter text |
 |---|---|---|---|---|---|
 | `toxic_dark` (default) | dark | `#FF2A27` bright reference red | `#FF6B61` coral red | `ink` (`#3C0016`) | **`primary`** (#FF2A27, AA 4.66:1) |
 | `toxic_light` | light | `#FF6037` Toxic Orange | `#A0C9CB` Aqua Mist | `ink` | `text-on-ink` (paper) |
-| `forest_dark` | dark | `#469FA4` Aqua deep | `#A0C9CB` Aqua Mist | `ink` | `text-on-ink` (paper) |
+| `forest_dark` | dark | `#95B1AD` blue-gray | `#9CB8B4` blue-gray mist | `ink` (`#2C461F`) | **`primary`** (#95B1AD, AA 4.58:1) |
 | `cobalt_dark` / Tokyo Night | dark | `#F92424` Bright Red Plus | `#FF6257` coral red | **`primary`** (#F92424) | **`text-on-paper`** (#330414, AA 4.54:1) |
 | `vapor_light` | light | `#469FA4` Aqua deep | `#A0C9CB` Aqua Mist | `paper` | `text-on-paper` (ink) |
 | `mono_light` | light | `#D27A79` Garnet light | `#ECECDC` Amazon Mist | `paper` | `text-on-paper` (ink) |
@@ -676,12 +677,14 @@ Derived per-preset (computed, not authored): `ink-deep` is a deeper form of
 `primary`; `primary-pressed` is a compressed `primary`; `primary-glow` =
 `primary` @ 40% opacity (hex suffix `66`).
 
-**Reference-red prompter surfaces**: `toxic_dark` renders bright reference red
-text (`#FF2A27`) on Burgundy Brown (`#3C0016`) — WCAG AA at 4.66:1. Tokyo
-Night renders dark burgundy text (`#330414`) on Bright Red Plus (`#F92424`) —
-WCAG AA at 4.54:1. These deliberately fall short of AAA (7:1) to preserve the
-reference images' color relationships. `ThemeTests.swift` applies a relaxed
-≥4.5 floor for these reference-red pairings only; all other presets hold ≥7:1.
+**Reference prompter surfaces**: `toxic_dark` renders bright reference red text
+(`#FF2A27`) on Burgundy Brown (`#3C0016`) — WCAG AA at 4.66:1. `forest_dark`
+renders blue-gray text (`#95B1AD`) on Irish Moss green (`#2C461F`) — WCAG AA at
+4.58:1. Tokyo Night renders dark burgundy text (`#330414`) on Bright Red Plus
+(`#F92424`) — WCAG AA at 4.54:1. These deliberately fall short of AAA (7:1) to
+preserve the reference images' color relationships. `ThemeTests.swift` applies
+a relaxed ≥4.5 floor for these reference pairings only; all other presets hold
+≥7:1.
 
 ### Contrast (verified for every preset)
 
