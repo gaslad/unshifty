@@ -113,7 +113,7 @@ The script editor accepts Markdown:
 
 Open the dedicated Scripts window with `⌘E`, the book icon in the controls, or **Open Scripts…** from the script chip. The window has a searchable sidebar, Recent / A–Z sorting, hover-revealed Duplicate / Export / Delete buttons, and a Markdown editor pane.
 
-Right-click in the script body and choose **Clean for Teleprompter Reading** to strip production notation, Markdown markers, labels, and direction lines into plain reading copy. **Copy AI Cleanup Prompt** copies the same universal cleanup instruction with the current script for testing in an external AI tool or future API integration.
+Use the visible editor actions above the script body to run **Clean for Teleprompter Reading** or **Copy AI Cleanup Prompt**. The cleanup action strips production notation, Markdown markers, labels, and direction lines into plain reading copy. The prompt action copies the same universal cleanup instruction with the current script for testing in an external AI tool or future API integration.
 
 Single-clicking a sidebar row previews and edits that script without changing teleprompter playback. Double-click a row, use the **Use in Teleprompter** toolbar button, choose a script from the controls chip, or press `⌘1` … `⌘9` to make a script active for playback. The active script is marked in the sidebar and switching scripts resets playback to the top.
 

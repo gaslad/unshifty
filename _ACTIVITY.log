@@ -97,4 +97,5 @@
 2026-05-11T13:37 | codex | unshifty-app | saved local build/theme override learnings and queued Boring Black/Grey/White preset task for next session
 2026-05-11T13:48 | codex | unshifty-app | added Boring Black/Grey/White presets across YAML+Swift+tests+DESIGN; ThemeTests 46/46 and full suite 111/111 green
 2026-05-11T14:46 | codex | unshifty-app | added right-click script cleanup actions and universal teleprompter cleanup prompt; full swift test 115/115 green
+2026-05-11T15:25 | codex | unshifty-app | moved script cleanup into visible editor buttons, rebuilt installed app, and left right-click as secondary path
 2026-05-11T15:06 | codex | unshifty-app | moved Unshifty signing env-vault schema into project-local .codex config and removed misplaced _tools copy

@@ -248,6 +248,26 @@ struct ScriptEditorView: View {
 
                 Divider()
 
+                HStack(spacing: 8) {
+                    Spacer()
+
+                    Button {
+                        cleanCurrentScriptForTeleprompter()
+                    } label: {
+                        Label("Clean for Teleprompter Reading", systemImage: "wand.and.sparkles")
+                    }
+                    .buttonStyle(.borderedProminent)
+
+                    Button {
+                        copyTeleprompterCleanupPrompt()
+                    } label: {
+                        Label("Copy AI Cleanup Prompt", systemImage: "doc.on.clipboard")
+                    }
+                    .buttonStyle(.bordered)
+                }
+                .padding(.horizontal, 12)
+                .padding(.top, 6)
+
                 TextEditor(text: markdownBinding)
                     .font(.system(.body, design: .monospaced))
                     .focused($focusedField, equals: .body)
