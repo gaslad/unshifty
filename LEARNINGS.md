@@ -4,6 +4,18 @@ Durable findings worth remembering across sessions. New entries on top.
 
 ---
 
+## 2026-05-11 — Local visual verification needs a non-release build path plus a clean stamp check
+
+Theme work needs the installed-app loop, but a release-oriented build script can be too broad for sandbox approval because signing/notarization and app overwrite all happen in one command. The safer pattern is now in [scripts/build-app.sh](scripts/build-app.sh): default/`--local` builds and installs an unsigned local app only, while `--signed` and `--release` are explicit modes. The script also sets `SWIFTPM_MODULECACHE_OVERRIDE="$ROOT/.build/module-cache"` so SwiftPM does not try to write `/Users/gaston/.cache/clang/ModuleCache` under sandboxed runs, and runs `git update-index -q --refresh` before stamping BuildInfo so clean builds do not carry a stale `-dirty` suffix.
+
+**Rule:** for future macOS visual closeouts, use `./scripts/build-app.sh --local`, open `/Users/gaston/Applications/Unshifty.app`, then verify **Unshifty → About Unshifty** shows the current `main @ <short-hash>` without `-dirty`. Reserve `--signed` and `--release` for distribution checks, not normal design review.
+
+## 2026-05-11 — Theme presets can be correct while persisted user colors still show an old surface
+
+`appearance.themePreset` and the prompter colors are persisted separately. Picking a different theme intentionally resets `appearance.backgroundColor` and `appearance.textColor` to that preset's prompter defaults, but a user override can outlive a later code change to the same selected preset. That happened with Candy Blush: `appearance.themePreset = candy_blush` was active, but `appearance.backgroundColor` still held an older custom dark color, so the installed app looked wrong until the theme was switched away and back.
+
+**Rule:** when visually verifying a changed preset on an existing local profile, inspect or reset the persisted surface. The UI-safe reset is: switch to another theme, then switch back to the target preset. The direct diagnostic is `defaults read com.gaston.unshifty appearance.themePreset` plus `defaults read com.gaston.unshifty appearance.backgroundColor`.
+
 ## 2026-05-09 — A specific design-handoff doc format produces low-friction one-shot implementation
 
 The now-removed Anchor Chrome Buttons handoff was implemented end-to-end in one session — 12 punch-list items + 1 follow-up landed across 5 source files without rework. The doc's structure was load-bearing for that outcome. The recurring elements that earned their place:

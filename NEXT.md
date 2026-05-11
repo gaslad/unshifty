@@ -1,8 +1,30 @@
 # Next — Unshifty
 
-No implementation task is currently queued. Wait for a fresh brief.
+**Add three intentionally plain theme presets: Boring Black, Boring Grey, and Boring White.**
 
-## Last closeout
-- Installed-app build/open/About verification for the Candy Blush correction is complete.
-- Installed app About stamp verified with a clean `main` build stamp and no `-dirty` suffix.
-- If Candy Blush appears dark on this machine during manual review, the app is using a persisted custom prompter background; switch to another theme and back to Candy Blush in Settings to reset to the corrected pink/yellow defaults.
+**Intelligence:** Low
+**Effort:** Medium
+**Best-fit agent:** Codex
+
+## Brief
+The next session should add three deliberately boring, low-style presets for users who do not want expressive palettes:
+
+- `boring_black` / Boring Black
+- `boring_grey` / Boring Grey
+- `boring_white` / Boring White
+
+The implementer may choose the exact colors, but keep them intentionally neutral, restrained, and practical.
+
+## Expected touch points
+- `DESIGN.md`
+- `brand/themes/*.yaml`
+- `Sources/Unshifty/ThemePresets.swift`
+- `Tests/UnshiftyTests/ThemeTests.swift`
+
+## Validation
+- Run `swift test --filter ThemeTests`.
+- Run `swift test`.
+- Run `./scripts/build-app.sh --local`.
+- Open `/Users/gaston/Applications/Unshifty.app`.
+- Verify **Unshifty → About Unshifty** shows the current clean `main` commit without `-dirty`.
+- When visually checking the new presets on an existing profile, switch away and back to the target preset so persisted prompter color overrides do not mask the new palette.

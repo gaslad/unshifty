@@ -1,7 +1,7 @@
 # Status — Unshifty
 
-**Last updated:** 2026-05-11 13:27 AEST
-**Last session:** Resolved the installed-app build/open/About closeout blocker after the Candy Blush correction.
+**Last updated:** 2026-05-11 13:37 AEST
+**Last session:** Captured build/theme verification learnings and queued the next plain-preset task.
 
 ## Current state
 - `main` contains the current pre-launch native macOS app architecture: SwiftPM executable, SwiftUI/AppKit UI, hand-mirrored theme presets, and local docs as the agent collaboration layer.
@@ -18,6 +18,8 @@
 - Made `./scripts/build-app.sh` local-only by default, with explicit `--signed` and `--release` modes for signing/notarization.
 - Forced SwiftPM to use a project-local module cache during the build and refreshed the git index before stamping BuildInfo so clean builds do not show a stale `-dirty` suffix.
 - Added the project-local `.codex/environments/environment.toml` Run action intentionally; it now runs `./scripts/build-app.sh --local` and opens the installed app.
+- Added durable learnings for the local-only installed-app verification path and the persisted theme color override behavior.
+- Queued the next task: add Boring Black, Boring Grey, and Boring White presets.
 
 ## Validation
 - `swift test --filter ThemeTests` passed: 40 tests, 0 failures.
@@ -32,3 +34,4 @@
 ## Known issues / blockers
 - No current implementation blocker is recorded.
 - Manual review note: the active local profile has `appearance.themePreset = candy_blush` plus a persisted custom `appearance.backgroundColor`; if the app still appears dark during visual review, switch to another theme and back to Candy Blush in Settings to reset the prompter surface to the corrected pink/yellow defaults.
+- Next implementation task is recorded in `NEXT.md`.
