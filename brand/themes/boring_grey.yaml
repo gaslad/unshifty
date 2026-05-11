@@ -1,0 +1,17 @@
+name: boring_grey
+displayName: Boring Grey
+mood: light
+colors:
+  ink: "#111111"
+  ink-deep: "#060606"
+  paper: "#DDDDDD"
+  paper-mist: "#C8C8C8"
+  primary: "#7C7C7C"
+  primary-hover: "#909090"
+  primary-pressed: "#676767"
+  primary-glow: "#7C7C7C66"
+  secondary: "#A0A0A0"
+  garnet: "#4A4A4A"
+prompter:
+  background: paper
+  text: text-on-paper

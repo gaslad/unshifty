@@ -626,7 +626,7 @@ hover micro-animations collapse to instant.
 
 ## Theme presets
 
-Nine locked presets ship in the macOS app. Picker lives in **Preferences →
+Twelve locked presets ship in the macOS app. Picker lives in **Preferences →
 Theme** (`Cmd+,`); selection persists across launches. **`toxic_dark` is the
 default** — marketing and App Store screenshots stay on it.
 
@@ -672,6 +672,8 @@ Cola red `#9A0002` as the prompter background with cream `#EEE6DF` text.
 `cosmos_marble` uses Cosmos Marble blue `#74A5BE` as the prompter background
 with dark red `#631716` text. `candy_blush` uses Candy Blush cream `#FFE7C0`
 as the primary/ring/text color on the image's pink `#ED7ABD` background.
+`boring_black`, `boring_grey`, and `boring_white` are intentionally neutral:
+monochrome palettes with restrained gray accents and practical readability.
 
 | Preset | mood | primary | secondary | prompter background | prompter text |
 |---|---|---|---|---|---|
@@ -684,6 +686,9 @@ as the primary/ring/text color on the image's pink `#ED7ABD` background.
 | `cherry_cola` / Cherry Cola | dark | `#EEE6DF` cream | `#F5C4BC` cola cream | **`ink`** (#9A0002) | **`primary`** (#EEE6DF, AAA 7.17:1) |
 | `cosmos_marble` / Cosmos Marble | light | `#74A5BE` blue | `#A8C9D8` blue mist | **`primary`** (#74A5BE) | **`text-on-paper`** (#631716, AA 4.73:1) |
 | `candy_blush` / Candy Blush | light | `#FFE7C0` candy cream | `#F2A4CC` blush pink | **`paper`** (#ED7ABD) | **`primary`** (#FFE7C0, visual match 2.15:1) |
+| `boring_black` / Boring Black | dark | `#808080` neutral gray | `#B3B3B3` soft gray | **`ink`** (#0A0A0A) | **`text-on-ink`** (#F2F2F2, AAA 17.68:1) |
+| `boring_grey` / Boring Grey | light | `#7C7C7C` mid gray | `#A0A0A0` soft steel | **`paper`** (#DDDDDD) | **`text-on-paper`** (#111111, AAA 13.90:1) |
+| `boring_white` / Boring White | light | `#808080` neutral gray | `#A6A6A6` cool gray | **`paper`** (#FFFFFF) | **`text-on-paper`** (#111111, AAA 18.88:1) |
 
 Derived per-preset (computed, not authored): `ink-deep` is a deeper form of
 `ink`; `paper-mist` is a muted form of `paper`; `primary-hover` is a lifted
@@ -705,11 +710,12 @@ pink (`#ED7ABD`) — 2.15:1. That pair is an intentional visual-reference match
 and does not clear WCAG AA for text. The dark reference pairings deliberately
 fall short of AAA (7:1) to preserve the reference images' color relationships.
 `ThemeTests.swift` applies scoped relaxed floors for those reference pairings
-only; all other prompter surfaces hold ≥7:1.
+only; all other prompter surfaces hold ≥7:1. The three boring presets are
+explicitly tuned to clear the default floors without additional exceptions.
 
 ### Contrast (verified for every preset)
 
-`ThemeTests.swift` asserts the pairings table holds for all nine presets.
+`ThemeTests.swift` asserts the pairings table holds for all twelve presets.
 Floors: `text-on-ink vs ink ≥ 7`, `text-on-paper vs paper ≥ 7`,
 `ink vs primary ≥ 4.5`, `paper vs primary ≥ 2.7` (UI-component context only,
 relaxed for reference-derived Forest Dark, Berry Light, Cherry Cola, Cosmos

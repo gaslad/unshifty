@@ -1,0 +1,17 @@
+name: boring_white
+displayName: Boring White
+mood: light
+colors:
+  ink: "#111111"
+  ink-deep: "#050505"
+  paper: "#FFFFFF"
+  paper-mist: "#EEEEEE"
+  primary: "#808080"
+  primary-hover: "#969696"
+  primary-pressed: "#6B6B6B"
+  primary-glow: "#80808066"
+  secondary: "#A6A6A6"
+  garnet: "#4D4D4D"
+prompter:
+  background: paper
+  text: text-on-paper

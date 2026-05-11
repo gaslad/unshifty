@@ -13,6 +13,9 @@ enum ThemePresetID: String, CaseIterable, Identifiable {
     case cherryCola = "cherry_cola"
     case cosmosMarble = "cosmos_marble"
     case candyBlush = "candy_blush"
+    case boringBlack = "boring_black"
+    case boringGrey = "boring_grey"
+    case boringWhite = "boring_white"
 
     var id: String { rawValue }
 }
@@ -84,7 +87,10 @@ extension Theme {
             ThemePresets.monoLight,
             ThemePresets.cherryCola,
             ThemePresets.cosmosMarble,
-            ThemePresets.candyBlush
+            ThemePresets.candyBlush,
+            ThemePresets.boringBlack,
+            ThemePresets.boringGrey,
+            ThemePresets.boringWhite
         ]
     }
 
@@ -101,6 +107,9 @@ extension Theme {
         case .cherryCola: return ThemePresets.cherryCola
         case .cosmosMarble: return ThemePresets.cosmosMarble
         case .candyBlush: return ThemePresets.candyBlush
+        case .boringBlack: return ThemePresets.boringBlack
+        case .boringGrey: return ThemePresets.boringGrey
+        case .boringWhite: return ThemePresets.boringWhite
         }
     }
 }

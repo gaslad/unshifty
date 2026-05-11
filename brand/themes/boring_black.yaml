@@ -1,0 +1,17 @@
+name: boring_black
+displayName: Boring Black
+mood: dark
+colors:
+  ink: "#0A0A0A"
+  ink-deep: "#000000"
+  paper: "#F2F2F2"
+  paper-mist: "#D9D9D9"
+  primary: "#808080"
+  primary-hover: "#969696"
+  primary-pressed: "#6B6B6B"
+  primary-glow: "#80808066"
+  secondary: "#B3B3B3"
+  garnet: "#3A3A3A"
+prompter:
+  background: ink
+  text: text-on-ink

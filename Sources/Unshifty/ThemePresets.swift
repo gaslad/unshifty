@@ -192,4 +192,58 @@ enum ThemePresets {
         promptBackground: hex("ED7ABD"),    // paper — reference pink
         promptText: hex("FFE7C0")           // primary — Candy Blush yellow on pink, visual match
     )
+
+    static let boringBlack = Theme(
+        id: .boringBlack,
+        displayName: "Boring Black",
+        mood: .dark,
+        ink: hex("0A0A0A"),
+        inkDeep: hex("000000"),
+        paper: hex("F2F2F2"),
+        paperMist: hex("D9D9D9"),
+        primary: hex("808080"),
+        primaryHover: hex("969696"),
+        primaryPressed: hex("6B6B6B"),
+        primaryGlow: hex8("80808066"),
+        secondary: hex("B3B3B3"),
+        garnet: hex("3A3A3A"),
+        promptBackground: hex("0A0A0A"),    // ink
+        promptText: hex("F2F2F2")           // text-on-ink — practical max readability
+    )
+
+    static let boringGrey = Theme(
+        id: .boringGrey,
+        displayName: "Boring Grey",
+        mood: .light,
+        ink: hex("111111"),
+        inkDeep: hex("060606"),
+        paper: hex("DDDDDD"),
+        paperMist: hex("C8C8C8"),
+        primary: hex("7C7C7C"),
+        primaryHover: hex("909090"),
+        primaryPressed: hex("676767"),
+        primaryGlow: hex8("7C7C7C66"),
+        secondary: hex("A0A0A0"),
+        garnet: hex("4A4A4A"),
+        promptBackground: hex("DDDDDD"),    // paper
+        promptText: hex("111111")           // text-on-paper
+    )
+
+    static let boringWhite = Theme(
+        id: .boringWhite,
+        displayName: "Boring White",
+        mood: .light,
+        ink: hex("111111"),
+        inkDeep: hex("050505"),
+        paper: hex("FFFFFF"),
+        paperMist: hex("EEEEEE"),
+        primary: hex("808080"),
+        primaryHover: hex("969696"),
+        primaryPressed: hex("6B6B6B"),
+        primaryGlow: hex8("80808066"),
+        secondary: hex("A6A6A6"),
+        garnet: hex("4D4D4D"),
+        promptBackground: hex("FFFFFF"),    // paper
+        promptText: hex("111111")           // text-on-paper
+    )
 }

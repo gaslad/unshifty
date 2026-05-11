@@ -24,6 +24,9 @@ final class ThemeTests: XCTestCase {
     func testYAMLRoundTrip_cherryCola() throws { try assertRoundTrip(ThemePresets.cherryCola) }
     func testYAMLRoundTrip_cosmosMarble() throws { try assertRoundTrip(ThemePresets.cosmosMarble) }
     func testYAMLRoundTrip_candyBlush() throws { try assertRoundTrip(ThemePresets.candyBlush) }
+    func testYAMLRoundTrip_boringBlack() throws { try assertRoundTrip(ThemePresets.boringBlack) }
+    func testYAMLRoundTrip_boringGrey() throws { try assertRoundTrip(ThemePresets.boringGrey) }
+    func testYAMLRoundTrip_boringWhite() throws { try assertRoundTrip(ThemePresets.boringWhite) }
 
     // MARK: 2. Derived tokens — computed from brand tokens by a single rule.
 
@@ -244,6 +247,54 @@ final class ThemeTests: XCTestCase {
         assertSameRGBA(preset.promptText, preset.primary, "candy_blush prompt text")
     }
 
+    func testBoringBlackUsesReferencePalette() {
+        let preset = ThemePresets.boringBlack
+        assertSameRGBA(preset.ink, hex("0A0A0A"), "boring_black ink")
+        assertSameRGBA(preset.inkDeep, hex("000000"), "boring_black ink-deep")
+        assertSameRGBA(preset.paper, hex("F2F2F2"), "boring_black paper")
+        assertSameRGBA(preset.paperMist, hex("D9D9D9"), "boring_black paper-mist")
+        assertSameRGBA(preset.primary, hex("808080"), "boring_black primary")
+        assertSameRGBA(preset.primaryHover, hex("969696"), "boring_black primary-hover")
+        assertSameRGBA(preset.primaryPressed, hex("6B6B6B"), "boring_black primary-pressed")
+        assertSameRGBA(preset.primaryGlow, hex("80808066"), "boring_black primary-glow")
+        assertSameRGBA(preset.secondary, hex("B3B3B3"), "boring_black secondary")
+        assertSameRGBA(preset.garnet, hex("3A3A3A"), "boring_black garnet")
+        assertSameRGBA(preset.promptBackground, preset.ink, "boring_black prompt background")
+        assertSameRGBA(preset.promptText, preset.paper, "boring_black prompt text")
+    }
+
+    func testBoringGreyUsesReferencePalette() {
+        let preset = ThemePresets.boringGrey
+        assertSameRGBA(preset.ink, hex("111111"), "boring_grey ink")
+        assertSameRGBA(preset.inkDeep, hex("060606"), "boring_grey ink-deep")
+        assertSameRGBA(preset.paper, hex("DDDDDD"), "boring_grey paper")
+        assertSameRGBA(preset.paperMist, hex("C8C8C8"), "boring_grey paper-mist")
+        assertSameRGBA(preset.primary, hex("7C7C7C"), "boring_grey primary")
+        assertSameRGBA(preset.primaryHover, hex("909090"), "boring_grey primary-hover")
+        assertSameRGBA(preset.primaryPressed, hex("676767"), "boring_grey primary-pressed")
+        assertSameRGBA(preset.primaryGlow, hex("7C7C7C66"), "boring_grey primary-glow")
+        assertSameRGBA(preset.secondary, hex("A0A0A0"), "boring_grey secondary")
+        assertSameRGBA(preset.garnet, hex("4A4A4A"), "boring_grey garnet")
+        assertSameRGBA(preset.promptBackground, preset.paper, "boring_grey prompt background")
+        assertSameRGBA(preset.promptText, preset.ink, "boring_grey prompt text")
+    }
+
+    func testBoringWhiteUsesReferencePalette() {
+        let preset = ThemePresets.boringWhite
+        assertSameRGBA(preset.ink, hex("111111"), "boring_white ink")
+        assertSameRGBA(preset.inkDeep, hex("050505"), "boring_white ink-deep")
+        assertSameRGBA(preset.paper, hex("FFFFFF"), "boring_white paper")
+        assertSameRGBA(preset.paperMist, hex("EEEEEE"), "boring_white paper-mist")
+        assertSameRGBA(preset.primary, hex("808080"), "boring_white primary")
+        assertSameRGBA(preset.primaryHover, hex("969696"), "boring_white primary-hover")
+        assertSameRGBA(preset.primaryPressed, hex("6B6B6B"), "boring_white primary-pressed")
+        assertSameRGBA(preset.primaryGlow, hex("80808066"), "boring_white primary-glow")
+        assertSameRGBA(preset.secondary, hex("A6A6A6"), "boring_white secondary")
+        assertSameRGBA(preset.garnet, hex("4D4D4D"), "boring_white garnet")
+        assertSameRGBA(preset.promptBackground, preset.paper, "boring_white prompt background")
+        assertSameRGBA(preset.promptText, preset.ink, "boring_white prompt text")
+    }
+
     // MARK: 3. Contrast — every preset must clear the pairings table.
     //
     // Practical thresholds (see DESIGN.md "Pairings (verified contrast)"). The
@@ -372,7 +423,8 @@ final class ThemeTests: XCTestCase {
         let ids = Theme.allPresets.map(\.id)
         XCTAssertEqual(ids, [.toxicDark, .forestDark, .cobaltDark,
                              .toxicLight, .vaporLight, .monoLight,
-                             .cherryCola, .cosmosMarble, .candyBlush])
+                             .cherryCola, .cosmosMarble, .candyBlush,
+                             .boringBlack, .boringGrey, .boringWhite])
     }
 
     // MARK: - Helpers
