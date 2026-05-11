@@ -416,6 +416,7 @@ struct TeleprompterViewport: View {
                 cleanInlineScriptForTeleprompter()
             }
             .padding(14)
+            .offset(x: 50)
         }
         .animation(.easeOut(duration: 0.16), value: isInlineCleaning)
     }
@@ -492,7 +493,7 @@ private struct InlineCleanButton: View {
             Text(isCleaning ? "Cleaning" : "Clean")
                 .font(.system(size: 14, weight: .semibold))
                 .lineLimit(1)
-                .foregroundStyle(theme.paper)
+                .foregroundStyle(theme.ink)
                 .frame(height: 40)
                 .padding(.horizontal, 16)
         }

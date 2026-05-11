@@ -3,9 +3,10 @@
 No implementation task is currently queued. Wait for a fresh brief.
 
 ## Last closeout
+- Moved the top-right inline editor **Clean** button 50pt farther right and changed its label to a dark theme token for contrast.
+- Validation passed: full `swift test` with 117 tests.
 - Refined the top-right inline editor **Clean** button to follow `DESIGN.md`: text-only primary button, 40px height, rounded-md, theme-token hover/pressed states, and visible press compression.
 - Added a short reduced-motion-aware scan overlay across the inline editor while cleanup runs.
-- Validation passed: full `swift test` with 117 tests.
 - Rebuilt and reinstalled `/Users/gaston/Applications/Unshifty.app` with the refined inline cleanup control.
 - Added a top-right **Clean** button to the inline script editor opened by double-clicking the active script inside the main anchor.
 - Rebuilt and reinstalled `/Users/gaston/Applications/Unshifty.app` with the inline cleanup control.
