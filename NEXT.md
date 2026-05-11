@@ -1,13 +1,13 @@
 # Next — Unshifty
 
-**Run the installed-app build/open/About verification for the nine-preset `main` commit.**
+**Run the installed-app build/open/About verification after the Candy Blush correction is on `main`.**
 
 **Intelligence:** Low
 **Effort:** Low
 **Best-fit agent:** Codex or human operator with an unrestricted Terminal context.
 
 ## Why
-The three requested preset colors have been implemented and validated, but the final installed-app closeout could not run inside the sandbox. The build script needs normal local permissions because it writes SwiftPM caches and can sign/notarize/install `~/Applications/Unshifty.app`.
+Candy Blush has been corrected to the reference pink background with yellow text and tests pass, but the installed-app closeout cannot run inside the sandbox. The build script needs normal local permissions because it writes SwiftPM caches and can sign/notarize/install `~/Applications/Unshifty.app`.
 
 ## How to start
 - From an unrestricted Terminal context in `/Users/gaston/Projects/unshifty-app`, run `./scripts/build-app.sh`.

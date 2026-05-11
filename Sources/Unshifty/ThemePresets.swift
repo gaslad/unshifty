@@ -179,17 +179,17 @@ enum ThemePresets {
         id: .candyBlush,
         displayName: "Candy Blush",
         mood: .light,
-        ink: hex("351E1C"),
-        inkDeep: hex("1A0E0D"),
-        paper: hex("FFF5E4"),
-        paperMist: hex("ED7ABD"),           // Pink reference background
+        ink: hex("120D10"),
+        inkDeep: hex("070405"),
+        paper: hex("ED7ABD"),               // Pink reference background
+        paperMist: hex("F2A4CC"),
         primary: hex("FFE7C0"),             // Candy Blush reference text
         primaryHover: hex("FFF0D6"),
         primaryPressed: hex("EED2A8"),
         primaryGlow: hex8("FFE7C066"),
-        secondary: hex("ED7ABD"),
-        garnet: hex("6E2752"),
-        promptBackground: hex("351E1C"),    // ink
-        promptText: hex("FFE7C0")           // primary — Candy Blush cream on Black Kite, AAA (12.88:1)
+        secondary: hex("F2A4CC"),
+        garnet: hex("4A1034"),
+        promptBackground: hex("ED7ABD"),    // paper — reference pink
+        promptText: hex("FFE7C0")           // primary — Candy Blush yellow on pink, visual match
     )
 }

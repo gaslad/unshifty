@@ -2,16 +2,16 @@ name: candy_blush
 displayName: Candy Blush
 mood: light
 colors:
-  ink: "#351E1C"
-  ink-deep: "#1A0E0D"
-  paper: "#FFF5E4"
-  paper-mist: "#ED7ABD"
+  ink: "#120D10"
+  ink-deep: "#070405"
+  paper: "#ED7ABD"
+  paper-mist: "#F2A4CC"
   primary: "#FFE7C0"
   primary-hover: "#FFF0D6"
   primary-pressed: "#EED2A8"
   primary-glow: "#FFE7C066"
-  secondary: "#ED7ABD"
-  garnet: "#6E2752"
+  secondary: "#F2A4CC"
+  garnet: "#4A1034"
 prompter:
-  background: ink
-  text: primary           # Candy Blush cream on Black Kite — AAA (12.88:1), readable variant
+  background: paper
+  text: primary           # Candy Blush yellow on pink — 2.15:1, visual reference match

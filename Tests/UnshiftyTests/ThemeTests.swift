@@ -230,17 +230,17 @@ final class ThemeTests: XCTestCase {
 
     func testCandyBlushUsesReferencePalette() {
         let preset = ThemePresets.candyBlush
-        assertSameRGBA(preset.ink, hex("351E1C"), "candy_blush ink")
-        assertSameRGBA(preset.inkDeep, hex("1A0E0D"), "candy_blush ink-deep")
-        assertSameRGBA(preset.paper, hex("FFF5E4"), "candy_blush paper")
-        assertSameRGBA(preset.paperMist, hex("ED7ABD"), "candy_blush paper-mist")
+        assertSameRGBA(preset.ink, hex("120D10"), "candy_blush ink")
+        assertSameRGBA(preset.inkDeep, hex("070405"), "candy_blush ink-deep")
+        assertSameRGBA(preset.paper, hex("ED7ABD"), "candy_blush paper")
+        assertSameRGBA(preset.paperMist, hex("F2A4CC"), "candy_blush paper-mist")
         assertSameRGBA(preset.primary, hex("FFE7C0"), "candy_blush primary")
         assertSameRGBA(preset.primaryHover, hex("FFF0D6"), "candy_blush primary-hover")
         assertSameRGBA(preset.primaryPressed, hex("EED2A8"), "candy_blush primary-pressed")
         assertSameRGBA(preset.primaryGlow, hex("FFE7C066"), "candy_blush primary-glow")
-        assertSameRGBA(preset.secondary, hex("ED7ABD"), "candy_blush secondary")
-        assertSameRGBA(preset.garnet, hex("6E2752"), "candy_blush garnet")
-        assertSameRGBA(preset.promptBackground, preset.ink, "candy_blush prompt background")
+        assertSameRGBA(preset.secondary, hex("F2A4CC"), "candy_blush secondary")
+        assertSameRGBA(preset.garnet, hex("4A1034"), "candy_blush garnet")
+        assertSameRGBA(preset.promptBackground, preset.paper, "candy_blush prompt background")
         assertSameRGBA(preset.promptText, preset.primary, "candy_blush prompt text")
     }
 
@@ -281,9 +281,9 @@ final class ThemeTests: XCTestCase {
                 switch preset.id {
                 case .cherryCola:
                     return 1.0
-                case .candyBlush:
-                    return 1.0
                 case .forestDark, .monoLight:
+                    return 2.0
+                case .candyBlush:
                     return 2.0
                 case .cosmosMarble:
                     return 2.5
@@ -316,7 +316,10 @@ final class ThemeTests: XCTestCase {
         // or ink-on-paper (≥7).
         for preset in Theme.allPresets {
             let r = contrastRatio(preset.promptText, preset.promptBackground)
-            let threshold: Double = [.toxicDark, .forestDark, .cobaltDark, .cosmosMarble].contains(preset.id) ? 4.5 : 7.0
+            let threshold: Double = {
+                if preset.id == .candyBlush { return 2.0 }
+                return [.toxicDark, .forestDark, .cobaltDark, .cosmosMarble].contains(preset.id) ? 4.5 : 7.0
+            }()
             XCTAssertGreaterThanOrEqual(r, threshold,
                 "\(preset.id.rawValue): promptText vs promptBackground = \(r) (need ≥\(threshold))")
         }

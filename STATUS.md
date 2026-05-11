@@ -1,7 +1,7 @@
 # Status — Unshifty
 
-**Last updated:** 2026-05-11 08:59 AEST
-**Last session:** Added the Cherry Cola, Cosmos Marble, and Candy Blush theme presets on top of the accepted Opacity keycap state.
+**Last updated:** 2026-05-11 11:32 AEST
+**Last session:** Redid Candy Blush to use the reference pink prompter background with yellow text.
 
 ## Current state
 - `main` contains the current pre-launch native macOS app architecture: SwiftPM executable, SwiftUI/AppKit UI, hand-mirrored theme presets, and local docs as the agent collaboration layer.
@@ -11,18 +11,17 @@
 - The old rename plan, completed Anchor chrome handoff, unused asset catalog, and unused script-library export helper were removed.
 
 ## Recently changed
-- Added `cherry_cola`, `cosmos_marble`, and `candy_blush` YAML presets under `brand/themes/`.
-- Mirrored those presets in `ThemePresetID`, `Theme.allPresets`, and `ThemePresets.swift`.
-- Updated `ThemeTests` with YAML round trips, exact palette assertions, display order, and scoped contrast floors for the new reference pairings.
-- Updated `DESIGN.md` and the Theme picker comment for the nine-preset system.
-- Preserved the previously accepted Opacity keycap checkpoint on the working branch so the color work does not regress that UI.
+- Redid `candy_blush` so the prompter background is the reference pink `#ED7ABD` and the prompter text/ring color is the reference yellow `#FFE7C0`.
+- Updated `brand/themes/candy_blush.yaml`, `ThemePresets.swift`, `ThemeTests`, and `DESIGN.md` together.
+- Kept the lower-contrast pink/yellow pairing as a scoped visual-reference exception in `ThemeTests` and `DESIGN.md`; other theme contrast guards remain unchanged.
+- Checkpointed the pre-existing untracked `.codex/environments/environment.toml` on `codex/dirty-checkpoint-2026-05-11-1129` before editing.
 
 ## Validation
 - `swift test --filter ThemeTests` passed: 40 tests, 0 failures.
 - `swift test` passed: 105 tests, 0 failures.
 - `./scripts/build-app.sh` was attempted after merging to `main`, but sandboxed SwiftPM could not write `/Users/gaston/.cache/clang/ModuleCache`.
 - Unsandboxed rerun was not approved by the automated escalation reviewer because the script can sign/notarize and overwrite `~/Applications/Unshifty.app`.
-- Installed-app build/open/About verification was not completed in this session.
+- Installed-app build/open/About verification remains pending for the latest Candy Blush correction.
 
 ## Known issues / blockers
-- Installed-app closeout is pending: run `./scripts/build-app.sh` from an unrestricted Terminal context, open `~/Applications/Unshifty.app`, and verify About shows the current clean `main` commit without a `-dirty` suffix.
+- Installed-app closeout is pending: after this branch is merged to `main`, run `./scripts/build-app.sh` from an unrestricted Terminal context, open `~/Applications/Unshifty.app`, and verify About shows the current clean `main` commit without a `-dirty` suffix.

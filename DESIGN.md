@@ -671,8 +671,7 @@ prompter background with near-black `#120D10` text. `cherry_cola` uses Cherry
 Cola red `#9A0002` as the prompter background with cream `#EEE6DF` text.
 `cosmos_marble` uses Cosmos Marble blue `#74A5BE` as the prompter background
 with dark red `#631716` text. `candy_blush` uses Candy Blush cream `#FFE7C0`
-as the primary/ring/text color; the image's pink background is represented as
-`paper-mist` and `secondary`, while the prompter uses a dark readable surface.
+as the primary/ring/text color on the image's pink `#ED7ABD` background.
 
 | Preset | mood | primary | secondary | prompter background | prompter text |
 |---|---|---|---|---|---|
@@ -684,7 +683,7 @@ as the primary/ring/text color; the image's pink background is represented as
 | `mono_light` / Berry Light | light | `#B9667F` berry accent | `#D78CA0` berry mist | **`paper`** (#E7B7C2) | **`text-on-paper`** (#120D10, AAA 10.96:1) |
 | `cherry_cola` / Cherry Cola | dark | `#EEE6DF` cream | `#F5C4BC` cola cream | **`ink`** (#9A0002) | **`primary`** (#EEE6DF, AAA 7.17:1) |
 | `cosmos_marble` / Cosmos Marble | light | `#74A5BE` blue | `#A8C9D8` blue mist | **`primary`** (#74A5BE) | **`text-on-paper`** (#631716, AA 4.73:1) |
-| `candy_blush` / Candy Blush | light | `#FFE7C0` candy cream | `#ED7ABD` blush pink | **`ink`** (#351E1C) | **`primary`** (#FFE7C0, AAA 12.88:1) |
+| `candy_blush` / Candy Blush | light | `#FFE7C0` candy cream | `#F2A4CC` blush pink | **`paper`** (#ED7ABD) | **`primary`** (#FFE7C0, visual match 2.15:1) |
 
 Derived per-preset (computed, not authored): `ink-deep` is a deeper form of
 `ink`; `paper-mist` is a muted form of `paper`; `primary-hover` is a lifted
@@ -702,11 +701,10 @@ Berry Light renders near-black (`#120D10`) on Berry (`#E7B7C2`) — WCAG AAA at
 10.96:1. Cherry Cola renders cream (`#EEE6DF`) on Cherry Cola red (`#9A0002`)
 — WCAG AAA at 7.17:1. Cosmos Marble renders dark red (`#631716`) on blue
 (`#74A5BE`) — WCAG AA at 4.73:1. Candy Blush renders cream (`#FFE7C0`) on
-Black Kite (`#351E1C`) — WCAG AAA at 12.88:1; the reference pink/cream pairing
-is preserved in the palette but not used as the prompter surface because it
-does not clear text contrast. The dark reference pairings deliberately fall
-short of AAA (7:1) to preserve the reference images' color relationships.
-`ThemeTests.swift` applies a relaxed ≥4.5 floor for those reference pairings
+pink (`#ED7ABD`) — 2.15:1. That pair is an intentional visual-reference match
+and does not clear WCAG AA for text. The dark reference pairings deliberately
+fall short of AAA (7:1) to preserve the reference images' color relationships.
+`ThemeTests.swift` applies scoped relaxed floors for those reference pairings
 only; all other prompter surfaces hold ≥7:1.
 
 ### Contrast (verified for every preset)
@@ -718,7 +716,8 @@ relaxed for reference-derived Forest Dark, Berry Light, Cherry Cola, Cosmos
 Marble, and Candy Blush accents),
 `text-on-ink vs garnet ≥ 4.5`, `secondary vs ink ≥ 4.5`,
 `promptText vs promptBackground ≥ 4.5` for AA reference pairings / ≥ 7 for all
-others.
+others, except Candy Blush's explicit pink/yellow visual-match pairing at
+≥2.0.
 Marketing is unaffected — only the app shell re-skins.
 
 ### Switch behavior
