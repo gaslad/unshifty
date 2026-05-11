@@ -49,6 +49,7 @@ BUILD_INFO_PATH="$ROOT/Sources/Unshifty/BuildInfo.swift"
 BUILD_INFO_BACKUP="$(cat "$BUILD_INFO_PATH")"
 GIT_HASH="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
 GIT_BRANCH="$(git -C "$ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
+git -C "$ROOT" update-index -q --refresh 2>/dev/null || true
 if ! git -C "$ROOT" diff-index --quiet HEAD -- 2>/dev/null; then
   GIT_HASH="${GIT_HASH}-dirty"
 fi
