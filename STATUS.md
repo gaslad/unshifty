@@ -47,7 +47,7 @@
 
 ## Validation
 - `swift test` passed after the inline Clean button position/contrast follow-up: 117 tests, 0 failures.
-- `./scripts/build-app.sh --local` passed after the prior styling pass and installed the updated app to `/Users/gaston/Applications/Unshifty.app`; rerun after this follow-up is pending until commit.
+- `./scripts/build-app.sh --local` passed after the position/contrast follow-up and installed the updated app to `/Users/gaston/Applications/Unshifty.app`.
 - For the schema move, verified the file exists under `.codex/env-vault/` and no longer exists in `_tools/apps/env-vault/schemas/`.
 - Manual visual confirmation of the refined inline **Clean** button and scan animation is still pending from the human in the rebuilt app.
 
