@@ -2,7 +2,36 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SWIFT_BUILD=(swift build -c release --arch arm64 --package-path "$ROOT")
+SIGN_MODE="local"
+case "${1:-}" in
+  ""|"--local")
+    SIGN_MODE="local"
+    ;;
+  "--signed")
+    SIGN_MODE="signed"
+    ;;
+  "--release")
+    SIGN_MODE="release"
+    ;;
+  "-h"|"--help")
+    cat <<'EOF'
+Usage: scripts/build-app.sh [--local|--signed|--release]
+
+  --local    Build, bundle, and install unsigned local app. Default.
+  --signed   Build, bundle, sign, verify, and install. Requires DEVELOPER_ID_APPLICATION.
+  --release  Build, bundle, sign, notarize, staple, and install. Requires
+             DEVELOPER_ID_APPLICATION and NOTARYTOOL_PROFILE.
+EOF
+    exit 0
+    ;;
+  *)
+    echo "error: unknown option '${1:-}'" >&2
+    echo "usage: scripts/build-app.sh [--local|--signed|--release]" >&2
+    exit 2
+    ;;
+esac
+
+SWIFT_BUILD=(swift build --disable-sandbox -c release --arch arm64 --package-path "$ROOT")
 APP="$ROOT/dist/Unshifty.app"
 CONTENTS="$APP/Contents"
 MACOS="$CONTENTS/MacOS"
@@ -98,24 +127,27 @@ compile_metal_shaders
 # ----------------------------------------------------------------------
 # Hardened Runtime signing + (optional) notarization
 #
-# Driven by environment variables — the script is a no-op for signing if
-# DEVELOPER_ID_APPLICATION is unset, so unsigned local dev builds keep working
-# exactly as before.
+# Local builds are unsigned by default. Signing/notarization only runs when
+# explicitly requested with `--signed` or `--release`.
 #
 #   DEVELOPER_ID_APPLICATION  — full identity, e.g.
 #                               "Developer ID Application: Acme Inc (TEAMID)"
 #   NOTARYTOOL_PROFILE        — keychain profile created with
-#                               `xcrun notarytool store-credentials`. Optional;
-#                               if unset we sign but skip notarization.
+#                               `xcrun notarytool store-credentials`.
 # ----------------------------------------------------------------------
 sign_and_notarize() {
   local app_path="$1"
   local sign_id="${DEVELOPER_ID_APPLICATION:-}"
   local notary_profile="${NOTARYTOOL_PROFILE:-}"
 
-  if [[ -z "$sign_id" ]]; then
-    echo "  (skipping signing for $app_path — DEVELOPER_ID_APPLICATION not set)"
+  if [[ "$SIGN_MODE" == "local" ]]; then
+    echo "  (skipping signing/notarization for local build)"
     return 0
+  fi
+
+  if [[ -z "$sign_id" ]]; then
+    echo "error: DEVELOPER_ID_APPLICATION is required for $SIGN_MODE builds" >&2
+    return 1
   fi
 
   echo "  signing $app_path"
@@ -129,9 +161,14 @@ sign_and_notarize() {
   echo "  verifying signature"
   codesign --verify --strict --verbose=2 "$app_path"
 
-  if [[ -z "$notary_profile" ]]; then
-    echo "  (skipping notarization for $app_path — NOTARYTOOL_PROFILE not set)"
+  if [[ "$SIGN_MODE" == "signed" ]]; then
+    echo "  (skipping notarization for signed build)"
     return 0
+  fi
+
+  if [[ -z "$notary_profile" ]]; then
+    echo "error: NOTARYTOOL_PROFILE is required for release builds" >&2
+    return 1
   fi
 
   echo "  notarizing $app_path"

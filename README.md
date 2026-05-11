@@ -14,25 +14,36 @@ The window opens full-screen on first launch. Toggle **Float Above Other Apps** 
 
 ```sh
 ./scripts/build-app.sh
-open "dist/Unshifty.app"
+open ~/Applications/Unshifty.app
 ```
 
-Use `dist/Unshifty.app` as the single Dock app.
+The script builds `dist/Unshifty.app`, installs it to
+`~/Applications/Unshifty.app`, and keeps that installed app as the canonical
+Dock/review app.
 
 The app bundle is built as a native Apple silicon `arm64` executable.
 
 ### Hardened Runtime + notarization
 
-The build script signs and (optionally) notarizes when these environment variables are set:
+The default build is unsigned and local-only. Signing and notarization require
+an explicit flag:
+
+```sh
+./scripts/build-app.sh --signed    # sign and install, no notarization
+./scripts/build-app.sh --release   # sign, notarize, staple, and install
+```
+
+Set these environment variables before using `--signed` or `--release`:
 
 ```sh
 export DEVELOPER_ID_APPLICATION="Developer ID Application: Your Name (TEAMID)"
 export NOTARYTOOL_PROFILE="UnshiftyNotary"   # created via `xcrun notarytool store-credentials`
 
-./scripts/build-app.sh
+./scripts/build-app.sh --release
 ```
 
-If `DEVELOPER_ID_APPLICATION` is unset, builds remain unsigned (current dev workflow). If only that variable is set, the build signs with the Hardened Runtime but skips notarization.
+`--signed` requires only `DEVELOPER_ID_APPLICATION`. `--release` requires both
+`DEVELOPER_ID_APPLICATION` and `NOTARYTOOL_PROFILE`.
 
 Entitlements live at `Resources/Unshifty.entitlements` (currently empty — the app needs no special permissions).
 
