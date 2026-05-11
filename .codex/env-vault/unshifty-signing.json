@@ -1,0 +1,21 @@
+{
+  "name": "unshifty-signing",
+  "target": "~/.config/unshifty/signing.env",
+  "title": "Unshifty — Distribution Signing",
+  "description": "Credentials for Hardened Runtime signing and notarization. APPLE_ID_APP_PASSWORD is used once to create the notarytool keychain profile (AC_NOTARY), then no longer needed in the env.",
+  "fields": [
+    {
+      "key": "DEVELOPER_ID_APPLICATION",
+      "label": "Developer ID Application identity",
+      "secret": false,
+      "default": "Developer ID Application: Awaken Studios Pty Ltd (NF83JA9W26)",
+      "help": "Full identity string as it appears in Keychain. Run: security find-identity -v -p codesigning | grep 'Developer ID Application'"
+    },
+    {
+      "key": "APPLE_ID_APP_PASSWORD",
+      "label": "App-specific password",
+      "secret": true,
+      "help": "Generate at appleid.apple.com → Sign-In and Security → App-Specific Passwords. Format: xxxx-xxxx-xxxx-xxxx"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 # Status — Unshifty
 
-**Last updated:** 2026-05-11 14:46 AEST
-**Last session:** Added a universal teleprompter cleanup prompt and right-click script editor cleanup actions.
+**Last updated:** 2026-05-11 15:06 AEST
+**Last session:** Moved the Unshifty signing env-vault schema into project-local Codex tooling config.
 
 ## Current state
 - `main` contains the current pre-launch native macOS app architecture: SwiftPM executable, SwiftUI/AppKit UI, hand-mirrored theme presets, and local docs as the agent collaboration layer.
@@ -9,9 +9,12 @@
 - `DESIGN.md` documents the current twelve preset system, including the corrected preset-color contract and the three new neutral boring presets.
 - `docs/VIEWPORT_GEOMETRY.md` remains active as the Anchor geometry standard, not a stale handoff.
 - The Scripts editor now has a local right-click **Clean for Teleprompter Reading** action plus **Copy AI Cleanup Prompt** for external AI/API testing.
+- Project-local env-vault signing setup metadata now lives at `.codex/env-vault/unshifty-signing.json`; the target secret file remains `~/.config/unshifty/signing.env`.
 - The old rename plan, completed Anchor chrome handoff, unused asset catalog, and unused script-library export helper were removed.
 
 ## Recently changed
+- Added `.codex/env-vault/unshifty-signing.json` for Unshifty distribution signing credential setup metadata.
+- Removed the misplaced untracked copy from `/Users/gaston/Projects/_tools/apps/env-vault/schemas/`.
 - Added `TeleprompterScriptFormatter` with a brand-agnostic universal prompt, prompt wrapping delimiters, and a deterministic local cleanup path.
 - Added right-click actions to the script body editor: clean the current script in place, or copy the universal AI cleanup prompt plus current script to the clipboard.
 - Documented the new right-click cleanup actions in `README.md`.
@@ -30,6 +33,7 @@
 
 ## Validation
 - `swift test` passed: 115 tests, 0 failures.
+- For the schema move, verified the file exists under `.codex/env-vault/` and no longer exists in `_tools/apps/env-vault/schemas/`.
 - Installed-app/manual right-click visual QA was not run for the script cleanup action; this was a non-visual editor behavior change validated through SwiftPM tests.
 
 ## Known issues / blockers
