@@ -32,6 +32,7 @@ EOF
 esac
 
 SWIFT_BUILD=(swift build --disable-sandbox -c release --arch arm64 --package-path "$ROOT")
+export SWIFTPM_MODULECACHE_OVERRIDE="$ROOT/.build/module-cache"
 APP="$ROOT/dist/Unshifty.app"
 CONTENTS="$APP/Contents"
 MACOS="$CONTENTS/MacOS"
@@ -40,6 +41,7 @@ ENTITLEMENTS="$ROOT/Resources/Unshifty.entitlements"
 METAL_SOURCE="$ROOT/Sources/Unshifty/LensOpticEffect.metal"
 
 "$ROOT/scripts/generate-icons.sh"
+mkdir -p "$SWIFTPM_MODULECACHE_OVERRIDE"
 
 # Stamp BuildInfo.swift with branch + short hash + timestamp so a stale
 # binary is identifiable from inside the running app (About panel).
