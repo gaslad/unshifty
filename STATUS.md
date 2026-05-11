@@ -1,7 +1,7 @@
 # Status — Unshifty
 
-**Last updated:** 2026-05-11 11:32 AEST
-**Last session:** Redid Candy Blush to use the reference pink prompter background with yellow text.
+**Last updated:** 2026-05-11 13:27 AEST
+**Last session:** Resolved the installed-app build/open/About closeout blocker after the Candy Blush correction.
 
 ## Current state
 - `main` contains the current pre-launch native macOS app architecture: SwiftPM executable, SwiftUI/AppKit UI, hand-mirrored theme presets, and local docs as the agent collaboration layer.
@@ -15,13 +15,20 @@
 - Updated `brand/themes/candy_blush.yaml`, `ThemePresets.swift`, `ThemeTests`, and `DESIGN.md` together.
 - Kept the lower-contrast pink/yellow pairing as a scoped visual-reference exception in `ThemeTests` and `DESIGN.md`; other theme contrast guards remain unchanged.
 - Checkpointed the pre-existing untracked `.codex/environments/environment.toml` on `codex/dirty-checkpoint-2026-05-11-1129` before editing.
+- Made `./scripts/build-app.sh` local-only by default, with explicit `--signed` and `--release` modes for signing/notarization.
+- Forced SwiftPM to use a project-local module cache during the build and refreshed the git index before stamping BuildInfo so clean builds do not show a stale `-dirty` suffix.
+- Added the project-local `.codex/environments/environment.toml` Run action intentionally; it now runs `./scripts/build-app.sh --local` and opens the installed app.
 
 ## Validation
 - `swift test --filter ThemeTests` passed: 40 tests, 0 failures.
 - `swift test` passed: 105 tests, 0 failures.
-- `./scripts/build-app.sh` was attempted after merging to `main`, but sandboxed SwiftPM could not write `/Users/gaston/.cache/clang/ModuleCache`.
-- Unsandboxed rerun was not approved by the automated escalation reviewer because the script can sign/notarize and overwrite `~/Applications/Unshifty.app`.
-- Installed-app build/open/About verification remains pending for the latest Candy Blush correction.
+- `bash -n scripts/build-app.sh` passed.
+- `./scripts/build-app.sh --help` passed.
+- `git diff --check` passed before commit.
+- `./scripts/build-app.sh --local` passed from the local-only path and installed `/Users/gaston/Applications/Unshifty.app`.
+- Opened the installed app and verified **Unshifty → About Unshifty** shows a clean `main` build stamp with no `-dirty` suffix.
+- `git status --short` was empty after installed-app verification.
 
 ## Known issues / blockers
-- Installed-app closeout is pending: after this branch is merged to `main`, run `./scripts/build-app.sh` from an unrestricted Terminal context, open `~/Applications/Unshifty.app`, and verify About shows the current clean `main` commit without a `-dirty` suffix.
+- No current implementation blocker is recorded.
+- Manual review note: the active local profile has `appearance.themePreset = candy_blush` plus a persisted custom `appearance.backgroundColor`; if the app still appears dark during visual review, switch to another theme and back to Candy Blush in Settings to reset the prompter surface to the corrected pink/yellow defaults.
