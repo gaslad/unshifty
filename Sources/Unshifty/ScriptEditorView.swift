@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -252,6 +253,19 @@ struct ScriptEditorView: View {
                     .focused($focusedField, equals: .body)
                     .padding(.horizontal, 12)
                     .padding(.bottom, 12)
+                    .contextMenu {
+                        Button {
+                            cleanCurrentScriptForTeleprompter()
+                        } label: {
+                            Label("Clean for Teleprompter Reading", systemImage: "wand.and.sparkles")
+                        }
+
+                        Button {
+                            copyTeleprompterCleanupPrompt()
+                        } label: {
+                            Label("Copy AI Cleanup Prompt", systemImage: "doc.on.clipboard")
+                        }
+                    }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .toolbar {
@@ -358,6 +372,29 @@ struct ScriptEditorView: View {
                 guard let id = editorPreviewID else { return }
                 library.updateScript(id: id, markdown: newValue)
             }
+        )
+    }
+
+    // MARK: - Teleprompter cleanup
+
+    private func cleanCurrentScriptForTeleprompter() {
+        guard let id = editorPreviewID,
+              let script = library.scripts.first(where: { $0.id == id }) else { return }
+
+        let cleaned = TeleprompterScriptFormatter.cleanForReading(script.markdown)
+        guard cleaned != script.markdown else { return }
+        library.updateScript(id: id, markdown: cleaned)
+    }
+
+    private func copyTeleprompterCleanupPrompt() {
+        guard let id = editorPreviewID,
+              let script = library.scripts.first(where: { $0.id == id }) else { return }
+
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(
+            TeleprompterScriptFormatter.prompt(for: script.markdown),
+            forType: .string
         )
     }
 

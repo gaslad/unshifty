@@ -3,6 +3,8 @@
 No implementation task is currently queued. Wait for a fresh brief.
 
 ## Last closeout
-- Added Boring Black, Boring Grey, and Boring White preset themes.
-- Updated YAML, `ThemePresets`, `ThemePresetID`, `ThemeTests`, and `DESIGN.md` to a 12-preset system.
-- Validation passed: `swift test --filter ThemeTests` and full `swift test`.
+- Added right-click script editor cleanup actions: local **Clean for Teleprompter Reading** and **Copy AI Cleanup Prompt**.
+- Added `TeleprompterScriptFormatter` with a brand-agnostic universal cleanup prompt and deterministic local cleanup rules.
+- Validation passed: full `swift test` with 115 tests.
+- Intelligence: Low
+- Effort: Low
