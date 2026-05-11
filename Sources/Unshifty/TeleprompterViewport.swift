@@ -32,7 +32,7 @@ struct TeleprompterViewport: View {
                 .fill(.clear)
 
             if isInlineEditing {
-                inlineEditor
+                inlineEditorSurface
             } else {
                 TimelineView(.animation) { context in
                     ScriptScroller(
@@ -397,6 +397,35 @@ struct TeleprompterViewport: View {
         .mask {
             fadeMask
         }
+    }
+
+    private var inlineEditorSurface: some View {
+        ZStack(alignment: .topTrailing) {
+            inlineEditor
+
+            Button {
+                cleanInlineScriptForTeleprompter()
+            } label: {
+                Label("Clean", systemImage: "wand.and.sparkles")
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.small)
+            .padding(14)
+            .help("Clean this script for teleprompter reading")
+        }
+    }
+
+    private func cleanInlineScriptForTeleprompter() {
+        let cleaned = TeleprompterScriptFormatter.cleanForReading(library.script)
+        guard cleaned != library.script else { return }
+
+        if let selectedScriptID = library.selectedScriptID {
+            library.updateScript(id: selectedScriptID, markdown: cleaned)
+        } else {
+            library.script = cleaned
+        }
+        inlineEditorScrollOffset = 0
+        registerPointerActivity()
     }
 
     private var inlineScriptBinding: Binding<String> {

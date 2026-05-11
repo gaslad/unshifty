@@ -3,6 +3,8 @@
 No implementation task is currently queued. Wait for a fresh brief.
 
 ## Last closeout
+- Added a top-right **Clean** button to the inline script editor opened by double-clicking the active script inside the main anchor.
+- Rebuilt and reinstalled `/Users/gaston/Applications/Unshifty.app` with the inline cleanup control.
 - Improved long-transcript cleanup so timestamps, `Video:` / `Source:` metadata, and chunked transcript lines are reformatted into sentence-ready teleprompter copy.
 - Rebuilt and reinstalled `/Users/gaston/Applications/Unshifty.app` with the improved transcript formatter.
 - Moved the script cleanup actions into visible buttons above the Scripts editor body.
