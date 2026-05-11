@@ -1,7 +1,7 @@
 # Status — Unshifty
 
-**Last updated:** 2026-05-11 15:43 AEST
-**Last session:** Added inline-editor script cleanup from the main teleprompter edit surface.
+**Last updated:** 2026-05-11 15:51 AEST
+**Last session:** Refined the inline editor Clean button styling, press feedback, and cleaning scan animation.
 
 ## Current state
 - `main` contains the current pre-launch native macOS app architecture: SwiftPM executable, SwiftUI/AppKit UI, hand-mirrored theme presets, and local docs as the agent collaboration layer.
@@ -9,12 +9,15 @@
 - `DESIGN.md` documents the current twelve preset system, including the corrected preset-color contract and the three new neutral boring presets.
 - `docs/VIEWPORT_GEOMETRY.md` remains active as the Anchor geometry standard, not a stale handoff.
 - The Scripts editor now exposes visible **Clean for Teleprompter Reading** and **Copy AI Cleanup Prompt** controls above the script body, with the older right-click path still present as a secondary surface.
-- The main teleprompter inline editor now shows a top-right **Clean** button when the user double-clicks the active script inside the anchor.
+- The main teleprompter inline editor now shows a top-right **Clean** button when the user double-clicks the active script inside the anchor; the button uses the design-system primary button states, presses visibly, and shows a quick scan overlay while cleanup runs.
 - The teleprompter formatter now handles transcript-style inputs better by stripping timestamp chunks, dropping `Video:` / `Source:` metadata, preserving pause cues, and merging transcript fragments back into sentence lines.
 - Project-local env-vault signing setup metadata now lives at `.codex/env-vault/unshifty-signing.json`; the target secret file remains `~/.config/unshifty/signing.env`.
 - The old rename plan, completed Anchor chrome handoff, unused asset catalog, and unused script-library export helper were removed.
 
 ## Recently changed
+- Refined the inline editor **Clean** button in `TeleprompterViewport` from a default bordered icon button into a text-only design-system primary action.
+- Added hover, pressed, disabled/cleaning state styling using the active `Theme` tokens (`primary`, `primaryHover`, `primaryPressed`, `primaryGlow`, `paper`).
+- Added a short reduced-motion-aware scan overlay across the inline editor during cleanup so the action visibly does work even when the formatter returns quickly.
 - Added `.codex/env-vault/unshifty-signing.json` for Unshifty distribution signing credential setup metadata.
 - Removed the misplaced untracked copy from `/Users/gaston/Projects/_tools/apps/env-vault/schemas/`.
 - Added an inline-editor **Clean** button in `TeleprompterViewport` that reuses `TeleprompterScriptFormatter` against the active script.
@@ -41,10 +44,10 @@
 - Updated `DESIGN.md` from nine to twelve locked presets, including the three new boring entries in the palette table and contrast notes.
 
 ## Validation
-- `swift test` passed: 117 tests, 0 failures.
-- `./scripts/build-app.sh --local` passed and installed the updated app to `/Users/gaston/Applications/Unshifty.app`.
+- `swift test` passed after the inline Clean button refinement: 117 tests, 0 failures.
+- `./scripts/build-app.sh --local` passed after the styling pass and installed the updated app to `/Users/gaston/Applications/Unshifty.app`.
 - For the schema move, verified the file exists under `.codex/env-vault/` and no longer exists in `_tools/apps/env-vault/schemas/`.
-- Manual visual confirmation of the inline **Clean** button is still pending from the human in the installed app.
+- Manual visual confirmation of the refined inline **Clean** button and scan animation is still pending from the human in the rebuilt app.
 
 ## Known issues / blockers
 - No current implementation blocker is recorded.

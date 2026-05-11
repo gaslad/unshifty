@@ -7,11 +7,13 @@ struct TeleprompterViewport: View {
     @EnvironmentObject private var anchor: AnchorSettings
     @EnvironmentObject private var chrome: ChromeVisibility
     @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var dragResizeStart: CGSize?
     @State private var pinchResizeStart: CGSize?
     @State private var fontPinchStart: Double?
     @State private var scrubStart: CGFloat?
     @State private var isInlineEditing = false
+    @State private var isInlineCleaning = false
     @State private var inlineEditorScrollOffset: CGFloat = 0
     @State private var inlineEditorInitialScrollOffset: CGFloat = 0
     @State private var inlineEditorInitialCaretPoint: CGPoint?
@@ -403,29 +405,43 @@ struct TeleprompterViewport: View {
         ZStack(alignment: .topTrailing) {
             inlineEditor
 
-            Button {
-                cleanInlineScriptForTeleprompter()
-            } label: {
-                Label("Clean", systemImage: "wand.and.sparkles")
+            if isInlineCleaning {
+                InlineCleaningScanOverlay(reduceMotion: reduceMotion)
+                    .frame(width: inlineEditorFrameSize.width, height: inlineEditorFrameSize.height)
+                    .transition(.opacity)
+                    .allowsHitTesting(false)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.small)
+
+            InlineCleanButton(isCleaning: isInlineCleaning) {
+                cleanInlineScriptForTeleprompter()
+            }
             .padding(14)
-            .help("Clean this script for teleprompter reading")
         }
+        .animation(.easeOut(duration: 0.16), value: isInlineCleaning)
     }
 
     private func cleanInlineScriptForTeleprompter() {
-        let cleaned = TeleprompterScriptFormatter.cleanForReading(library.script)
-        guard cleaned != library.script else { return }
+        guard !isInlineCleaning else { return }
 
-        if let selectedScriptID = library.selectedScriptID {
-            library.updateScript(id: selectedScriptID, markdown: cleaned)
-        } else {
-            library.script = cleaned
+        let cleaned = TeleprompterScriptFormatter.cleanForReading(library.script)
+        if cleaned != library.script {
+            if let selectedScriptID = library.selectedScriptID {
+                library.updateScript(id: selectedScriptID, markdown: cleaned)
+            } else {
+                library.script = cleaned
+            }
+            inlineEditorScrollOffset = 0
         }
-        inlineEditorScrollOffset = 0
+
+        isInlineCleaning = true
         registerPointerActivity()
+
+        Task { @MainActor in
+            let duration: UInt64 = reduceMotion ? 180_000_000 : 720_000_000
+            try? await Task.sleep(nanoseconds: duration)
+            isInlineCleaning = false
+            registerPointerActivity()
+        }
     }
 
     private var inlineScriptBinding: Binding<String> {
@@ -463,6 +479,118 @@ struct TeleprompterViewport: View {
         }
     }
 
+}
+
+private struct InlineCleanButton: View {
+    @Environment(\.theme) private var theme
+    @State private var isHovering = false
+    let isCleaning: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(isCleaning ? "Cleaning" : "Clean")
+                .font(.system(size: 14, weight: .semibold))
+                .lineLimit(1)
+                .foregroundStyle(theme.paper)
+                .frame(height: 40)
+                .padding(.horizontal, 16)
+        }
+        .buttonStyle(
+            InlineCleanButtonStyle(
+                theme: theme,
+                isHovering: isHovering,
+                isDisabled: isCleaning
+            )
+        )
+        .disabled(isCleaning)
+        .onHover { hovering in
+            isHovering = hovering && !isCleaning
+        }
+        .accessibilityLabel(isCleaning ? "Cleaning script" : "Clean script")
+        .help("Clean this script for teleprompter reading")
+    }
+}
+
+private struct InlineCleanButtonStyle: ButtonStyle {
+    let theme: Theme
+    let isHovering: Bool
+    let isDisabled: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        let fill = if configuration.isPressed {
+            theme.primaryPressed
+        } else if isHovering {
+            theme.primaryHover
+        } else {
+            theme.primary
+        }
+
+        configuration.label
+            .background {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(fill)
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .stroke(theme.primaryGlow.opacity(isHovering ? 0.9 : 0.45), lineWidth: 1)
+            }
+            .shadow(
+                color: theme.primaryGlow.opacity(configuration.isPressed ? 0.25 : 0.55),
+                radius: configuration.isPressed ? 2 : 7,
+                x: 0,
+                y: configuration.isPressed ? 1 : 3
+            )
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .offset(y: configuration.isPressed ? 1 : 0)
+            .opacity(isDisabled ? 0.72 : 1)
+            .animation(.easeOut(duration: 0.10), value: configuration.isPressed)
+            .animation(.easeOut(duration: 0.16), value: isHovering)
+            .animation(.easeOut(duration: 0.16), value: isDisabled)
+    }
+}
+
+private struct InlineCleaningScanOverlay: View {
+    @Environment(\.theme) private var theme
+    let reduceMotion: Bool
+
+    var body: some View {
+        GeometryReader { proxy in
+            if reduceMotion {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(theme.primary.opacity(0.10))
+            } else {
+                TimelineView(.animation) { context in
+                    let duration = 0.72
+                    let progress = context.date.timeIntervalSinceReferenceDate
+                        .truncatingRemainder(dividingBy: duration) / duration
+                    let bandHeight = max(88, proxy.size.height * 0.16)
+                    let travel = proxy.size.height + bandHeight
+                    let offsetY = (-proxy.size.height / 2) - (bandHeight / 2) + (travel * progress)
+
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(theme.primary.opacity(0.05))
+
+                        LinearGradient(
+                            colors: [
+                                .clear,
+                                theme.primary.opacity(0.08),
+                                theme.primary.opacity(0.34),
+                                theme.primary.opacity(0.08),
+                                .clear
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                        .frame(height: bandHeight)
+                        .offset(y: offsetY)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                }
+            }
+        }
+    }
 }
 
 private struct ScriptScroller: View {

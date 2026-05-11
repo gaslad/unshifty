@@ -101,3 +101,5 @@
 2026-05-11T15:32 | codex | unshifty-app | improved transcript cleanup for long scripts, added transcript reconstruction tests, and rebuilt installed app
 2026-05-11T15:43 | codex | unshifty-app | added inline teleprompter editor Clean button and rebuilt installed app
 2026-05-11T15:06 | codex | unshifty-app | moved Unshifty signing env-vault schema into project-local .codex config and removed misplaced _tools copy
+2026-05-11T15:49 | codex | unshifty-app | refined inline editor Clean button with DESIGN.md primary styling, press feedback, and scan animation; swift test 117/117 green
+2026-05-11T15:51 | codex | unshifty-app | rebuilt local app after inline Clean button refinement; installed /Users/gaston/Applications/Unshifty.app
