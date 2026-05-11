@@ -72,4 +72,35 @@ final class TeleprompterScriptFormatterTests: XCTestCase {
         XCTAssertTrue(prompt.contains("# Title\n\nRead this."))
         XCTAssertTrue(prompt.contains("<<<END_UNSHIFTY_SCRIPT>>>"))
     }
+
+    func testPromptMentionsTranscriptChunkMerging() {
+        let prompt = TeleprompterScriptFormatter.universalPrompt
+
+        XCTAssertTrue(prompt.contains("transcript-style inputs"))
+        XCTAssertTrue(prompt.contains("merge adjacent transcript chunks"))
+    }
+
+    func testCleanForReadingStripsTranscriptMetadataAndMergesTimestampChunks() {
+        let source = """
+        Video: https://www.youtube.com/watch?v=oLu32YpiIJw
+
+        Source: rendered YouTube page
+
+        0:00 There's a way to create beautiful designs, beautiful websites,
+
+        0:06 beautiful apps, beautiful motion and I just learned about it.
+
+        0:14 It's using skills and the entire process of this is what we explained on this podcast.
+        """
+
+        let cleaned = TeleprompterScriptFormatter.cleanForReading(source)
+
+        XCTAssertEqual(
+            cleaned,
+            """
+            There's a way to create beautiful designs, beautiful websites, beautiful apps, beautiful motion and I just learned about it.
+            It's using skills and the entire process of this is what we explained on this podcast.
+            """
+        )
+    }
 }

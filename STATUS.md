@@ -1,7 +1,7 @@
 # Status — Unshifty
 
-**Last updated:** 2026-05-11 15:25 AEST
-**Last session:** Made the script cleanup actions visible in the Scripts editor and rebuilt the installed app.
+**Last updated:** 2026-05-11 15:32 AEST
+**Last session:** Improved long-transcript teleprompter cleanup and rebuilt the installed app.
 
 ## Current state
 - `main` contains the current pre-launch native macOS app architecture: SwiftPM executable, SwiftUI/AppKit UI, hand-mirrored theme presets, and local docs as the agent collaboration layer.
@@ -9,12 +9,16 @@
 - `DESIGN.md` documents the current twelve preset system, including the corrected preset-color contract and the three new neutral boring presets.
 - `docs/VIEWPORT_GEOMETRY.md` remains active as the Anchor geometry standard, not a stale handoff.
 - The Scripts editor now exposes visible **Clean for Teleprompter Reading** and **Copy AI Cleanup Prompt** controls above the script body, with the older right-click path still present as a secondary surface.
+- The teleprompter formatter now handles transcript-style inputs better by stripping timestamp chunks, dropping `Video:` / `Source:` metadata, preserving pause cues, and merging transcript fragments back into sentence lines.
 - Project-local env-vault signing setup metadata now lives at `.codex/env-vault/unshifty-signing.json`; the target secret file remains `~/.config/unshifty/signing.env`.
 - The old rename plan, completed Anchor chrome handoff, unused asset catalog, and unused script-library export helper were removed.
 
 ## Recently changed
 - Added `.codex/env-vault/unshifty-signing.json` for Unshifty distribution signing credential setup metadata.
 - Removed the misplaced untracked copy from `/Users/gaston/Projects/_tools/apps/env-vault/schemas/`.
+- Upgraded `TeleprompterScriptFormatter` to treat long transcripts as transcript inputs instead of plain markdown.
+- Added sentence-level reconstruction using `NaturalLanguage` so adjacent timestamp fragments collapse into readable teleprompter lines.
+- Added transcript-specific formatter tests covering metadata stripping, timestamp removal, chunk merging, and pause-cue preservation.
 - Moved the script cleanup actions out of the hidden `TextEditor` right-click dependency and into visible editor buttons above the body field.
 - Reworded `README.md` so the documented path matches the visible editor actions instead of telling users to right-click.
 - Added `TeleprompterScriptFormatter` with a brand-agnostic universal prompt, prompt wrapping delimiters, and a deterministic local cleanup path.
@@ -34,10 +38,10 @@
 - Updated `DESIGN.md` from nine to twelve locked presets, including the three new boring entries in the palette table and contrast notes.
 
 ## Validation
-- `swift test` passed: 115 tests, 0 failures.
+- `swift test` passed: 117 tests, 0 failures.
 - `./scripts/build-app.sh --local` passed and installed the updated app to `/Users/gaston/Applications/Unshifty.app`.
 - For the schema move, verified the file exists under `.codex/env-vault/` and no longer exists in `_tools/apps/env-vault/schemas/`.
-- Manual visual confirmation of the new visible editor buttons is still pending from the human in the installed app.
+- Manual qualitative confirmation on a real long transcript is still pending from the human in the installed app.
 
 ## Known issues / blockers
 - No current implementation blocker is recorded.

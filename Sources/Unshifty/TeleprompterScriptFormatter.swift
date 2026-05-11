@@ -1,4 +1,5 @@
 import Foundation
+import NaturalLanguage
 
 enum TeleprompterScriptFormatter {
     static let universalPrompt = """
@@ -10,6 +11,7 @@ enum TeleprompterScriptFormatter {
     Rules:
     - Preserve the speaker's meaning, order, voice, and phrasing.
     - Remove production notes, stage directions, camera directions, edit notes, metadata, labels, timestamps, and section headers.
+    - For transcript-style inputs, remove timestamp prefixes, source lines, and URLs, then merge adjacent transcript chunks back into natural spoken sentences before formatting.
     - Remove Markdown formatting markers while keeping the readable words.
     - Remove speaker labels unless the label is part of the spoken sentence.
     - Keep pronunciation hints and intentional pause cues when they are clearly meant for delivery.
@@ -36,24 +38,31 @@ enum TeleprompterScriptFormatter {
 
     static func cleanForReading(_ source: String) -> String {
         var output: [String] = []
-        let normalized = source.replacingOccurrences(of: "\r\n", with: "\n")
+        var paragraphBuffer: [String] = []
 
-        for rawLine in normalized.split(separator: "\n", omittingEmptySubsequences: false) {
-            var line = String(rawLine).trimmingCharacters(in: .whitespaces)
+        let normalized = source.replacingOccurrences(of: "\r\n", with: "\n")
+        let lines = collapseTranscriptSpacerBlanks(in: normalized)
+
+        for rawLine in lines {
+            var line = rawLine.trimmingCharacters(in: .whitespaces)
 
             if line.isEmpty {
+                flushParagraphBuffer(&paragraphBuffer, into: &output)
                 appendBlank(to: &output)
                 continue
             }
 
             if isSceneBreak(line) {
+                flushParagraphBuffer(&paragraphBuffer, into: &output)
                 appendSceneBreak(to: &output)
                 continue
             }
 
             line = stripBlockquote(from: line)
+            line = stripTimestampPrefix(from: line)
 
             if shouldDropLine(line) {
+                flushParagraphBuffer(&paragraphBuffer, into: &output)
                 appendBlank(to: &output)
                 continue
             }
@@ -65,14 +74,96 @@ enum TeleprompterScriptFormatter {
             line = stripInlineMarkdownMarkers(from: line)
             line = normalizedSpacing(line)
 
+            if isPauseCue(line) {
+                flushParagraphBuffer(&paragraphBuffer, into: &output)
+                output.append(line)
+                continue
+            }
+
             if line.isEmpty || shouldDropLine(line) {
+                flushParagraphBuffer(&paragraphBuffer, into: &output)
                 appendBlank(to: &output)
             } else {
-                output.append(line)
+                paragraphBuffer.append(line)
             }
         }
 
+        flushParagraphBuffer(&paragraphBuffer, into: &output)
         return trimBlankEdges(output).joined(separator: "\n")
+    }
+
+    private static func collapseTranscriptSpacerBlanks(in source: String) -> [String] {
+        let rawLines = source.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        var collapsed: [String] = []
+
+        for (index, line) in rawLines.enumerated() {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if trimmed.isEmpty,
+               let previous = previousNonEmptyLine(before: index, in: rawLines),
+               let next = nextNonEmptyLine(after: index, in: rawLines),
+               hasTimestampPrefix(previous),
+               hasTimestampPrefix(next) {
+                continue
+            }
+
+            collapsed.append(line)
+        }
+
+        return collapsed
+    }
+
+    private static func previousNonEmptyLine(before index: Int, in lines: [String]) -> String? {
+        guard index > 0 else { return nil }
+        for candidate in lines[..<index].reversed() {
+            let trimmed = candidate.trimmingCharacters(in: .whitespaces)
+            if !trimmed.isEmpty {
+                return trimmed
+            }
+        }
+        return nil
+    }
+
+    private static func nextNonEmptyLine(after index: Int, in lines: [String]) -> String? {
+        guard index + 1 < lines.count else { return nil }
+        for candidate in lines[(index + 1)...] {
+            let trimmed = candidate.trimmingCharacters(in: .whitespaces)
+            if !trimmed.isEmpty {
+                return trimmed
+            }
+        }
+        return nil
+    }
+
+    private static func flushParagraphBuffer(_ buffer: inout [String], into output: inout [String]) {
+        guard !buffer.isEmpty else { return }
+
+        let paragraph = normalizedSpacing(buffer.joined(separator: " "))
+        if !paragraph.isEmpty {
+            let sentences = sentenceLines(from: paragraph)
+            if sentences.isEmpty {
+                output.append(paragraph)
+            } else {
+                output.append(contentsOf: sentences)
+            }
+        }
+
+        buffer.removeAll(keepingCapacity: true)
+    }
+
+    private static func sentenceLines(from paragraph: String) -> [String] {
+        let tokenizer = NLTokenizer(unit: .sentence)
+        tokenizer.string = paragraph
+
+        var sentences: [String] = []
+        tokenizer.enumerateTokens(in: paragraph.startIndex..<paragraph.endIndex) { range, _ in
+            let sentence = normalizedSpacing(String(paragraph[range]))
+            if !sentence.isEmpty {
+                sentences.append(sentence)
+            }
+            return true
+        }
+
+        return sentences
     }
 
     private static func appendBlank(to output: inout [String]) {
@@ -110,7 +201,8 @@ enum TeleprompterScriptFormatter {
     }
 
     private static func shouldDropLine(_ line: String) -> Bool {
-        let trimmed = stripInlineMarkdownMarkers(from: line).trimmingCharacters(in: .whitespaces)
+        let withoutTimestamp = stripTimestampPrefix(from: line)
+        let trimmed = stripInlineMarkdownMarkers(from: withoutTimestamp).trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return true }
 
         if trimmed.hasPrefix("#") {
@@ -158,6 +250,7 @@ enum TeleprompterScriptFormatter {
         let stripped = stripInlineMarkdownMarkers(from: line).lowercased()
         let keys = [
             "title:",
+            "video:",
             "working title:",
             "length target:",
             "runtime:",
@@ -166,10 +259,16 @@ enum TeleprompterScriptFormatter {
             "tone:",
             "format:",
             "audience:",
+            "source:",
             "status:",
             "draft:"
         ]
-        return keys.contains { stripped.hasPrefix($0) }
+
+        if keys.contains(where: { stripped.hasPrefix($0) }) {
+            return true
+        }
+
+        return stripped.hasPrefix("http://") || stripped.hasPrefix("https://")
     }
 
     private static func isAllCapsProductionNote(_ line: String) -> Bool {
@@ -196,6 +295,16 @@ enum TeleprompterScriptFormatter {
         }
 
         return trimmed
+    }
+
+    private static func hasTimestampPrefix(_ line: String) -> Bool {
+        let pattern = #"^(?:\d{1,2}:)?\d{1,2}:\d{2}\b"#
+        return line.range(of: pattern, options: .regularExpression) != nil
+    }
+
+    private static func stripTimestampPrefix(from line: String) -> String {
+        let pattern = #"^(?:\d{1,2}:)?\d{1,2}:\d{2}\s+"#
+        return line.replacingOccurrences(of: pattern, with: "", options: .regularExpression)
     }
 
     private static func stripMarkdownLinkSyntax(from line: String) -> String {
