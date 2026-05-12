@@ -2,7 +2,7 @@
 
 > The teleprompter that fixes shifty eyes.
 
-This document is the source of truth for everything brand-adjacent: name, voice, visual identity, copy, pricing, positioning. If a marketing page, App Store listing, social post, or UI label disagrees with this file, this file wins. Update this file first, then the artifact.
+This document is the source of truth for everything brand-adjacent: name, voice, copy, pricing, positioning. Visual identity (colors, typography, components, motion) lives in [DESIGN.md](../DESIGN.md). If a marketing page, App Store listing, social post, or UI label disagrees with this file, this file wins. Update this file first, then the artifact.
 
 ---
 
@@ -75,29 +75,9 @@ Unshifty is a native macOS teleprompter for content creators who want to look li
 
 ## 6. Visual identity
 
-**Foundations.**
-- **Background.** Pure black or near-black (`#000000` to `#0A0A0A`). Negative space is the brand. Never a busy background.
-- **Brand color.** Hot red, glowing. The existing red ring color in the UI is the canonical brand red — extract its exact hex from the running app and lock it. Aim for something like `#FF1F2D` to `#FF3344` range, with a soft outer glow.
-- **Text on dark.** Warm off-white (`#F0EDE6`-ish), never pure white. Pure white feels clinical; warm white reads like film.
-- **Typography (prompter).** Monospace, large, centered. The existing prompter font is the visual signature — keep it. Likely SF Mono or similar. Don't switch to a serif or proportional font for prompter content.
-- **Typography (UI / brand).** A clean geometric sans for the wordmark and marketing (Inter, Söhne, or similar). For in-app UI labels, system font.
-- **The Anchor (the ring).** Glowing red circle, ~3px stroke, soft outer glow. Resize handle at 4-5 o'clock position with a small filled red square or arrow icon. The ring fades to 0% opacity after ~1.5s of read activity or pointer inactivity, leaving only centered text.
-- **Orbital controls.** Round black buttons (~44px) arranged around the Anchor's perimeter. Subtle red accent inside each. Same fade-out behaviour as the ring.
+Owned by [DESIGN.md](../DESIGN.md). That file is the source of truth for colors, typography, components, motion, and the Anchor's ring and fade behavior. Visual decisions made here would drift from the running app — make them in DESIGN.md instead.
 
-**The hero visual.** The single most important brand asset: the moment the ring + orbital buttons fade out and only centered text remains floating in black space. That fade IS the product. Every demo, every social post, every landing page hero should show this transition.
-
-**Logo / wordmark.** TBD. Constraints when designed:
-- Must work on pure black.
-- Must read at 16px (favicon, menu bar icon).
-- The "U" or the dot-on-i can carry a subtle glowing-circle reference. Don't be heavy-handed.
-- Avoid: a literal eye, a literal lens, a beamsplitter rig. Too on-the-nose.
-
-**App icon.** Black squircle (macOS standard), centered glowing red ring, no text. The ring is enough.
-
-**Don'ts.**
-- Don't show the full UI in marketing screenshots without showing the fade. The full UI looks like every other teleprompter; the fade is what makes us different.
-- Don't use stock photos of YouTubers / podcasters. Use the product itself, or simple typographic frames.
-- Don't gradient anything except the ring's glow. Flat, dark, sharp.
+Logo, wordmark, and app icon are still open (see §9).
 
 ## 7. Pricing
 
@@ -124,7 +104,6 @@ If both yes: ship.
 
 ## 9. Open items
 
-- Final hex code for brand red (extract from running app).
 - Wordmark and final logo.
 - Domain points (unshifty.app as primary? defensive domains? park or launch?).
 - Trademark filing status.
