@@ -5,6 +5,8 @@ dist/
 
 # Claude Code — user-local permission cache, not project-shared.
 .claude/settings.local.json
+# Claude Code — ephemeral worktree checkouts.
+.claude/worktrees/
 
 # Xcode user state, in case anyone opens the package in Xcode.
 .swiftpm/xcode/xcuserdata/
