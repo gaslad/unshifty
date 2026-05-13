@@ -9,7 +9,7 @@ final class Appearance: ObservableObject {
 
     @Published var fontSize: Double = 42
     @Published var fontDesign: PromptFontDesign = .system
-    @Published var fontWeight: PromptFontWeight = .regular
+    @Published var fontWeight: PromptFontWeight = .bold
     @Published var textAlignment: PromptTextAlignment = .center
     @Published var fadeEnabled = true
     /// Fraction of the anchor height that fades in/out at each edge (symmetric

@@ -382,7 +382,7 @@ struct TeleprompterViewport: View {
             scrollOffset: $inlineEditorScrollOffset,
             fontSize: editTextFontSize,
             fontDesign: appearance.fontDesign,
-            fontWeight: .regular,
+            fontWeight: appearance.fontWeight,
             lineSpacing: editTextLineHeight,
             textAlignment: appearance.textAlignment,
             textColor: appearance.textColor,
