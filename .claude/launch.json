@@ -18,6 +18,12 @@
       "runtimeExecutable": "bash",
       "runtimeArgs": ["scripts/build-app.sh"],
       "port": null
+    },
+    {
+      "name": "unshifty-site",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "/Users/gaston/Projects/unshifty-site", "run", "dev"],
+      "port": 3000
     }
   ]
 }
