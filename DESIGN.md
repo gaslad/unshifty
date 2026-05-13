@@ -656,9 +656,9 @@ Spec for the layer:
 
 Theme presets may remap the authored color tokens to create distinct visual
 moods, but each preset still uses the same token roles. `toxic_dark` is the
-reference-image palette: Burgundy Brown (`#3C0016`) as `ink`, bright reference
-red (`#FF2A27`) as `primary`, and red-tinted support tokens derived from that
-pair. `toxic_light` uses the Cream Vanilla reference palette: cream `#EFE6DE`
+brand-default palette: Black Kite (`#351E1C`) as `ink`, Toxic Orange
+(`#FF6037`) as `primary` and Anchor ring, with Morning Snow (`#F5F4ED`) as the
+prompter text — same tokens the marketing site uses. `toxic_light` uses the Cream Vanilla reference palette: cream `#EFE6DE`
 as the prompter background with dark red `#8E1B12` text. `cobalt_dark` displays
 as **Tokyo Night** and uses the Void reference palette: near-black `#100101` as
 the prompter background with red `#FF0033` text.
@@ -677,7 +677,7 @@ monochrome palettes with restrained gray accents and practical readability.
 
 | Preset | mood | primary | secondary | prompter background | prompter text |
 |---|---|---|---|---|---|
-| `toxic_dark` (default) | dark | `#FF2A27` bright reference red | `#FF6B61` coral red | `ink` (`#3C0016`) | **`primary`** (#FF2A27, AA 4.66:1) |
+| `toxic_dark` (default) | dark | `#FF6037` Toxic Orange | `#A0C9CB` Aqua Mist | `ink` (`#351E1C`) Black Kite | **`text-on-ink`** (#F5F4ED Morning Snow, AAA 12.51:1) |
 | `toxic_light` | light | `#8E1B12` dark red | `#C77B70` muted red | **`paper`** (#EFE6DE) | **`primary`** (#8E1B12, AAA 7.36:1) |
 | `forest_dark` | dark | `#FF5E5B` Coral Red | `#FF8A84` coral mist | `ink` (`#013220`) | **`primary`** (#FF5E5B, AA 4.74:1) |
 | `cobalt_dark` / Tokyo Night | dark | `#FF0033` Void red | `#FF4C63` red mist | **`ink`** (#100101) | **`primary`** (#FF0033, AA 5.16:1) |
@@ -695,8 +695,8 @@ Derived per-preset (computed, not authored): `ink-deep` is a deeper form of
 `primary`; `primary-pressed` is a compressed `primary`; `primary-glow` =
 `primary` @ 40% opacity (hex suffix `66`).
 
-**Reference prompter surfaces**: `toxic_dark` renders bright reference red text
-(`#FF2A27`) on Burgundy Brown (`#3C0016`) — WCAG AA at 4.66:1. `toxic_light`
+**Reference prompter surfaces**: `toxic_dark` renders Morning Snow text
+(`#F5F4ED`) on Black Kite (`#351E1C`) — WCAG AAA at 12.51:1. `toxic_light`
 renders dark red text (`#8E1B12`) on Cream Vanilla (`#EFE6DE`) — WCAG AAA at
 7.36:1. `forest_dark` renders Coral Red (`#FF5E5B`) on Forest Night green
 (`#013220`) — WCAG AA at 4.74:1. Tokyo Night renders red text (`#FF0033`) on

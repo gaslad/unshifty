@@ -105,16 +105,18 @@ final class ThemeTests: XCTestCase {
 
     func testToxicDarkUsesReferencePalette() {
         let preset = ThemePresets.toxicDark
-        assertSameRGBA(preset.ink, hex("3C0016"), "toxic_dark ink")
-        assertSameRGBA(preset.inkDeep, hex("26000E"), "toxic_dark ink-deep")
-        assertSameRGBA(preset.paper, hex("FFF1EF"), "toxic_dark paper")
-        assertSameRGBA(preset.paperMist, hex("FFDAD6"), "toxic_dark paper-mist")
-        assertSameRGBA(preset.primary, hex("FF2A27"), "toxic_dark primary")
-        assertSameRGBA(preset.primaryHover, hex("FF4A42"), "toxic_dark primary-hover")
-        assertSameRGBA(preset.primaryPressed, hex("E0181E"), "toxic_dark primary-pressed")
-        assertSameRGBA(preset.primaryGlow, hex("FF2A2766"), "toxic_dark primary-glow")
-        assertSameRGBA(preset.secondary, hex("FF6B61"), "toxic_dark secondary")
-        assertSameRGBA(preset.garnet, hex("7A0820"), "toxic_dark garnet")
+        assertSameRGBA(preset.ink, hex("351E1C"), "toxic_dark ink")
+        assertSameRGBA(preset.inkDeep, hex("1A0E0D"), "toxic_dark ink-deep")
+        assertSameRGBA(preset.paper, hex("F5F4ED"), "toxic_dark paper")
+        assertSameRGBA(preset.paperMist, hex("ECECDC"), "toxic_dark paper-mist")
+        assertSameRGBA(preset.primary, hex("FF6037"), "toxic_dark primary")
+        assertSameRGBA(preset.primaryHover, hex("FF7A55"), "toxic_dark primary-hover")
+        assertSameRGBA(preset.primaryPressed, hex("E04A24"), "toxic_dark primary-pressed")
+        assertSameRGBA(preset.primaryGlow, hex("FF603766"), "toxic_dark primary-glow")
+        assertSameRGBA(preset.secondary, hex("A0C9CB"), "toxic_dark secondary")
+        assertSameRGBA(preset.garnet, hex("733635"), "toxic_dark garnet")
+        assertSameRGBA(preset.promptBackground, preset.ink, "toxic_dark prompt background")
+        assertSameRGBA(preset.promptText, preset.paper, "toxic_dark prompt text")
     }
 
     func testToxicLightUsesReferencePalette() {
@@ -369,7 +371,7 @@ final class ThemeTests: XCTestCase {
             let r = contrastRatio(preset.promptText, preset.promptBackground)
             let threshold: Double = {
                 if preset.id == .candyBlush { return 2.0 }
-                return [.toxicDark, .forestDark, .cobaltDark, .cosmosMarble].contains(preset.id) ? 4.5 : 7.0
+                return [.forestDark, .cobaltDark, .cosmosMarble].contains(preset.id) ? 4.5 : 7.0
             }()
             XCTAssertGreaterThanOrEqual(r, threshold,
                 "\(preset.id.rawValue): promptText vs promptBackground = \(r) (need ≥\(threshold))")

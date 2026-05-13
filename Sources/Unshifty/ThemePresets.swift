@@ -35,18 +35,18 @@ enum ThemePresets {
         id: .toxicDark,
         displayName: "Toxic Dark",
         mood: .dark,
-        ink: hex("3C0016"),                 // Burgundy Brown reference background
-        inkDeep: hex("26000E"),
-        paper: hex("FFF1EF"),
-        paperMist: hex("FFDAD6"),
-        primary: hex("FF2A27"),             // Bright reference red, adjusted for AA contrast
-        primaryHover: hex("FF4A42"),
-        primaryPressed: hex("E0181E"),
-        primaryGlow: hex8("FF2A2766"),
-        secondary: hex("FF6B61"),
-        garnet: hex("7A0820"),
-        promptBackground: hex("3C0016"),    // ink
-        promptText: hex("FF2A27")           // primary — bright red on burgundy brown, AA (4.66:1) night-mode
+        ink: hex("351E1C"),                 // Black Kite — brand dark, matches website ink
+        inkDeep: hex("1A0E0D"),
+        paper: hex("F5F4ED"),               // Morning Snow — brand light
+        paperMist: hex("ECECDC"),           // Amazon Mist
+        primary: hex("FF6037"),             // Toxic Orange — Anchor ring + brand primary
+        primaryHover: hex("FF7A55"),
+        primaryPressed: hex("E04A24"),
+        primaryGlow: hex8("FF603766"),
+        secondary: hex("A0C9CB"),           // Aqua Mist
+        garnet: hex("733635"),
+        promptBackground: hex("351E1C"),    // ink — Black Kite
+        promptText: hex("F5F4ED")           // text-on-ink (= paper) — Morning Snow on Black Kite, AAA
     )
 
     static let toxicLight = Theme(
