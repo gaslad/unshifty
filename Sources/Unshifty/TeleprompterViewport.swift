@@ -52,7 +52,10 @@ struct TeleprompterViewport: View {
                 .overlay {
                     Circle()
                         .stroke(theme.primary, lineWidth: 6)
-                        .shadow(color: theme.primaryGlow, radius: 6, x: 0, y: 0)
+                        // Two-layer glow mirrors the website hero: tight primary@40%
+                        // close to the ring, plus a wider primary@18% halo.
+                        .shadow(color: theme.primaryGlow, radius: 20, x: 0, y: 0)
+                        .shadow(color: theme.primary.opacity(0.18), radius: 60, x: 0, y: 0)
                         .opacity(anchorRingOpacity)
                         .animation(.easeOut(duration: 0.2), value: appearance.anchorRingEnabled)
                         .animation(anchorRingVisibilityAnimation, value: chrome.isVisible)
