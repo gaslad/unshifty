@@ -13,6 +13,9 @@ dist/
 **/xcuserdata/
 *.xcworkspace/xcuserdata/
 
+# Build credentials (written by env-vault, never committed).
+.env.*
+
 # Editor scratch files.
 *.swp
 *~
