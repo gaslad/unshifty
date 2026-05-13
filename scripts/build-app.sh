@@ -210,6 +210,9 @@ package_dmg() {
   fi
   local app_path="$1"
   local dmg_path="${ROOT}/dist/Unshifty.dmg"
+  local sign_id="${DEVELOPER_ID_APPLICATION:-}"
+  local notary_profile="${NOTARYTOOL_PROFILE:-}"
+
   echo "  packaging $dmg_path"
   rm -f "$dmg_path"
   hdiutil create \
@@ -217,7 +220,29 @@ package_dmg() {
     -srcfolder "$app_path" \
     -ov -format UDZO \
     "$dmg_path"
-  xcrun stapler staple "$dmg_path" || true
+
+  echo "  signing $dmg_path"
+  codesign --force --sign "$sign_id" --timestamp "$dmg_path"
+
+  echo "  notarizing $dmg_path"
+  local dmg_notary_out dmg_notary_id dmg_notary_status
+  dmg_notary_out=$(xcrun notarytool submit "$dmg_path" \
+    --keychain-profile "$notary_profile" \
+    --wait 2>&1)
+  echo "$dmg_notary_out"
+  dmg_notary_id=$(echo "$dmg_notary_out" | awk '/^[[:space:]]*id:/{print $2; exit}')
+  dmg_notary_status=$(echo "$dmg_notary_out" | awk '/[Ss]tatus:/{print $NF}' | tail -1)
+
+  if [[ "$dmg_notary_status" != "Accepted" ]]; then
+    echo "  DMG notarization failed (status: ${dmg_notary_status:-unknown})" >&2
+    if [[ -n "$dmg_notary_id" ]]; then
+      xcrun notarytool log "$dmg_notary_id" --keychain-profile "$notary_profile" >&2 || true
+    fi
+    return 1
+  fi
+
+  echo "  stapling $dmg_path"
+  xcrun stapler staple "$dmg_path"
   echo "  ✓ DMG built: $dmg_path"
 }
 
