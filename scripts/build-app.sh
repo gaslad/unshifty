@@ -204,6 +204,25 @@ sign_and_notarize() {
 
 sign_and_notarize "$APP"
 
+package_dmg() {
+  if [[ "$SIGN_MODE" != "release" ]]; then
+    return 0
+  fi
+  local app_path="$1"
+  local dmg_path="${ROOT}/dist/Unshifty.dmg"
+  echo "  packaging $dmg_path"
+  rm -f "$dmg_path"
+  hdiutil create \
+    -volname "Unshifty" \
+    -srcfolder "$app_path" \
+    -ov -format UDZO \
+    "$dmg_path"
+  xcrun stapler staple "$dmg_path" || true
+  echo "  ✓ DMG built: $dmg_path"
+}
+
+package_dmg "$APP"
+
 # Install to a single canonical path so the Dock launcher always points at
 # the latest build, regardless of which checkout/worktree produced it.
 INSTALL_PATH="$HOME/Applications/Unshifty.app"
