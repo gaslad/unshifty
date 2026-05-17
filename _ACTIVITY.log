@@ -121,3 +121,4 @@
 2026-05-17T21:12 | codex | unshifty-app | added docs/LICENSE_GATE.md, pointed Unshifty docs at /Users/gaston/Projects/_tools/bin/app-license-state, and recorded the shared-helper pattern in LEARNINGS.md
 2026-05-17T21:18 | codex | unshifty-app | added docs/DOWNLOAD_DELIVERY.md and pointed Unshifty docs at /Users/gaston/Projects/_tools/bin/http-surface-check for shell-side download probes
 2026-05-17T21:42 | codex | unshifty-app | pointed DOWNLOAD_DELIVERY docs at /Users/gaston/Projects/_tools/bin/hostinger-ssh-check and recorded the shared SSH diagnostic pattern in LEARNINGS.md
+2026-05-17T21:50 | codex | unshifty-app | pointed README and LICENSE_GATE docs at /Users/gaston/Projects/_tools/bin/app-build-identity-check and recorded the shared installed-app identity pattern in LEARNINGS.md

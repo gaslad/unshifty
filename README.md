@@ -93,6 +93,13 @@ If the problem looks SSH-side instead of HTTP-side, use:
 /Users/gaston/Projects/_tools/bin/hostinger-ssh-check
 ```
 
+If the question is "which installed Unshifty build am I actually looking at?",
+use:
+
+```text
+/Users/gaston/Projects/_tools/bin/app-build-identity-check
+```
+
 ## Keyboard shortcuts
 
 ### Playback

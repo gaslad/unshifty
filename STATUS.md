@@ -5,7 +5,8 @@
 `docs/DOWNLOAD_DELIVERY.md`, and pointed Unshifty docs at the stable global
 helpers `/Users/gaston/Projects/_tools/bin/app-license-state` and
 `/Users/gaston/Projects/_tools/bin/http-surface-check`, plus the shared-hosting
-SSH diagnostic `/Users/gaston/Projects/_tools/bin/hostinger-ssh-check`.
+SSH diagnostic `/Users/gaston/Projects/_tools/bin/hostinger-ssh-check`, and
+the installed-app identity helper `/Users/gaston/Projects/_tools/bin/app-build-identity-check`.
 
 ## Current state
 - `main` is clean locally at `7820f02` (`v0.1.2`) and is ahead of `origin/main`
@@ -26,9 +27,15 @@ SSH diagnostic `/Users/gaston/Projects/_tools/bin/hostinger-ssh-check`.
   Unshifty docs reference `/Users/gaston/Projects/_tools/bin/hostinger-ssh-check`
   when the issue is whether the environment can reach the Hostinger SSH
   endpoint and receive a banner at all.
+- **Installed-app identity checks now have a stable global helper path.**
+  Unshifty docs reference `/Users/gaston/Projects/_tools/bin/app-build-identity-check`
+  when the issue is "which installed build is actually running?".
 - **New repo-local delivery and licensing docs exist.**
   `docs/LICENSE_GATE.md` and `docs/DOWNLOAD_DELIVERY.md` centralize the key
   paths, defaults keys, URLs, and helper references.
+- **The next product question is Loops.so, not infrastructure hygiene.**
+  The repo is now set up for a focused audit of whether the live site is
+  actually collecting emails through Loops.
 - **A true non-Hostinger DMG origin now exists.**
   `https://raw.githubusercontent.com/gaslad/unshifty-downloads/main/Unshifty.dmg`
   serves the binary directly and returns `HTTP/2 200` from shell.
@@ -46,6 +53,7 @@ SSH diagnostic `/Users/gaston/Projects/_tools/bin/hostinger-ssh-check`.
 - `zsh -n /Users/gaston/Projects/_tools/bin/app-license-state` passed.
 - `zsh -n /Users/gaston/Projects/_tools/bin/http-surface-check` passed.
 - `zsh -n /Users/gaston/Projects/_tools/bin/hostinger-ssh-check` passed.
+- `zsh -n /Users/gaston/Projects/_tools/bin/app-build-identity-check` passed.
 - `/Users/gaston/Projects/_tools/bin/app-license-state --bundle-id com.gaston.unshifty --trial-key license.trialStartDate --license-key license.key show`
   reports the current defaults-backed trial/license state through the shared
   helper.
@@ -55,6 +63,9 @@ SSH diagnostic `/Users/gaston/Projects/_tools/bin/hostinger-ssh-check`.
 - `/Users/gaston/Projects/_tools/bin/hostinger-ssh-check --host 82.197.83.159 --port 65002 --user u951967435 --agent-sock "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"`
   now gives a reusable classification of agent-socket, TCP, and banner-timeout
   behavior for the shared-hosting SSH tuple.
+- `/Users/gaston/Projects/_tools/bin/app-build-identity-check --app /Users/gaston/Applications/Unshifty.app --expect-bundle-id com.gaston.unshifty --expect-name Unshifty`
+  now gives a reusable summary of the installed bundle id, version, executable,
+  and embedded build stamp.
 - `ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -i ~/.ssh/hostinger_awaken root@187.77.142.56 "uptime"`
   still fails with `Connection timed out during banner exchange`.
 - Shared-hosting SSH also failed from this environment:
@@ -142,6 +153,9 @@ SSH diagnostic `/Users/gaston/Projects/_tools/bin/hostinger-ssh-check`.
 - **Activation-limit handling still needs product code work.** The app repo now
   has better docs and reusable helpers, but the HTTP 422 activation-limit
   handling change itself has not been landed on this branch.
+- **Loops/email capture status is still unknown.** The next session should
+  verify whether the live site is still wired to Loops.so correctly and whether
+  visitor email submissions are actually being captured.
 - **Announcements unpublished.** X thread and Reddit post drafted, not live.
 
 ## 1Password / SSH agent note

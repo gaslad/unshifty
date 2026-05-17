@@ -62,3 +62,10 @@ debugging.
 
 After changing defaults state, relaunch the app. `LicenseManager` reads the
 stored values at init time.
+
+If the next question is whether the installed app is actually the build you
+expected to test, use the global identity helper:
+
+```text
+/Users/gaston/Projects/_tools/bin/app-build-identity-check
+```
