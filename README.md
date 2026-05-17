@@ -69,6 +69,24 @@ Example:
 
 Relaunch Unshifty after changing license/trial defaults.
 
+## Download delivery debugging
+
+The canonical download-delivery reference is [docs/DOWNLOAD_DELIVERY.md](docs/DOWNLOAD_DELIVERY.md).
+
+Reusable HTTP/download-surface tooling lives outside this repo at:
+
+```text
+/Users/gaston/Projects/_tools/bin/http-surface-check
+```
+
+Example:
+
+```sh
+/Users/gaston/Projects/_tools/bin/http-surface-check \
+  https://unshifty.com/downloads/Unshifty.dmg \
+  https://raw.githubusercontent.com/gaslad/unshifty-downloads/main/Unshifty.dmg
+```
+
 ## Keyboard shortcuts
 
 ### Playback

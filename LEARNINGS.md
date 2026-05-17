@@ -18,6 +18,18 @@ names and behavior while the underlying reset CLI stays reusable.
 app, verify behavior," promote the command into `_tools/bin` unless it depends
 on repo-local code or secrets.
 
+## 2026-05-17 — Keep HTTP mismatch probes global when the problem is shell-vs-browser visibility
+
+The Hostinger DMG debugging path needed repeated checks of status codes,
+headers, response bodies, and challenge-page fingerprints, but none of that is
+specific to Unshifty. The durable pattern is to keep the probe in `_tools` as
+`/Users/gaston/Projects/_tools/bin/http-surface-check`, then let each repo
+document its own important URLs and interpretation rules.
+
+**Rule:** if the debugging task is "what does this URL return to curl, and does
+it smell like an edge/browser challenge page?", promote the probe into
+`_tools/bin` unless it depends on app-specific auth or deploy logic.
+
 ## 2026-05-14 — LemonSqueezy v1 API: products are dashboard-only; variants give the checkout URL
 
 `POST /v1/products` returns HTTP 405. Products and variants can only be created via the LemonSqueezy dashboard — the v1 API is read-only for products. Once a product is published, the checkout URL lives in the product's `buy_now_url` attribute, fetchable via `GET /v1/products?filter[store_id]=<id>`. The URL format is `https://<store-slug>.lemonsqueezy.com/checkout/buy/<variant-uuid>`. License key generation is a per-product toggle in the dashboard — it must be ON or buyers won't receive a key in their receipt email. Minimum viable integration: (1) create product in dashboard, (2) fetch `buy_now_url` via API, (3) wire into constants.

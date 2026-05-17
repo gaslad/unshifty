@@ -119,3 +119,4 @@
 2026-05-17T19:05 | codex | unshifty-app | created public repo gaslad/unshifty-downloads and verified raw GitHub DMG URL returns HTTP/2 200; updated unshifty-site locally and built a ready upload patch, but live deploy remains blocked by Hostinger hPanel auth / publish access
 2026-05-17T19:12 | codex | unshifty-app | pushed unshifty-site commit 848d0ae through GitHub, verified Hostinger marked it Completed/Current, confirmed in Brave that live unshifty.com now links to the GitHub raw DMG URL, and cleaned up the temporary FTP account used to probe fallback deploy paths
 2026-05-17T21:12 | codex | unshifty-app | added docs/LICENSE_GATE.md, pointed Unshifty docs at /Users/gaston/Projects/_tools/bin/app-license-state, and recorded the shared-helper pattern in LEARNINGS.md
+2026-05-17T21:18 | codex | unshifty-app | added docs/DOWNLOAD_DELIVERY.md and pointed Unshifty docs at /Users/gaston/Projects/_tools/bin/http-surface-check for shell-side download probes

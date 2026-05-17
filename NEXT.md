@@ -8,5 +8,6 @@ No implementation task is queued.
 
 ## If a follow-up is requested
 
-Use `/Users/gaston/Projects/_tools/bin/app-license-state` to set up expired or
-fresh license/trial defaults before the next license-gate debugging pass.
+Use `/Users/gaston/Projects/_tools/bin/app-license-state` to set up license
+gate state and `/Users/gaston/Projects/_tools/bin/http-surface-check` to probe
+download URLs before the next focused debugging pass.

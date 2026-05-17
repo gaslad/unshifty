@@ -1,9 +1,10 @@
 # Status — Unshifty
 
 **Last updated:** 2026-05-17
-**Last session:** added `docs/LICENSE_GATE.md`, pointed Unshifty docs at the
-stable global helper `/Users/gaston/Projects/_tools/bin/app-license-state`, and
-recorded the shared-helper pattern in `LEARNINGS.md`.
+**Last session:** added `docs/LICENSE_GATE.md` and
+`docs/DOWNLOAD_DELIVERY.md`, and pointed Unshifty docs at the stable global
+helpers `/Users/gaston/Projects/_tools/bin/app-license-state` and
+`/Users/gaston/Projects/_tools/bin/http-surface-check`.
 
 ## Current state
 - `main` is clean locally at `7820f02` (`v0.1.2`) and is ahead of `origin/main`
@@ -16,9 +17,13 @@ recorded the shared-helper pattern in `LEARNINGS.md`.
   Unshifty docs reference `/Users/gaston/Projects/_tools/bin/app-license-state`
   for defaults-based trial/license resets instead of relying on handoff-only
   shell snippets.
-- **New repo-local licensing doc exists.**
-  `docs/LICENSE_GATE.md` now centralizes bundle id, defaults keys, activation
-  failure states, and the pointer back to the global helper.
+- **Download-delivery debugging now has a stable global helper path.**
+  Unshifty docs reference `/Users/gaston/Projects/_tools/bin/http-surface-check`
+  for shell-visible HTTP/download probes instead of burying that workflow in
+  status notes.
+- **New repo-local delivery and licensing docs exist.**
+  `docs/LICENSE_GATE.md` and `docs/DOWNLOAD_DELIVERY.md` centralize the key
+  paths, defaults keys, URLs, and helper references.
 - **A true non-Hostinger DMG origin now exists.**
   `https://raw.githubusercontent.com/gaslad/unshifty-downloads/main/Unshifty.dmg`
   serves the binary directly and returns `HTTP/2 200` from shell.
@@ -34,9 +39,13 @@ recorded the shared-helper pattern in `LEARNINGS.md`.
 
 ## Recently verified (this session)
 - `zsh -n /Users/gaston/Projects/_tools/bin/app-license-state` passed.
+- `zsh -n /Users/gaston/Projects/_tools/bin/http-surface-check` passed.
 - `/Users/gaston/Projects/_tools/bin/app-license-state --bundle-id com.gaston.unshifty --trial-key license.trialStartDate --license-key license.key show`
   reports the current defaults-backed trial/license state through the shared
   helper.
+- `/Users/gaston/Projects/_tools/bin/http-surface-check https://unshifty.com/downloads/Unshifty.dmg https://raw.githubusercontent.com/gaslad/unshifty-downloads/main/Unshifty.dmg`
+  now gives a reusable shell-side summary of the challenged Hostinger path
+  versus the direct GitHub raw path.
 - `ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -i ~/.ssh/hostinger_awaken root@187.77.142.56 "uptime"`
   still fails with `Connection timed out during banner exchange`.
 - Shared-hosting SSH also failed from this environment:
@@ -122,8 +131,8 @@ recorded the shared-helper pattern in `LEARNINGS.md`.
 - **LemonSqueezy license keys not enabled.** Products → Unshifty → Settings →
   `Generate license keys` ON before any buyer can receive a key.
 - **Activation-limit handling still needs product code work.** The app repo now
-  has better docs and a reusable state-reset helper, but the HTTP 422
-  activation-limit handling change itself has not been landed on this branch.
+  has better docs and reusable helpers, but the HTTP 422 activation-limit
+  handling change itself has not been landed on this branch.
 - **Announcements unpublished.** X thread and Reddit post drafted, not live.
 
 ## 1Password / SSH agent note
