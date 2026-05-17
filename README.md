@@ -47,6 +47,28 @@ export NOTARYTOOL_PROFILE="UnshiftyNotary"   # created via `xcrun notarytool sto
 
 Entitlements live at `Resources/Unshifty.entitlements` (currently empty — the app needs no special permissions).
 
+## License gate debugging
+
+The canonical Unshifty license-gate reference is [docs/LICENSE_GATE.md](docs/LICENSE_GATE.md).
+
+Reusable defaults-state tooling lives outside this repo at:
+
+```text
+/Users/gaston/Projects/_tools/bin/app-license-state
+```
+
+Example:
+
+```sh
+/Users/gaston/Projects/_tools/bin/app-license-state \
+  --bundle-id com.gaston.unshifty \
+  --trial-key license.trialStartDate \
+  --license-key license.key \
+  expired-trial
+```
+
+Relaunch Unshifty after changing license/trial defaults.
+
 ## Keyboard shortcuts
 
 ### Playback

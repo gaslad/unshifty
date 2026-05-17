@@ -1,10 +1,9 @@
 # Status — Unshifty
 
 **Last updated:** 2026-05-17
-**Last session:** pushed the marketing-site DMG URL swap through the GitHub
-repo Hostinger already auto-deploys from, verified Hostinger marked commit
-`848d0ae` current, and confirmed in a real Brave session that the live site now
-links to the GitHub raw DMG URL.
+**Last session:** added `docs/LICENSE_GATE.md`, pointed Unshifty docs at the
+stable global helper `/Users/gaston/Projects/_tools/bin/app-license-state`, and
+recorded the shared-helper pattern in `LEARNINGS.md`.
 
 ## Current state
 - `main` is clean locally at `7820f02` (`v0.1.2`) and is ahead of `origin/main`
@@ -13,6 +12,13 @@ links to the GitHub raw DMG URL.
   LemonSqueezy checkout.
 - **Trial + license gate committed locally** in `v0.1.2`: 3-day clock from
   first play, blocking overlay on expiry, LemonSqueezy license key activation.
+- **License-gate debugging now has a stable global helper path.**
+  Unshifty docs reference `/Users/gaston/Projects/_tools/bin/app-license-state`
+  for defaults-based trial/license resets instead of relying on handoff-only
+  shell snippets.
+- **New repo-local licensing doc exists.**
+  `docs/LICENSE_GATE.md` now centralizes bundle id, defaults keys, activation
+  failure states, and the pointer back to the global helper.
 - **A true non-Hostinger DMG origin now exists.**
   `https://raw.githubusercontent.com/gaslad/unshifty-downloads/main/Unshifty.dmg`
   serves the binary directly and returns `HTTP/2 200` from shell.
@@ -27,6 +33,10 @@ links to the GitHub raw DMG URL.
 - Reddit r/NewTubers post copy remains recoverable from prior handoff history.
 
 ## Recently verified (this session)
+- `zsh -n /Users/gaston/Projects/_tools/bin/app-license-state` passed.
+- `/Users/gaston/Projects/_tools/bin/app-license-state --bundle-id com.gaston.unshifty --trial-key license.trialStartDate --license-key license.key show`
+  reports the current defaults-backed trial/license state through the shared
+  helper.
 - `ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -i ~/.ssh/hostinger_awaken root@187.77.142.56 "uptime"`
   still fails with `Connection timed out during banner exchange`.
 - Shared-hosting SSH also failed from this environment:
@@ -111,8 +121,9 @@ links to the GitHub raw DMG URL.
   `hello@unshifty.com` → personal inbox.
 - **LemonSqueezy license keys not enabled.** Products → Unshifty → Settings →
   `Generate license keys` ON before any buyer can receive a key.
-- **Activation limit handling weak.** HTTP 422 from LS (too many activations)
-  still surfaces as "key not found"; this needs a distinct error path later.
+- **Activation-limit handling still needs product code work.** The app repo now
+  has better docs and a reusable state-reset helper, but the HTTP 422
+  activation-limit handling change itself has not been landed on this branch.
 - **Announcements unpublished.** X thread and Reddit post drafted, not live.
 
 ## 1Password / SSH agent note

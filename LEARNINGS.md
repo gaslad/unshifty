@@ -4,6 +4,20 @@ Durable findings worth remembering across sessions. New entries on top.
 
 ---
 
+## 2026-05-17 — Keep app-state reset tooling global when the mechanism is just `defaults`
+
+Unshifty's trial/license debugging needed a repeatable way to inspect and reset
+`license.trialStartDate` and `license.key`, but the actual mechanism is not
+Unshifty-specific — it is generic macOS `UserDefaults` editing by bundle id.
+The durable pattern is to keep that helper in `_tools` as
+`/Users/gaston/Projects/_tools/bin/app-license-state`, then point the app repo
+docs at the stable global path. That keeps repo-specific docs focused on key
+names and behavior while the underlying reset CLI stays reusable.
+
+**Rule:** if the debugging surface is "edit a few defaults keys, relaunch the
+app, verify behavior," promote the command into `_tools/bin` unless it depends
+on repo-local code or secrets.
+
 ## 2026-05-14 — LemonSqueezy v1 API: products are dashboard-only; variants give the checkout URL
 
 `POST /v1/products` returns HTTP 405. Products and variants can only be created via the LemonSqueezy dashboard — the v1 API is read-only for products. Once a product is published, the checkout URL lives in the product's `buy_now_url` attribute, fetchable via `GET /v1/products?filter[store_id]=<id>`. The URL format is `https://<store-slug>.lemonsqueezy.com/checkout/buy/<variant-uuid>`. License key generation is a per-product toggle in the dashboard — it must be ON or buyers won't receive a key in their receipt email. Minimum viable integration: (1) create product in dashboard, (2) fetch `buy_now_url` via API, (3) wire into constants.

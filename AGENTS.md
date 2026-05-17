@@ -37,7 +37,7 @@ Load these only when the task touches the area:
 | Script library, editor, import/export, Markdown rendering | `Sources/Unshifty/ScriptLibrary.swift`, `Sources/Unshifty/ScriptEditorView.swift`, `Sources/Unshifty/MarkdownRenderer.swift`, related tests |
 | Menus, shortcuts, hotkeys, remotes, menu bar, or windows | `Sources/Unshifty/TeleprompterCommands.swift`, `GlobalHotkeys.swift`, `RemoteControl.swift`, `MenuBarController.swift`, `WindowConfigurator.swift` |
 | Packaging, signing, icons, release bundle, or app identity | `README.md`, `scripts/build-app.sh`, `scripts/generate-icons.sh`, `Resources/Info.plist`, `Resources/Unshifty.entitlements`, `Sources/Unshifty/BuildInfo.swift` |
-| Licensing, trial, paywall, or LemonSqueezy integration | `Sources/Unshifty/LicenseManager.swift`, `Sources/Unshifty/LicenseGateView.swift` |
+| Licensing, trial, paywall, or LemonSqueezy integration | `docs/LICENSE_GATE.md`, `Sources/Unshifty/LicenseManager.swift`, `Sources/Unshifty/LicenseGateView.swift` |
 | Repo state, handoff, or queued work | `STATUS.md`, `NEXT.md`, `_ACTIVITY.log`, `LEARNINGS.md` |
 
 ## Skills
