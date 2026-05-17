@@ -1,8 +1,9 @@
 # Status — Unshifty
 
 **Last updated:** 2026-05-17
-**Last session:** verified the DMG exists and is downloadable in a real browser,
-but Hostinger CDN bot verification is blocking direct access and `curl`.
+**Last session:** lowered Hostinger CDN security from `Medium` to
+`Essentially off`; browser downloads now open directly, but `curl` still gets
+blocked by `hcdn` with `HTTP/2 403`.
 
 ## Current state
 - `main` is clean locally at `7820f02` (`v0.1.2`) and is ahead of `origin/main`
@@ -11,34 +12,36 @@ but Hostinger CDN bot verification is blocking direct access and `curl`.
   LemonSqueezy checkout.
 - **Trial + license gate committed locally** in `v0.1.2`: 3-day clock from
   first play, blocking overlay on expiry, LemonSqueezy license key activation.
-- **DMG file exists and can be downloaded in-browser,** but the public URL is
-  fronted by Hostinger CDN bot verification / reCAPTCHA.
+- **DMG file exists and now opens directly in a browser,** but non-browser
+  requests to the same URL still receive `HTTP/2 403` from `server: hcdn`.
 - X 4-tweet thread saved to @gastontrussi drafts, unpublished.
 - Reddit r/NewTubers post copy remains recoverable from prior handoff history.
 
 ## Recently verified (this session)
 - `ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -i ~/.ssh/hostinger_awaken root@187.77.142.56 "uptime"`
   still fails with `Connection timed out during banner exchange`.
-- `curl -I --max-time 20 https://unshifty.com/downloads/Unshifty.dmg`
-  returned `HTTP/2 403` from `server: hcdn`.
-- In Brave, visiting `https://unshifty.com/downloads/Unshifty.dmg` triggered
-  Hostinger/Google bot verification; after solving reCAPTCHA, Brave opened a
-  Save dialog (`unshifty.com wants to save`, default filename `Unshifty (1)`),
-  proving the file is present and reachable for a browser session.
-- Hostinger’s current support docs match this exactly: CDN “I’m under attack”
-  mode shows the same browser-check page seen on the DMG URL.
+- In Hostinger hPanel at
+  `Websites → unshifty.com → Performance → CDN → Manage → Security`,
+  `Security level` was changed from `Medium` to `Low` and then to
+  `Essentially off`.
+- After lowering the CDN setting, Brave now goes straight to the Save dialog
+  for `https://unshifty.com/downloads/Unshifty.dmg` (`unshifty.com wants to
+  save`, default filename `Unshifty (1)`), with no reCAPTCHA step.
+- `curl -I --max-time 20 https://unshifty.com/downloads/Unshifty.dmg` still
+  returns `HTTP/2 403` from `server: hcdn`, and a full GET probe still returns
+  `code=403 type=text/html size=6192`.
 - Dirty handoff-file state was checkpointed onto
   `codex/dirty-checkpoint-2026-05-17-1601` before this task branch started.
 
 ## Known issues / blockers
-- **The main blocker is CDN challenging, not missing-file proof.** The DMG is
-  there; the current issue is that direct requests are challenged by Hostinger
-  CDN/reCAPTCHA, which is bad for a download URL and blocks non-browser checks.
+- **Browser delivery is now working; machine-style access is not.** The DMG is
+  there and downloads directly in Brave, but `hcdn` still returns `403` to
+  `curl` even with CDN security set to `Essentially off`.
 - **SSH access to the Hostinger VPS is still blocked.** A TCP connection opens,
   but the SSH banner never arrives, so shell-side inspection is still
   unavailable.
-- **Need to inspect Hostinger CDN security settings for `unshifty.com`.** The
-  likely culprit is CDN security level and possibly “I’m under attack” mode.
+- **Need to identify what still blocks non-browser requests.** The obvious CDN
+  security-level controls have already been lowered as far as hPanel allows.
 - **hello@unshifty.com not routed.** hPanel → Emails → Forwarders → add
   `hello@unshifty.com` → personal inbox.
 - **LemonSqueezy license keys not enabled.** Products → Unshifty → Settings →
