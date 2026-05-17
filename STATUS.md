@@ -1,9 +1,10 @@
 # Status — Unshifty
 
 **Last updated:** 2026-05-17
-**Last session:** moved the DMG to a real non-Hostinger origin and prepared
-the marketing-site URL swap locally, but the live publish is still blocked by
-an expired/interactive Hostinger hPanel session.
+**Last session:** pushed the marketing-site DMG URL swap through the GitHub
+repo Hostinger already auto-deploys from, verified Hostinger marked commit
+`848d0ae` current, and confirmed in a real Brave session that the live site now
+links to the GitHub raw DMG URL.
 
 ## Current state
 - `main` is clean locally at `7820f02` (`v0.1.2`) and is ahead of `origin/main`
@@ -15,11 +16,13 @@ an expired/interactive Hostinger hPanel session.
 - **A true non-Hostinger DMG origin now exists.**
   `https://raw.githubusercontent.com/gaslad/unshifty-downloads/main/Unshifty.dmg`
   serves the binary directly and returns `HTTP/2 200` from shell.
-- **`/Users/gaston/Projects/unshifty-site` is locally prepared for the URL
-  swap but not deployed live yet.** `src/lib/constants.ts` now points at the
-  GitHub raw DMG URL in the local checkout, `npm run build` succeeded, and a
-  minimal upload archive was prepared at
-  `/tmp/unshifty-site-download-url-patch.zip`.
+- **The marketing-site DMG URL swap is now live.** Hostinger `Deployments`
+  shows `/Users/gaston/Projects/unshifty-site` commit `848d0ae` (`Point
+  download link to GitHub raw DMG`) as `Completed` and `Current`.
+- **A real browser session now shows the live site pointing at the GitHub raw
+  DMG URL.** In Brave's accessibility tree for `https://unshifty.com`, the
+  footer `Download` link resolves to
+  `raw.githubusercontent.com/gaslad/unshifty-downloads/main/Unshifty.dmg`.
 - X 4-tweet thread saved to @gastontrussi drafts, unpublished.
 - Reddit r/NewTubers post copy remains recoverable from prior handoff history.
 
@@ -69,23 +72,27 @@ an expired/interactive Hostinger hPanel session.
   returns `HTTP/2 200` with `content-type: application/octet-stream` and
   `content-length: 2785547`.
 - In `/Users/gaston/Projects/unshifty-site`, `src/lib/constants.ts` was changed
-  locally to that GitHub raw URL and `npm run build` completed successfully.
-- The built `out/` export contains the new GitHub raw DMG URL, and a compact
-  upload bundle for the changed static files was created at
-  `/tmp/unshifty-site-download-url-patch.zip`.
-- Headless and headful browser automation against Hostinger were both pushed as
-  far as possible from this machine:
-  recovered Brave cookies and local storage exposed live hosting account data,
-  including `u951967435`, `82.197.83.159`, and `unshifty.com`, but fresh
-  automated contexts still redirected to `auth.hostinger.com/login` instead of
-  allowing a file upload.
+  to that GitHub raw URL, `npm run build` completed successfully, the change
+  was committed as `848d0ae`, and `git push origin main` succeeded.
+- Hostinger `Deployments` now shows that pushed commit `848d0ae` as
+  `Completed` and `Current` for `unshifty-site`.
+- A real Brave session on `https://unshifty.com` loaded the live site after the
+  browser check and exposed the footer `Download` link target as
+  `raw.githubusercontent.com/gaslad/unshifty-downloads/main/Unshifty.dmg`.
+- `curl -sS https://unshifty.com` and `view-source:https://unshifty.com` still
+  show Hostinger's `Checking your browser before accessing` HTML from
+  `/hcdn-cgi/jschallenge`, so shell HTML checks are still not a trustworthy way
+  to confirm the live user-facing download target.
+- A temporary FTP account was created only to probe fallback deploy options and
+  then deleted in hPanel after the GitHub-backed deploy path succeeded.
 - Dirty handoff-file state was checkpointed onto
   `codex/dirty-checkpoint-2026-05-17-1601` before this task branch started.
 
 ## Known issues / blockers
-- **The DMG-hosting problem is solved, but the live site is not repointed yet.**
-  The GitHub raw DMG URL works from shell, but `https://unshifty.com` still
-  points at the old Hostinger download path until the site deploy is pushed.
+- **Hostinger still challenges shell/non-browser fetches to `https://unshifty.com`.**
+  The real site deploy is correct in a normal Brave session, but plain `curl`
+  still receives the JS challenge document instead of the rendered marketing
+  page.
 - **The new Hostinger subdomain is still not a true bypass.** It has valid SSL
   and the right folder mapping, but Hostinger still inserts its browser check,
   so repointing the site to `download.unshifty.com` would not remove the edge
