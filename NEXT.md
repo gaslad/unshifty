@@ -1,58 +1,58 @@
 # Next — Unshifty
 
-**Wire payment checkout so the site can actually take money.**
+**Restore VPS access or use Hostinger-side console access, then clear the DMG 403.**
 
-**Intelligence:** Medium
+**Intelligence:** Low
 **Effort:** Medium
-**Best-fit agent:** Claude Code — needs to evaluate Lemonsqueezy vs. alternatives for a direct-download Mac app trial-first flow, then implement the right one across site + app.
+**Best-fit agent:** Codex or Claude Code — shell-first, with possible human hPanel step.
 
-## Why
-The site sells a $29 one-time license with an optional $5/mo AI add-on, but there is no checkout link anywhere. Until payment is wired, the trial ends and the user has nowhere to go. Lemonsqueezy is the pre-decided processor (project memory, not Stripe) but the user wants a quick sanity check before committing to the integration.
+## Goal
 
-## How to start
-1. Read `unshifty-site/src/components/sections/Pricing.tsx` and `unshifty-site/src/lib/constants.ts` to see what's already referenced.
-2. Evaluate Lemonsqueezy vs. Paddle vs. Polar.sh on: merchant-of-record (tax handling), direct-download DMG support, one-time + subscription in same checkout, macOS trial unlock flow.
-3. If Lemonsqueezy is confirmed: create product + variant in LS dashboard, get checkout URL, wire it into the site's pricing CTA buttons.
-4. If a better option surfaces: present the tradeoff to the user before touching code.
+Get `https://unshifty.com/downloads/Unshifty.dmg` to return `HTTP/2 200` instead
+of `403`.
 
-## Done when
-- A real checkout URL exists for the $29 one-time license.
-- Clicking "Buy" on unshifty.com opens a working payment page.
-- The in-app trial-end prompt has a destination to send the user to.
+## Verified starting state
 
-## Pending (human, independent)
-- Fix `hello@unshifty.com`: hPanel → Emails → Forwarders → add forwarder → send test email.
-- Post X thread: x.com → compose → Drafts → "Every teleprompter puts the text..." → Post all.
-- Post Reddit: reddit.com/r/NewTubers → paste title + body below.
+- `ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -i ~/.ssh/hostinger_awaken root@187.77.142.56 "uptime"`
+  still fails with:
+  ```text
+  Connection timed out during banner exchange
+  Connection to 187.77.142.56 port 22 timed out
+  ```
+- `curl -I --max-time 20 https://unshifty.com/downloads/Unshifty.dmg` returned
+  `HTTP/2 403` on 2026-05-17.
 
-## Reddit r/NewTubers post (paste-ready)
+## What to do next
 
-**Title:**
-```
-I kept looking "shifty" no matter which teleprompter I used. Built a fix.
-```
+1. Regain server-side access.
+   Use whichever path is available first:
+   - normal SSH from Terminal once the ban is cleared, or
+   - Hostinger browser console / emergency shell if SSH keeps stalling.
 
-**Body:**
-```
-Every teleprompter I tried put the text in the same wrong place: the corner, the notch, or a strip down the side. My eyes would drift there. Viewers called it out immediately — "you look like you're reading," "shifty eyes," "you never look at me."
+2. Once on the VPS, locate the live file and web root:
+   ```bash
+   ls -lh /var/www/html/downloads/Unshifty.dmg 2>/dev/null || find / -name 'Unshifty.dmg' 2>/dev/null | head -5
+   ```
 
-The problem isn't confidence. It's geometry.
+3. If the file exists, make it world-readable and the directory executable:
+   ```bash
+   chmod 644 /path/to/Unshifty.dmg
+   chmod 755 /path/to/downloads
+   ```
 
-Your eyes land where the text is. If the text isn't behind the lens, your gaze isn't at the lens.
+4. Re-test the public URL:
+   ```bash
+   curl -I https://unshifty.com/downloads/Unshifty.dmg
+   ```
+   Done means `HTTP/2 200`.
 
-I built Unshifty for Mac to fix this. The core feature is called The Anchor — a circular, draggable, resizable reading window. You drag it until it's sitting right behind your camera lens. Shrink it until it matches the lens diameter. Now you're looking at the words *and* the lens at the same time.
+5. If the file is missing entirely, stop and queue a separate release/upload task:
+   build a fresh signed DMG locally and upload it.
 
-That's it. That's the whole insight.
+## Important context
 
-It also has:
-- On-device script cleanup (strips markdown, timestamps, removes filler — so you read what you mean to say)
-- Optional AI rewrite to convert written prose into spoken rhythm (bring your own API key)
-- Global hotkeys + game controller support so you never have to touch the Mac mid-take
-- 12 themes, OpenDyslexic font option, mirror flip for beamsplitter rigs
-
-$29 one-time. 3-day free trial, no card, clock starts on your first actual read session (not on launch).
-
-→ https://unshifty.com
-
-Happy to answer questions about how the Anchor works or why I went with a circular reading area instead of a strip.
-```
+- The SSH agent/socket path and Hostinger key setup are already in place; do not
+  reconfigure SSH locally unless a new error proves that setup is wrong.
+- `main` already contains the trial/license work at local tag `v0.1.2`, so the
+  blocker is distribution, not app-code commit state.
+- LemonSqueezy license key generation is still a separate human task in the LS UI.
