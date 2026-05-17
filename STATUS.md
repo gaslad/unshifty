@@ -1,9 +1,9 @@
 # Status — Unshifty
 
 **Last updated:** 2026-05-17
-**Last session:** confirmed the CDN-free bypass path is a separate Hostinger
-subdomain, but this session could not complete it because shared-hosting SSH
-also times out during banner exchange and hPanel automation was unstable.
+**Last session:** created `download.unshifty.com` pointed at the live DMG
+folder and verified SSL there, but the subdomain is still behind Hostinger's
+edge browser-check logic so it is not a true CDN bypass yet.
 
 ## Current state
 - `main` is clean locally at `7820f02` (`v0.1.2`) and is ahead of `origin/main`
@@ -12,9 +12,10 @@ also times out during banner exchange and hPanel automation was unstable.
   LemonSqueezy checkout.
 - **Trial + license gate committed locally** in `v0.1.2`: 3-day clock from
   first play, blocking overlay on expiry, LemonSqueezy license key activation.
-- **DMG file exists and now opens directly in a browser,** but non-browser
-  requests to the same URL still receive Hostinger's JS challenge / `HTTP/2 403`
-  from `server: hcdn`.
+- **DMG file exists on both the main path and the new subdomain.**
+  `https://unshifty.com/downloads/Unshifty.dmg` still opens directly in Brave,
+  and `https://download.unshifty.com/Unshifty.dmg` now reaches a Save dialog
+  after Hostinger's short browser check.
 - X 4-tweet thread saved to @gastontrussi drafts, unpublished.
 - Reddit r/NewTubers post copy remains recoverable from prior handoff history.
 
@@ -42,21 +43,33 @@ also times out during banner exchange and hPanel automation was unstable.
   Subdomain` form, and `Websites → unshifty.com → Files → File Manager` has a
   dedicated route at
   `https://hpanel.hostinger.com/websites/unshifty.com/files/file-manager?redirectLocation=side_menu`.
+- In hPanel, `download.unshifty.com` was created and mapped to
+  `/home/u951967435/domains/unshifty.com/public_html/downloads`.
+- In hPanel → `Security → SSL`, `download.unshifty.com` now shows
+  `Lifetime SSL` with status `Active`.
+- `curl -Iv --max-time 20 https://download.unshifty.com/Unshifty.dmg` now
+  completes TLS with a valid cert for `download.unshifty.com`, but the response
+  is still `HTTP/2 403` from `server: hcdn`.
+- In Brave, reloading `https://download.unshifty.com/Unshifty.dmg` showed
+  Hostinger's `Checking your browser before accessing` page and then opened the
+  macOS Save dialog (`download.unshifty.com wants to save`, default filename
+  `Unshifty (1)`), which proves the file is reachable for a normal browser
+  session.
 - Dirty handoff-file state was checkpointed onto
   `codex/dirty-checkpoint-2026-05-17-1601` before this task branch started.
 
 ## Known issues / blockers
-- **Browser delivery is now working; machine-style access is not.** The DMG is
-  there and downloads directly in Brave, but `hcdn` still returns `403` to
-  `curl` even with CDN security set to `Essentially off`.
-- **The most credible bypass is now a non-CDN subdomain.** The likely path is
-  `download.unshifty.com` (or similar) pointed at the existing DMG folder, then
-  repoint the marketing-site constant away from `https://unshifty.com/downloads/Unshifty.dmg`.
+- **Browser delivery works; machine-style access still does not.** Both the
+  main domain and `download.unshifty.com` can reach the file in Brave, but
+  `hcdn` still returns `403` to `curl`.
+- **The new subdomain is not a true bypass.** It has valid SSL and the right
+  folder mapping, but Hostinger still inserts its browser check, so repointing
+  the site to `download.unshifty.com` would not remove the edge challenge.
 - **SSH access to the Hostinger VPS is still blocked.** A TCP connection opens,
   but the SSH banner never arrives, so shell-side inspection is still
   unavailable.
 - **Shared-hosting SSH is also blocked from this session.** That prevented
-  creating or inspecting the bypass path from shell even though the correct
+  inspecting the new subdomain path from shell even though the correct
   Hostinger key is loaded locally.
 - **hello@unshifty.com not routed.** hPanel → Emails → Forwarders → add
   `hello@unshifty.com` → personal inbox.
