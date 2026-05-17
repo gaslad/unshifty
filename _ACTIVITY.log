@@ -112,3 +112,4 @@
 2026-05-14T09:45 | human | unshifty-app | made gaslad/unshifty repo private
 2026-05-14T11:44 | claude | unshifty-app | made GH repo private; queued payment integration (Lemonsqueezy eval) as next task
 2026-05-17T16:03 | codex | unshifty-app | verified Hostinger SSH still times out during banner exchange and public DMG URL still returns HTTP/2 403; updated handoff to keep focus on restoring VPS access and fixing download permissions
+2026-05-17T17:42 | codex | unshifty-app | proved DMG exists by reaching Brave save dialog after Hostinger reCAPTCHA; rewrote handoff to target Hostinger CDN security / under-attack mode instead of VPS file permissions
