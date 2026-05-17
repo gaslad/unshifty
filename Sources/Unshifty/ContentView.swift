@@ -8,6 +8,7 @@ struct ContentView: View {
     @EnvironmentObject private var playback: PlaybackEngine
     @EnvironmentObject private var chrome: ChromeVisibility
     @EnvironmentObject private var coachmarks: CoachmarksState
+    @EnvironmentObject private var license: LicenseManager
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -83,6 +84,11 @@ struct ContentView: View {
                 if coachmarks.visible {
                     FirstRunCoachmarks()
                 }
+
+                if license.isTrialExpired {
+                    LicenseGateView()
+                        .transition(.opacity)
+                }
             }
             .animation(.easeOut(duration: 0.22), value: coachmarks.visible)
             .animation(.easeOut(duration: 0.22), value: library.scripts.isEmpty)
@@ -98,6 +104,9 @@ struct ContentView: View {
             )
             .onDrop(of: [.fileURL], isTargeted: nil) { providers in
                 handleDrop(providers: providers)
+            }
+            .onChange(of: playback.isPlaying) { _, isPlaying in
+                if isPlaying { license.recordFirstPlay() }
             }
             .onAppear {
                 let firstLaunch = !UserDefaults.standard.bool(forKey: CoachmarksState.ackedKey)

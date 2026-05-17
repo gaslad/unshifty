@@ -105,3 +105,9 @@
 2026-05-11T15:51 | codex | unshifty-app | rebuilt local app after inline Clean button refinement; installed /Users/gaston/Applications/Unshifty.app
 2026-05-11T15:55 | codex | unshifty-app | moved inline editor Clean button 50pt right and switched label to dark ink token; swift test 117/117 green
 2026-05-11T15:56 | codex | unshifty-app | rebuilt local app after inline Clean button placement follow-up; installed /Users/gaston/Applications/Unshifty.app
+2026-05-13T22:00 | claude | unshifty-app | shipped v0.1.1 release: signed/notarized DMG, tagged, GitHub release live; added .env.* gitignore rule
+2026-05-14T08:30 | claude | unshifty-app | deployed marketing site to https://unshifty.com; download link wired to v0.1.1 GitHub release
+2026-05-14T09:22 | claude | unshifty-app | drafted X thread (saved to @gastontrussi drafts) and Reddit r/NewTubers post; flagged hello@unshifty.com unrouted
+2026-05-14T09:40 | claude | unshifty-app | improvement loop + handoff; queued GH public repo exposure audit for Codex
+2026-05-14T09:45 | human | unshifty-app | made gaslad/unshifty repo private
+2026-05-14T11:44 | claude | unshifty-app | made GH repo private; queued payment integration (Lemonsqueezy eval) as next task

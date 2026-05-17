@@ -12,6 +12,7 @@ struct UnshiftyApp: App {
     @StateObject private var menuBar = MenuBarController()
     @StateObject private var remote = RemoteControlManager()
     @StateObject private var themeManager = ThemeManager()
+    @StateObject private var license = LicenseManager()
 
     var body: some Scene {
         WindowGroup("Unshifty", id: "teleprompter") {
@@ -26,6 +27,7 @@ struct UnshiftyApp: App {
                 .environmentObject(menuBar)
                 .environmentObject(remote)
                 .environmentObject(themeManager)
+                .environmentObject(license)
                 .environment(\.theme, themeManager.theme)
                 .frame(minWidth: 900, minHeight: 600)
                 .background(WindowConfigurator(

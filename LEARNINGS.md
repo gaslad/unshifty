@@ -4,6 +4,52 @@ Durable findings worth remembering across sessions. New entries on top.
 
 ---
 
+## 2026-05-14 — LemonSqueezy v1 API: products are dashboard-only; variants give the checkout URL
+
+`POST /v1/products` returns HTTP 405. Products and variants can only be created via the LemonSqueezy dashboard — the v1 API is read-only for products. Once a product is published, the checkout URL lives in the product's `buy_now_url` attribute, fetchable via `GET /v1/products?filter[store_id]=<id>`. The URL format is `https://<store-slug>.lemonsqueezy.com/checkout/buy/<variant-uuid>`. License key generation is a per-product toggle in the dashboard — it must be ON or buyers won't receive a key in their receipt email. Minimum viable integration: (1) create product in dashboard, (2) fetch `buy_now_url` via API, (3) wire into constants.
+
+## 2026-05-14 — Background Bash task exit code 0 does not mean the command succeeded
+
+When a Bash command runs in the background, the task-completion notification reports the shell's exit code — but if the command was `rsync ... && ssh ...`, a failed SSH handshake mid-pipeline can still exit 0 from the shell while producing only error text in the output file. The pattern that surfaced this: a background rsync showed "completed (exit code 0)" in the notification summary, but the output file contained `Permission denied (publickey)` and `rsync: error: unexpected end of file`. The deployed site was stale but appeared deployed. **Rule:** for any background Bash task involving SSH or network I/O, always read the output file explicitly after the completion notification rather than trusting the exit code alone.
+
+## 2026-05-14 — 1Password SSH agent drops mid-session; concurrent background tasks share the same broken socket
+
+Once the 1Password SSH agent communication fails (`sign_and_send_pubkey: signing failed ... communication with agent failed`), *all subsequent SSH commands in the same shell session fail identically* — including commands that run seconds later. The agent socket (`~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock`) exists and `ssh-add -l` lists the key, but signing is refused until 1Password is foregrounded and unlocked. The fix is always: bring 1Password to focus, unlock, then retry. There is no shell-level workaround. **Rule:** if an SSH command fails with "communication with agent failed," do not retry in a loop — prompt the user to unlock 1Password first, then issue one clean retry.
+
+## 2026-05-14 — Hostinger email: MX records pointing to Hostinger ≠ mailbox exists
+
+`dig MX unshifty.com` returning `mx1.hostinger.com` only confirms that email *destined for the domain* will arrive at Hostinger's mail servers. It says nothing about whether a mailbox or forwarder has been created. SSH to the account and checking for `~/mail/`, `~/etc/`, or Postfix config returns nothing on shared hosting — mail is managed entirely through hPanel. A domain can have correct MX records and still silently drop all inbound mail if no account or forwarder is configured.
+
+**Rule:** after pointing MX to any provider, immediately create a forwarder or mailbox in their control panel *and send a test email*. Don't treat MX confirmation as delivery confirmation. For Hostinger shared hosting: hPanel → Emails → Forwarders (or Email Accounts) → create + send test. This applies to any new domain setup, not just Unshifty.
+
+## 2026-05-14 — Social media posting via browser automation is the wrong default; explore CLI/API first
+
+Browser automation (Claude-in-Chrome or computer-use) is fragile for social media posting: reddit.com is domain-blocked by the Chrome extension; X's Draft.js editor rejects JS injection and requires OS-level keystroke simulation; character limits interact poorly with Unicode characters typed programmatically. The faster pattern for any future social posting session:
+
+1. **Check for a pre-authed CLI/API first.** X/Twitter: `twurl` or X API v2 with OAuth token. Reddit: PRAW (Python), `rtv` TUI client, or direct `/api/submit` with OAuth2. Buffer/Typefully/Publer offer cross-platform APIs.
+2. **If no CLI is configured, write copy to a file and hand off.** Producing paste-ready copy in NEXT.md costs ~30 seconds and is more reliable than any browser path.
+3. **Propose one-time CLI setup at session end** so future sessions can post in a single command.
+
+**Open investigation for future session:** survey available social CLIs and APIs that are pre-configured or easy to add to the env-vault, especially for X and Reddit. A one-time OAuth setup unlocks all future announcement sessions.
+
+## 2026-05-14 — X's Draft.js composer rejects all JS-based text injection; use computer `type` only
+
+X's tweet compose box is a Draft.js contenteditable editor that intercepts input through React's synthetic event system. The following approaches all fail silently (text appears to insert but the editor state doesn't register it, so the character counter stays at 0 and Post remains inactive):
+- `document.execCommand('insertText', false, text)` — deprecated, ignored by Draft.js
+- `el.dispatchEvent(new InputEvent('input', { inputType: 'insertText', data: text }))` — not the event Draft.js listens to
+- `el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt }))` — DataTransfer paste also rejected
+- `navigator.clipboard.writeText(text).then(() => document.execCommand('paste'))` — async timing and focus loss
+
+**The only approach that works:** `mcp__Claude_in_Chrome__computer` with `action: "type"`. This simulates real keyboard events at the OS level, which Draft.js receives and processes correctly. Click the editor first to focus it, then type.
+
+**Rule:** for any React-based rich text editor (X, Notion, Linear, Confluence, etc.), skip JS injection entirely and go straight to the computer `type` tool. The heuristic: if the editor has a character counter that stays at 0 after JS insertion, the framework is intercepting at the input event level and JS won't work.
+
+## 2026-05-14 — reddit.com is blocked by the Claude-in-Chrome extension domain allowlist
+
+Navigating to `reddit.com` (or any `reddit.com/*` URL) via `mcp__Claude_in_Chrome__navigate` returns `"This site is not allowed due to safety restrictions."` There is no workaround within the Chrome extension. For tasks that require posting to Reddit: write the post copy as paste-ready text in a project file (NEXT.md or a draft file), then have the user paste and submit manually. Do not attempt multiple navigation variants — the restriction is at the domain level.
+
+**Rule:** when a social posting task involves Reddit, skip the browser automation attempt entirely. Produce the title + body as a fenced code block in NEXT.md. Costs ~30 seconds to write; saves multiple failed navigation attempts and the context overhead of diagnosing the block.
+
 ## 2026-05-11 — Local visual verification needs a non-release build path plus a clean stamp check
 
 Theme work needs the installed-app loop, but a release-oriented build script can be too broad for sandbox approval because signing/notarization and app overwrite all happen in one command. The safer pattern is now in [scripts/build-app.sh](scripts/build-app.sh): default/`--local` builds and installs an unsigned local app only, while `--signed` and `--release` are explicit modes. The script also sets `SWIFTPM_MODULECACHE_OVERRIDE="$ROOT/.build/module-cache"` so SwiftPM does not try to write `/Users/gaston/.cache/clang/ModuleCache` under sandboxed runs, and runs `git update-index -q --refresh` before stamping BuildInfo so clean builds do not carry a stale `-dirty` suffix.

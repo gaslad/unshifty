@@ -37,6 +37,7 @@ Load these only when the task touches the area:
 | Script library, editor, import/export, Markdown rendering | `Sources/Unshifty/ScriptLibrary.swift`, `Sources/Unshifty/ScriptEditorView.swift`, `Sources/Unshifty/MarkdownRenderer.swift`, related tests |
 | Menus, shortcuts, hotkeys, remotes, menu bar, or windows | `Sources/Unshifty/TeleprompterCommands.swift`, `GlobalHotkeys.swift`, `RemoteControl.swift`, `MenuBarController.swift`, `WindowConfigurator.swift` |
 | Packaging, signing, icons, release bundle, or app identity | `README.md`, `scripts/build-app.sh`, `scripts/generate-icons.sh`, `Resources/Info.plist`, `Resources/Unshifty.entitlements`, `Sources/Unshifty/BuildInfo.swift` |
+| Licensing, trial, paywall, or LemonSqueezy integration | `Sources/Unshifty/LicenseManager.swift`, `Sources/Unshifty/LicenseGateView.swift` |
 | Repo state, handoff, or queued work | `STATUS.md`, `NEXT.md`, `_ACTIVITY.log`, `LEARNINGS.md` |
 
 ## Skills
@@ -174,6 +175,36 @@ If signing hangs on timestamp/keychain access during validation, rerun
 `./scripts/build-app.sh` with `DEVELOPER_ID_APPLICATION` and
 `NOTARYTOOL_PROFILE` unset to validate unsigned local packaging, and report that
 the signed path was not validated.
+
+## Licensing System
+
+**Bundle ID:** `com.gaston.unshifty` — use this in all `defaults` commands and UserDefaults debugging. Do not confuse with historical `com.awaken-studios.Unshifty`.
+
+**Trial model:** 3-day clock starts on the first `togglePlayback()` call (first actual read session, not first launch). Start date stored under key `license.trialStartDate` in UserDefaults. No start date = trial not yet started = full access. Once expired and no valid license key is stored, `LicenseGateView` overlays ContentView and blocks all interaction.
+
+**License key storage:** validated key written to `license.key` in UserDefaults via `Persistence.write`. Checked at `LicenseManager.init()` — app is unlocked immediately on next launch with no network call.
+
+**Activation API:** `POST https://api.lemonsqueezy.com/v1/licenses/activate` — no auth header; `license_key` + `instance_name` in JSON body. Response: `{ "activated": true/false, ... }`.
+
+**LemonSqueezy product:** store ID `375001` at `unshifty.lemonsqueezy.com`, product ID `1053707`. Checkout URL: `https://unshifty.lemonsqueezy.com/checkout/buy/e4294980-74f7-45a4-aad8-8299ecbdeffb`. License key generation must be **ON** in the product settings or buyers won't receive a key.
+
+**Testing the gate locally:**
+
+```bash
+# Simulate an expired trial (relaunch app after running this)
+defaults write com.gaston.unshifty license.trialStartDate -date "2026-05-01T00:00:00Z"
+
+# Reset to fresh trial (no start date = trial not yet started)
+defaults delete com.gaston.unshifty license.trialStartDate
+
+# Clear a stored license key (to re-test activation)
+defaults delete com.gaston.unshifty license.key
+
+# Inspect current state
+defaults read com.gaston.unshifty
+```
+
+Always relaunch the app after writing to UserDefaults — `LicenseManager` reads state at `init()`.
 
 ## Worktree Retirement
 
