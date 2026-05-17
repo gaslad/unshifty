@@ -4,7 +4,8 @@
 **Last session:** added `docs/LICENSE_GATE.md` and
 `docs/DOWNLOAD_DELIVERY.md`, and pointed Unshifty docs at the stable global
 helpers `/Users/gaston/Projects/_tools/bin/app-license-state` and
-`/Users/gaston/Projects/_tools/bin/http-surface-check`.
+`/Users/gaston/Projects/_tools/bin/http-surface-check`, plus the shared-hosting
+SSH diagnostic `/Users/gaston/Projects/_tools/bin/hostinger-ssh-check`.
 
 ## Current state
 - `main` is clean locally at `7820f02` (`v0.1.2`) and is ahead of `origin/main`
@@ -21,6 +22,10 @@ helpers `/Users/gaston/Projects/_tools/bin/app-license-state` and
   Unshifty docs reference `/Users/gaston/Projects/_tools/bin/http-surface-check`
   for shell-visible HTTP/download probes instead of burying that workflow in
   status notes.
+- **Shared-hosting SSH diagnostics now have a stable global helper path.**
+  Unshifty docs reference `/Users/gaston/Projects/_tools/bin/hostinger-ssh-check`
+  when the issue is whether the environment can reach the Hostinger SSH
+  endpoint and receive a banner at all.
 - **New repo-local delivery and licensing docs exist.**
   `docs/LICENSE_GATE.md` and `docs/DOWNLOAD_DELIVERY.md` centralize the key
   paths, defaults keys, URLs, and helper references.
@@ -40,12 +45,16 @@ helpers `/Users/gaston/Projects/_tools/bin/app-license-state` and
 ## Recently verified (this session)
 - `zsh -n /Users/gaston/Projects/_tools/bin/app-license-state` passed.
 - `zsh -n /Users/gaston/Projects/_tools/bin/http-surface-check` passed.
+- `zsh -n /Users/gaston/Projects/_tools/bin/hostinger-ssh-check` passed.
 - `/Users/gaston/Projects/_tools/bin/app-license-state --bundle-id com.gaston.unshifty --trial-key license.trialStartDate --license-key license.key show`
   reports the current defaults-backed trial/license state through the shared
   helper.
 - `/Users/gaston/Projects/_tools/bin/http-surface-check https://unshifty.com/downloads/Unshifty.dmg https://raw.githubusercontent.com/gaslad/unshifty-downloads/main/Unshifty.dmg`
   now gives a reusable shell-side summary of the challenged Hostinger path
   versus the direct GitHub raw path.
+- `/Users/gaston/Projects/_tools/bin/hostinger-ssh-check --host 82.197.83.159 --port 65002 --user u951967435 --agent-sock "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"`
+  now gives a reusable classification of agent-socket, TCP, and banner-timeout
+  behavior for the shared-hosting SSH tuple.
 - `ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -i ~/.ssh/hostinger_awaken root@187.77.142.56 "uptime"`
   still fails with `Connection timed out during banner exchange`.
 - Shared-hosting SSH also failed from this environment:

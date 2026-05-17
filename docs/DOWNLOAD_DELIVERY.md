@@ -45,3 +45,22 @@ the body looks like a browser challenge page instead of the expected file.
 - Browser-visible proof still matters. This helper explains shell/browser
   mismatches; it does not replace a real browser check when the human-facing
   outcome matters.
+
+## Shared-hosting SSH diagnostic
+
+When the issue shifts from HTTP behavior to "can this environment even reach
+the Hostinger SSH endpoint and receive a banner?", use the global helper:
+
+```text
+/Users/gaston/Projects/_tools/bin/hostinger-ssh-check
+```
+
+Current shared-hosting tuple used in these sessions:
+
+```sh
+/Users/gaston/Projects/_tools/bin/hostinger-ssh-check \
+  --host 82.197.83.159 \
+  --port 65002 \
+  --user u951967435 \
+  --agent-sock "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+```

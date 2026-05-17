@@ -30,6 +30,19 @@ document its own important URLs and interpretation rules.
 it smell like an edge/browser challenge page?", promote the probe into
 `_tools/bin` unless it depends on app-specific auth or deploy logic.
 
+## 2026-05-17 — Keep SSH tuple and banner diagnostics global when the failure is below deploy logic
+
+The Hostinger failure pattern here was often below the repo itself: is the
+1Password agent socket present, are identities visible, does TCP connect, and
+does an SSH banner ever arrive? That classification is reusable across projects,
+so the durable pattern is to keep the probe in `_tools` as
+`/Users/gaston/Projects/_tools/bin/hostinger-ssh-check`, then let each repo
+document its own tuple and what to do with the result.
+
+**Rule:** if the debugging task is "is this SSH failure agent, TCP, or
+banner-timeout?", promote the probe into `_tools/bin` unless it depends on a
+repo-local deploy script.
+
 ## 2026-05-14 — LemonSqueezy v1 API: products are dashboard-only; variants give the checkout URL
 
 `POST /v1/products` returns HTTP 405. Products and variants can only be created via the LemonSqueezy dashboard — the v1 API is read-only for products. Once a product is published, the checkout URL lives in the product's `buy_now_url` attribute, fetchable via `GET /v1/products?filter[store_id]=<id>`. The URL format is `https://<store-slug>.lemonsqueezy.com/checkout/buy/<variant-uuid>`. License key generation is a per-product toggle in the dashboard — it must be ON or buyers won't receive a key in their receipt email. Minimum viable integration: (1) create product in dashboard, (2) fetch `buy_now_url` via API, (3) wire into constants.

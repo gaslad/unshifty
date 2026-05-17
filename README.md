@@ -87,6 +87,12 @@ Example:
   https://raw.githubusercontent.com/gaslad/unshifty-downloads/main/Unshifty.dmg
 ```
 
+If the problem looks SSH-side instead of HTTP-side, use:
+
+```text
+/Users/gaston/Projects/_tools/bin/hostinger-ssh-check
+```
+
 ## Keyboard shortcuts
 
 ### Playback

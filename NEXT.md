@@ -10,4 +10,5 @@ No implementation task is queued.
 
 Use `/Users/gaston/Projects/_tools/bin/app-license-state` to set up license
 gate state and `/Users/gaston/Projects/_tools/bin/http-surface-check` to probe
-download URLs before the next focused debugging pass.
+download URLs, plus `/Users/gaston/Projects/_tools/bin/hostinger-ssh-check` if
+the next focused pass is blocked at the SSH/banner layer.
