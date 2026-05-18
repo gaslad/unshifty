@@ -134,3 +134,5 @@
 2026-05-18T21:41 | codex | unshifty-app | rewrote default transcript with a clean opening and separated messy cleanup demo
 2026-05-18T21:47 | codex | unshifty-app | aligned default tutorial transcript to requested exact opening text
 2026-05-18T22:01 | codex | unshifty-app | renamed cleanup UI, added editor Save actions, and verified installed app fullscreen launch
+2026-05-18T22:22 | codex | unshifty-app | checkpointed prior dirty editor/tutorial/fullscreen work onto codex/dirty-checkpoint-2026-05-18-2222 before starting draggable-ring work
+2026-05-18T22:29 | codex | unshifty-app | added persisted draggable Anchor-ring placement, merged the editor checkpoint, and verified drag in the installed fullscreen app
