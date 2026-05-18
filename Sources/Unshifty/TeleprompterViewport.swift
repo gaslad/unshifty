@@ -18,6 +18,7 @@ struct TeleprompterViewport: View {
     @State private var inlineEditorInitialScrollOffset: CGFloat = 0
     @State private var inlineEditorInitialCaretPoint: CGPoint?
     @State private var inlineEditEntryPlaybackOffset: CGFloat = 0
+    @State private var anchorMoveStartCenter: CGPoint?
     /// Actual rendered height of the script content, measured via `GeometryReader`.
     /// Estimates from `estimatedLineHeight` ignore text wrapping, so long
     /// paragraphs render much taller than the estimate. We feed the measured
@@ -25,6 +26,7 @@ struct TeleprompterViewport: View {
     @State private var measuredScriptHeight: CGFloat = 0
     let anchorSize: CGSize
     let maxAnchorSize: CGSize
+    let windowSize: CGSize
 
     var body: some View {
         let activeViewportSize = isInlineEditing ? inlineEditorFrameSize : anchorSize
@@ -163,6 +165,9 @@ struct TeleprompterViewport: View {
             Color.clear
                 .contentShape(Circle())
                 .highPriorityGesture(anchorCirclePinchResizeGesture(diameter: diameter))
+                .simultaneousGesture(anchorCircleDragMoveGesture)
+                .help("Drag the ring to move the Anchor.")
+                .accessibilityLabel("Move Anchor")
 
             // Diagonal drag handle. Uses `.position()` (not `.offset()`)
             // because `.offset` only shifts rendering, not the layout/hit
@@ -303,6 +308,31 @@ struct TeleprompterViewport: View {
             }
             .onEnded { _ in
                 dragResizeStart = nil
+            }
+    }
+
+    private var anchorCircleDragMoveGesture: some Gesture {
+        DragGesture(minimumDistance: 4, coordinateSpace: .global)
+            .onChanged { value in
+                guard !anchor.anchorLocked else { return }
+                let start = anchorMoveStartCenter ?? anchor.anchorCenter(
+                    in: windowSize,
+                    anchorSize: anchorSize
+                )
+                anchorMoveStartCenter = start
+
+                anchor.moveAnchorCenter(
+                    to: CGPoint(
+                        x: start.x + value.translation.width,
+                        y: start.y + value.translation.height
+                    ),
+                    in: windowSize,
+                    anchorSize: anchorSize
+                )
+                registerPointerActivity()
+            }
+            .onEnded { _ in
+                anchorMoveStartCenter = nil
             }
     }
 

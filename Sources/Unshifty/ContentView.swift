@@ -18,6 +18,7 @@ struct ContentView: View {
                 width: min(max(anchor.anchorWidth, 220), anchorLimits.width),
                 height: min(max(anchor.anchorHeight, 100), anchorLimits.height)
             )
+            let anchorCenter = anchor.anchorCenter(in: proxy.size, anchorSize: anchorSize)
 
             ZStack {
                 appearance.backgroundColor
@@ -32,19 +33,20 @@ struct ContentView: View {
 
                 TeleprompterViewport(
                     anchorSize: anchorSize,
-                    maxAnchorSize: CGSize(width: anchorLimits.width, height: anchorLimits.height)
+                    maxAnchorSize: CGSize(width: anchorLimits.width, height: anchorLimits.height),
+                    windowSize: proxy.size
                 )
-                .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
+                .position(anchorCenter)
 
                 if !library.isInlineEditing {
                     EdgeChromeOverlay(anchorSize: anchorSize)
                         .frame(width: anchorSize.width, height: anchorSize.height)
-                        .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
+                        .position(anchorCenter)
                 }
 
                 if library.scripts.isEmpty && !library.isInlineEditing {
                     emptyStateCard()
-                        .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
+                        .position(anchorCenter)
                         .transition(.opacity)
                 }
 
