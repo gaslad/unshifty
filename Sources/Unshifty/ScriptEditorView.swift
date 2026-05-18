@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 
 struct ScriptEditorView: View {
     @EnvironmentObject private var library: ScriptLibrary
+    @Environment(\.dismiss) private var dismiss
     @State private var editorPreviewID: UUID?
     @State private var searchQuery: String = ""
     @State private var sortOption: SortOption = .recent
@@ -254,7 +255,7 @@ struct ScriptEditorView: View {
                     Button {
                         cleanCurrentScriptForTeleprompter()
                     } label: {
-                        Label("Clean for Teleprompter Reading", systemImage: "wand.and.sparkles")
+                        Label("Clean-up the script", systemImage: "wand.and.sparkles")
                     }
                     .buttonStyle(.borderedProminent)
 
@@ -272,12 +273,11 @@ struct ScriptEditorView: View {
                     .font(.system(.body, design: .monospaced))
                     .focused($focusedField, equals: .body)
                     .padding(.horizontal, 12)
-                    .padding(.bottom, 12)
                     .contextMenu {
                         Button {
                             cleanCurrentScriptForTeleprompter()
                         } label: {
-                            Label("Clean for Teleprompter Reading", systemImage: "wand.and.sparkles")
+                            Label("Clean-up the script", systemImage: "wand.and.sparkles")
                         }
 
                         Button {
@@ -286,6 +286,22 @@ struct ScriptEditorView: View {
                             Label("Copy AI Cleanup Prompt", systemImage: "doc.on.clipboard")
                         }
                     }
+
+                Divider()
+
+                HStack {
+                    Spacer()
+
+                    Button {
+                        saveAndReturnToReader()
+                    } label: {
+                        Label("Save", systemImage: "checkmark.circle.fill")
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 14)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .toolbar {
@@ -416,6 +432,13 @@ struct ScriptEditorView: View {
             TeleprompterScriptFormatter.prompt(for: script.markdown),
             forType: .string
         )
+    }
+
+    private func saveAndReturnToReader() {
+        guard let id = editorPreviewID else { return }
+        library.selectScript(id)
+        library.saveCurrentScript()
+        dismiss()
     }
 
     // MARK: - File handling

@@ -445,11 +445,27 @@ struct TeleprompterViewport: View {
                     .allowsHitTesting(false)
             }
 
-            InlineCleanButton(isCleaning: isInlineCleaning) {
-                cleanInlineScriptForTeleprompter()
+            VStack {
+                HStack {
+                    Spacer()
+
+                    InlineCleanButton(isCleaning: isInlineCleaning) {
+                        cleanInlineScriptForTeleprompter()
+                    }
+                }
+
+                Spacer()
+
+                HStack {
+                    Spacer()
+
+                    InlineSaveButton {
+                        saveInlineScriptAndExit()
+                    }
+                }
             }
-            .padding(14)
-            .offset(x: 50)
+            .padding(16)
+            .offset(x: 54)
         }
         .animation(.easeOut(duration: 0.16), value: isInlineCleaning)
     }
@@ -476,6 +492,11 @@ struct TeleprompterViewport: View {
             isInlineCleaning = false
             registerPointerActivity()
         }
+    }
+
+    private func saveInlineScriptAndExit() {
+        library.saveCurrentScript()
+        endInlineEditing(syncVisibleRegion: true)
     }
 
     private var inlineScriptBinding: Binding<String> {
@@ -523,7 +544,7 @@ private struct InlineCleanButton: View {
 
     var body: some View {
         Button(action: action) {
-            Text(isCleaning ? "Cleaning" : "Clean")
+            Text(isCleaning ? "Cleaning" : "Clean-up the script")
                 .font(.system(size: 14, weight: .semibold))
                 .lineLimit(1)
                 .foregroundStyle(theme.ink)
@@ -541,8 +562,37 @@ private struct InlineCleanButton: View {
         .onHover { hovering in
             isHovering = hovering && !isCleaning
         }
-        .accessibilityLabel(isCleaning ? "Cleaning script" : "Clean script")
-        .help("Clean this script for teleprompter reading")
+        .accessibilityLabel(isCleaning ? "Cleaning script" : "Clean-up the script")
+        .help("Clean-up the script for teleprompter reading")
+    }
+}
+
+private struct InlineSaveButton: View {
+    @Environment(\.theme) private var theme
+    @State private var isHovering = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text("Save")
+                .font(.system(size: 14, weight: .semibold))
+                .lineLimit(1)
+                .foregroundStyle(theme.ink)
+                .frame(height: 40)
+                .padding(.horizontal, 20)
+        }
+        .buttonStyle(
+            InlineCleanButtonStyle(
+                theme: theme,
+                isHovering: isHovering,
+                isDisabled: false
+            )
+        )
+        .onHover { hovering in
+            isHovering = hovering
+        }
+        .accessibilityLabel("Save")
+        .help("Save and return to reader mode")
     }
 }
 
