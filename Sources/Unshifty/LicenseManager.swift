@@ -11,15 +11,33 @@ final class LicenseManager: ObservableObject {
         string: "https://unshifty.lemonsqueezy.com/checkout/buy/e4294980-74f7-45a4-aad8-8299ecbdeffb"
     )!
 
+    typealias RequestPerformer = @Sendable (URLRequest) async throws -> (Data, URLResponse)
+
     private enum Keys {
         static let trialStartDate = "license.trialStartDate"
         static let licenseKey     = "license.key"
     }
+
+    enum ActivationResult: Equatable {
+        case activated
+        case invalid
+        case activationLimit
+    }
+
+    private struct ActivationResponse: Decodable {
+        let activated: Bool?
+        let error: String?
+    }
+
     private static let trialDays = 3
+    private let requestPerformer: RequestPerformer
 
     var isTrialExpired: Bool { !isUnlocked && trialDaysRemaining == 0 }
 
-    init() {
+    init(requestPerformer: @escaping RequestPerformer = { request in
+        try await URLSession.shared.data(for: request)
+    }) {
+        self.requestPerformer = requestPerformer
         isUnlocked          = UserDefaults.standard.string(forKey: Keys.licenseKey) != nil
         trialDaysRemaining  = Self.computeDaysRemaining()
     }
@@ -39,11 +57,14 @@ final class LicenseManager: ObservableObject {
         activationError = nil
 
         do {
-            if try await callActivateAPI(key: trimmed) {
+            switch try await callActivateAPI(key: trimmed) {
+            case .activated:
                 Persistence.write(trimmed, forKey: Keys.licenseKey)
                 isUnlocked = true
-            } else {
+            case .invalid:
                 activationError = "License key not found. Check your receipt email."
+            case .activationLimit:
+                activationError = "This license key has reached its activation limit."
             }
         } catch {
             activationError = "Could not connect. Check your internet and try again."
@@ -54,22 +75,47 @@ final class LicenseManager: ObservableObject {
 
     // MARK: - Private
 
-    private func callActivateAPI(key: String) async throws -> Bool {
+    func callActivateAPI(key: String) async throws -> ActivationResult {
         var request = URLRequest(url: URL(string: "https://api.lemonsqueezy.com/v1/licenses/activate")!)
         request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONSerialization.data(withJSONObject: [
-            "license_key":   key,
-            "instance_name": Host.current().localizedName ?? "Mac",
-        ])
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+        request.httpBody = Self.formBody(
+            licenseKey: key,
+            instanceName: Host.current().localizedName ?? "Mac"
+        )
 
-        let (data, _) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await requestPerformer(request)
+        let httpResponse = response as? HTTPURLResponse
+        let payload = try? JSONDecoder().decode(ActivationResponse.self, from: data)
 
-        if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-           let activated = json["activated"] as? Bool {
-            return activated
+        if payload?.activated == true {
+            return .activated
         }
-        return false
+
+        let errorText = payload?.error?.lowercased()
+        if errorText?.contains("activation limit") == true {
+            return .activationLimit
+        }
+
+        if payload?.activated == false {
+            return .invalid
+        }
+
+        if let statusCode = httpResponse?.statusCode, [400, 404, 422].contains(statusCode) {
+            return .invalid
+        }
+
+        throw URLError(.badServerResponse)
+    }
+
+    private static func formBody(licenseKey: String, instanceName: String) -> Data? {
+        var components = URLComponents()
+        components.queryItems = [
+            URLQueryItem(name: "license_key", value: licenseKey),
+            URLQueryItem(name: "instance_name", value: instanceName),
+        ]
+        return components.percentEncodedQuery?.data(using: .utf8)
     }
 
     private static func computeDaysRemaining() -> Int {

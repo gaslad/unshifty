@@ -125,3 +125,4 @@
 2026-05-18T10:20 | codex | unshifty-app | checkpointed dirty handoff edits onto codex/dirty-checkpoint-2026-05-18-1020 before starting the next Loops task
 2026-05-18T10:34 | codex | unshifty-app | proved unshifty-site cannot ship a server-side Loops route because Hostinger deploys a static export, then committed a static-safe Loops form-endpoint patch on unshifty-site branch codex/loops-server-capture at 31fdb53
 2026-05-18T14:10 | codex | unshifty-app | recovered the real Loops form endpoint from the authenticated Loops account, promoted unshifty-site commit 31fdb53 to main, and verified real form-origin submissions create Loops contacts
+2026-05-18T14:31 | codex | unshifty-app | landed LemonSqueezy activation-limit handling plus form-encoded activation requests in LicenseManager and added green license-manager regression tests

@@ -1,31 +1,31 @@
 # Next — Unshifty
 
-**Land activation-limit handling for LemonSqueezy license activation so repeat installs fail gracefully instead of trapping users at the gate.**
+**Verify LemonSqueezy is launch-safe by enabling license-key generation in the live product settings and confirming the checkout flow can actually deliver a key.**
 
 **Intelligence:** Medium
 **Effort:** Medium
-**Best-fit agent:** Codex or Claude Code — focused app-side licensing behavior pass.
+**Best-fit agent:** Codex or Claude Code — focused browser-assisted product-settings verification pass.
 
 ## Goal
 
-Handle LemonSqueezy activation-limit responses in the native app so a user who
-hits the provider's device cap gets a clear recovery path instead of a generic
-failed activation state.
+Remove the remaining launch blocker where a paid customer could complete
+checkout but never receive a usable license key because the LemonSqueezy
+product setting is off or unverified.
 
 ## What to do next
 
-1. Reproduce the current activation-limit response path from
-   `LicenseManager` / `LicenseGateView` using the documented LemonSqueezy
-   activation flow.
-2. Implement explicit handling for LemonSqueezy's activation-limit response
-   payload and present a user-facing explanation with the right next step.
-3. Add or update targeted tests around license activation error handling.
-4. Run the required validation for the touched area and record the exact result
-   in `STATUS.md`.
+1. Open the live Unshifty LemonSqueezy product settings and confirm
+   `Generate license keys` is enabled for the sold product.
+2. If it is off, enable it and record the exact setting path and result in
+   `STATUS.md`.
+3. Verify the surrounding checkout/license flow is consistent with the app
+   assumptions in `docs/LICENSE_GATE.md`.
+4. Rewrite `STATUS.md` with the exact remaining licensing blockers after that
+   live settings check.
 
 ## Important context
 
-- The Loops signup gate task is complete: `unshifty-site` `main` now uses the
-  public Loops form endpoint, and real probe submissions reached Loops.
-- Bundle id remains `com.gaston.unshifty`, and trial/license defaults keys stay
-  `license.trialStartDate` and `license.key`.
+- The app-side activation-limit handling task is complete on
+  `codex/license-state-tooling`, with `swift test` green.
+- The marketing-site Loops gate is already fixed and deployed; the remaining
+  licensing risk is operational, not the signup form path.

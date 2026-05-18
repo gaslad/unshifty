@@ -1,10 +1,10 @@
 # Status — Unshifty
 
 **Last updated:** 2026-05-18
-**Last session:** recovered the real Loops form endpoint from the live Loops
-account, wired it into `/Users/gaston/Projects/unshifty-site`, promoted the
-static-safe patch to `main`, and verified real form-origin submissions reach
-Loops contacts.
+**Last session:** landed LemonSqueezy activation-limit handling in the native
+app, aligned the activate request with the documented form-encoded API
+contract, and added deterministic license-manager tests for success, invalid
+key, and activation-limit responses.
 
 ## Current state
 - `main` is clean locally at `7820f02` (`v0.1.2`) and is ahead of `origin/main`
@@ -13,6 +13,11 @@ Loops contacts.
   LemonSqueezy checkout.
 - **Trial + license gate committed locally** in `v0.1.2`: 3-day clock from
   first play, blocking overlay on expiry, LemonSqueezy license key activation.
+- **Activation-limit handling now exists on the current app branch.**
+  In `codex/license-state-tooling`, `LicenseManager` now sends the documented
+  form-encoded activation request, maps LemonSqueezy activation-limit responses
+  to a specific user-facing message, and keeps unknown server failures on the
+  generic connectivity path.
 - **License-gate debugging now has a stable global helper path.**
   Unshifty docs reference `/Users/gaston/Projects/_tools/bin/app-license-state`
   for defaults-based trial/license resets instead of relying on handoff-only
@@ -130,6 +135,12 @@ Loops contacts.
 - The corrected static-safe patch now builds cleanly with `npm run build`,
   keeps the site fully static, and the built client no longer contains the old
   public Loops API key flow.
+- In `/Users/gaston/Projects/unshifty-app`, `LicenseManager` now uses
+  `Accept: application/json` plus
+  `Content-Type: application/x-www-form-urlencoded` for the LemonSqueezy
+  activate call instead of sending JSON.
+- New `LicenseManagerTests` cover successful activation, invalid-key mapping,
+  and the HTTP 422 activation-limit response path.
 - The real Loops form endpoint was recovered from the authenticated Loops
   account as
   `https://app.loops.so/api/newsletter-form/cmp4zl1bg03930j1ftixk6xol`.
@@ -140,6 +151,9 @@ Loops contacts.
   `codex-loops-probe-20260518@example.com` and
   `codex-live-site-probe-20260518@example.com` exist as subscribed contacts
   with source `Form`.
+- `swift test --filter LicenseManagerTests` passed with 3/3 tests green.
+- `swift test` passed with 120/120 tests green after the license-manager
+  change.
 - `curl -sS https://unshifty.com` and `view-source:https://unshifty.com` still
   show Hostinger's `Checking your browser before accessing` HTML from
   `/hcdn-cgi/jschallenge`, so shell HTML checks are still not a trustworthy way
@@ -172,9 +186,6 @@ Loops contacts.
   `hello@unshifty.com` → personal inbox.
 - **LemonSqueezy license keys not enabled.** Products → Unshifty → Settings →
   `Generate license keys` ON before any buyer can receive a key.
-- **Activation-limit handling still needs product code work.** The app repo now
-  has better docs and reusable helpers, but the HTTP 422 activation-limit
-  handling change itself has not been landed on this branch.
 - **Announcements unpublished.** X thread and Reddit post drafted, not live.
 
 ## 1Password / SSH agent note

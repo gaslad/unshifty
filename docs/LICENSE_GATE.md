@@ -12,6 +12,9 @@
 - License key storage: `license.key`
 - Bundle id for `defaults`: `com.gaston.unshifty`
 - Checkout URL lives in `LicenseManager.checkoutURL`
+- Activation request uses `POST https://api.lemonsqueezy.com/v1/licenses/activate`
+  with `Accept: application/json` and
+  `Content-Type: application/x-www-form-urlencoded`
 
 `LicenseManager` treats the app as unlocked when `license.key` is present in
 `UserDefaults`. The trial begins on first real playback via `recordFirstPlay()`
