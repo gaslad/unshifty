@@ -1,10 +1,9 @@
 # Status — Unshifty
 
 **Last updated:** 2026-05-18
-**Last session:** verified the live LemonSqueezy product settings and confirmed
-that product-level license-key generation is already enabled, but the store is
-still not launch-safe because LemonSqueezy remains in `Test mode` with store
-activation `in_review`.
+**Last session:** re-checked the LemonSqueezy launch gate and confirmed the
+public checkout payload itself still reports `test_mode: true`,
+`live_mode_enabled: false`, and store activation `in_review`.
 
 ## Current state
 - `main` is clean locally at `7820f02` (`v0.1.2`) and is ahead of `origin/main`
@@ -24,9 +23,10 @@ activation `in_review`.
   `Display product on storefront?` is enabled, and the product remains
   `Published`.
 - **The real launch blocker is store activation, not the product toggle.**
-  The authenticated LemonSqueezy product payload still reports
-  `live_mode_enabled: false`, the dashboard shows `Test mode`, and the store
-  activation status remains `in_review`.
+  The dashboard still shows `Test mode` with "Your application has been
+  received and will be reviewed as soon as possible", and the public checkout
+  payload still reports `test_mode: true`, `live_mode_enabled: false`, and
+  store activation `in_review`.
 - **License-gate debugging now has a stable global helper path.**
   Unshifty docs reference `/Users/gaston/Projects/_tools/bin/app-license-state`
   for defaults-based trial/license resets instead of relying on handoff-only
@@ -171,6 +171,17 @@ activation `in_review`.
   `Activation limit` is `5`, and the product is still marked `Published`.
 - Authenticated LemonSqueezy product data confirmed `test_mode: true`,
   `live_mode_enabled: false`, and store `activation_status: in_review`.
+- On 2026-05-18, the visible LemonSqueezy dashboard still showed `Test mode`
+  and the setup banner "Your application has been received and will be reviewed
+  as soon as possible".
+- On 2026-05-18, the public checkout URL
+  `https://unshifty.lemonsqueezy.com/checkout/buy/e4294980-74f7-45a4-aad8-8299ecbdeffb`
+  loaded `unshifty - Checkout`, but its embedded payload still reported
+  `store_id: 375001`, `product_id: 1053707`, `test_mode: true`,
+  `live_mode_enabled: false`, and `activation_status: in_review`.
+- Shell reuse of the saved LemonSqueezy session now redirects through
+  `auth.lemonsqueezy.com/login`, so the public checkout payload is the current
+  machine-readable evidence for live-mode state.
 - `curl -sS https://unshifty.com` and `view-source:https://unshifty.com` still
   show Hostinger's `Checking your browser before accessing` HTML from
   `/hcdn-cgi/jschallenge`, so shell HTML checks are still not a trustworthy way
@@ -202,9 +213,9 @@ activation `in_review`.
 - **hello@unshifty.com not routed.** hPanel → Emails → Forwarders → add
   `hello@unshifty.com` → personal inbox.
 - **LemonSqueezy store is still not live.** Product `1053707` is configured to
-  generate keys, but the authenticated dashboard still shows `Test mode`,
-  `live_mode_enabled: false`, and store activation `in_review`, so the checkout
-  flow is not yet launch-safe.
+  generate keys, but both the dashboard and public checkout payload still show
+  test-mode / `live_mode_enabled: false` / activation `in_review`, so the
+  checkout flow is not yet launch-safe.
 - **Announcements unpublished.** X thread and Reddit post drafted, not live.
 
 ## 1Password / SSH agent note

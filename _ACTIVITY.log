@@ -127,3 +127,4 @@
 2026-05-18T14:10 | codex | unshifty-app | recovered the real Loops form endpoint from the authenticated Loops account, promoted unshifty-site commit 31fdb53 to main, and verified real form-origin submissions create Loops contacts
 2026-05-18T14:31 | codex | unshifty-app | landed LemonSqueezy activation-limit handling plus form-encoded activation requests in LicenseManager and added green license-manager regression tests
 2026-05-18T14:51 | codex | unshifty-app | verified live LemonSqueezy product 1053707 already generates license keys, then rewrote handoff to focus on store-level test-mode activation/in_review as the remaining launch blocker
+2026-05-18T20:08 | codex | unshifty-app | re-checked LemonSqueezy launch gate: dashboard still shows Test mode/application in review, and public checkout payload still reports test_mode=true, live_mode_enabled=false, activation_status=in_review
