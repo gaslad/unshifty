@@ -137,36 +137,92 @@ final class ScriptLibrary: ObservableObject {
 
     func loadDemoScript() {
         saveCurrentScript()
-        let demo = PromptScript(title: "Welcome to Unshifty", markdown: Self.demoMarkdown)
+        let demo = PromptScript(title: "Unshifty Tutorial Transcript", markdown: Self.demoMarkdown)
         scripts.insert(demo, at: 0)
         selectScript(demo.id, shouldSaveCurrent: false)
         persistScripts()
     }
 
     static let demoMarkdown = """
-    # Welcome to Unshifty
+    ---
 
-    Your teleprompter is ready.
+    Welcome to Unshifty.
 
-    **Pace yourself.** The scroll speed adjusts to your rhythm — slower when you pause, faster when you're in flow.
+    Double-click this text to edit it.
 
-    ## Getting Started
+    Once you are editing, look for the button called **Clean-up the script**.
 
-    Press **Space** to start scrolling. Double-click anywhere to edit this script inline.
+    The block below is messy on purpose.
 
-    - **Bold** your key beats so they pop on camera.
-    - _Italicize_ delivery cues and stage directions.
-    - Use headings to break your script into segments.
+    It has timestamps, labels, notes, symbols, and a few long tangled lines.
 
-    ## Tips for Great Reads
-
-    > Breathe at every heading. Your audience won't notice the pause — but they'll notice if you don't take one.
-
-    Right-click the anchor for colors, fonts, alignment, and countdown. Everything you need is one gesture away.
+    Press Clean-up the script, then watch it turn into a script you can actually read.
 
     ---
 
-    _Replace this demo with your own script whenever you're ready. ⌘N creates a blank one, or ⌘O opens a Markdown file._
+    ## Cleanup Demo
+
+    Video: https://example.com/unshifty/tutorial-transcript
+    Source: auto transcript + notes pasted from somewhere else
+    Status: ROUGH / NOT READY / clean this before reading
+
+    [CAMERA: keep rolling, this is only a demo]
+
+    >>> TAKE 02 / messy paste begins <<<
+
+    0:00 VO: Welcome to Unshifty.
+
+    0:04 VO: This is what rough text usually looks like before it belongs in a teleprompter.
+
+    0:09 VO: It has timestamps, speaker labels, markdown, production notes, and weird little symbols from whatever app it came from.
+
+    0:17 VO: The point is simple: you do not have to clean all of this by hand.
+
+    [NOTE: the next line should be clean after the button is pressed]
+
+    0:24 VO: Press **Clean-up the script** now, and Unshifty will strip the clutter while keeping the words that matter.
+
+    0:36 VO: After it runs, this messy block should feel quieter, more spacious, and much easier to read on camera.
+
+    <<< end messy paste >>>
+
+    ---
+
+    ## Continue The Tour
+
+    Once the script is clean, press Space to start or pause the scroll.
+
+    If the words move too quickly, slow the speed down before you try to keep up.
+
+    Use a two-finger scroll on the script to scrub backward or forward, just like a document.
+
+    Drag the left edge when you want to jump from the beginning to the end in one move.
+
+    Right-click the Anchor to change text size, alignment, countdown, fade, and colors.
+
+    Use the Themes button when you want the whole prompter to change mood fast.
+
+    Use the Opacity button when you need to see more or less of the screen behind the words.
+
+    Breathe at every larger beat.
+
+    [pause:2]
+
+    The audience will not notice the pause, but they will notice if you never take one.
+
+    ---
+
+    ## Script Library
+
+    Open the Scripts window when you want to keep more than one piece ready.
+
+    Create a new script with Command-N, import Markdown with Command-O, and save with Command-S.
+
+    Double-click a script in the sidebar, or use Use in Teleprompter, when you want it loaded into the Anchor.
+
+    Replace this tutorial with your own messy notes, transcript, or draft when you are ready.
+
+    Clean it, read it, adjust it, and make the prompter disappear into the work.
     """
 
     func saveCurrentScript() {

@@ -151,4 +151,42 @@ final class ScriptLibraryTests: XCTestCase {
         XCTAssertEqual(reloaded.script, "# Persistent\n\nRound trip")
         XCTAssertEqual(reloaded.scripts.first?.id, scriptID)
     }
+
+    func testDemoScriptOnboardsThroughEditorCleanupAndPlayback() {
+        let library = ScriptLibrary(scriptsURL: scriptsURL)
+
+        library.loadDemoScript()
+
+        XCTAssertEqual(library.scriptTitle, "Unshifty Tutorial Transcript")
+        XCTAssertTrue(library.script.hasPrefix("---\n\nWelcome to Unshifty."))
+        XCTAssertTrue(library.script.contains("Double-click this text to edit it."))
+        XCTAssertFalse(library.script.contains("# Unshifty Tutorial Transcript"))
+        XCTAssertFalse(library.script.contains("Start here."))
+        XCTAssertFalse(library.script.contains("Command-E"))
+        XCTAssertTrue(library.script.contains("Press Clean-up the script"))
+        XCTAssertTrue(library.script.contains("**Clean-up the script**"))
+        XCTAssertTrue(library.script.contains("0:00 VO:"))
+        XCTAssertTrue(library.script.contains(">>> TAKE 02"))
+
+        let opening = library.script.components(separatedBy: "## Cleanup Demo").first ?? ""
+        XCTAssertTrue(opening.contains("Welcome to Unshifty."))
+        XCTAssertTrue(opening.contains("Double-click this text to edit it."))
+        XCTAssertFalse(opening.contains("0:00"))
+        XCTAssertFalse(opening.contains("VO:"))
+        XCTAssertFalse(opening.contains("[CAMERA:"))
+
+        let cleaned = TeleprompterScriptFormatter.cleanForReading(library.script)
+
+        XCTAssertTrue(cleaned.contains("Double-click this text to edit it."))
+        XCTAssertTrue(cleaned.contains("Press Clean-up the script, then watch it turn into a script you can actually read."))
+        XCTAssertTrue(cleaned.contains("This is what rough text usually looks like before it belongs in a teleprompter."))
+        XCTAssertTrue(cleaned.contains("Press Clean-up the script now, and Unshifty will strip the clutter while keeping the words that matter."))
+        XCTAssertTrue(cleaned.contains("Once the script is clean, press Space to start or pause the scroll."))
+        XCTAssertTrue(cleaned.contains("Create a new script with Command-N, import Markdown with Command-O, and save with Command-S."))
+        XCTAssertFalse(cleaned.contains("0:00"))
+        XCTAssertFalse(cleaned.contains("VO:"))
+        XCTAssertFalse(cleaned.contains("[CAMERA:"))
+        XCTAssertFalse(cleaned.contains("Video:"))
+        XCTAssertFalse(cleaned.contains("**"))
+    }
 }

@@ -87,10 +87,11 @@ struct WindowConfigurator: NSViewRepresentable {
             .managed
         ]
 
+        let previousOverlayMode = coordinator.lastOverlayMode
         guard coordinator.lastOverlayMode != false else { return }
         coordinator.lastOverlayMode = false
 
-        if window.styleMask.contains(.fullScreen) {
+        if previousOverlayMode == true, window.styleMask.contains(.fullScreen) {
             coordinator.observeOnce(
                 name: NSWindow.didExitFullScreenNotification,
                 on: window
@@ -99,6 +100,10 @@ struct WindowConfigurator: NSViewRepresentable {
                 coordinator.restoreFromFloat(window)
             }
             window.toggleFullScreen(nil)
+            return
+        }
+
+        if coordinator.enterInitialFullScreenIfNeeded(window) {
             return
         }
 
@@ -127,6 +132,7 @@ struct WindowConfigurator: NSViewRepresentable {
     final class Coordinator {
         var lastOverlayMode: Bool?
         var didApplyChrome = false
+        var didRequestInitialFullScreen = false
         var preFloatFrame: CGRect?
         private var observers: [NSObjectProtocol] = []
 
@@ -146,6 +152,23 @@ struct WindowConfigurator: NSViewRepresentable {
             } else if WindowConfigurator.windowFillsScreen(window) {
                 WindowConfigurator.centerStandardWindow(window)
             }
+        }
+
+        func enterInitialFullScreenIfNeeded(_ window: NSWindow) -> Bool {
+            guard !didRequestInitialFullScreen else { return false }
+            didRequestInitialFullScreen = true
+
+            guard !window.styleMask.contains(.fullScreen) else { return true }
+            if let screen = window.screen ?? NSScreen.main {
+                window.setFrame(screen.frame, display: true, animate: false)
+            }
+
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak window] in
+                guard let window, !window.styleMask.contains(.fullScreen) else { return }
+                window.makeKeyAndOrderFront(nil)
+                window.toggleFullScreen(nil)
+            }
+            return true
         }
 
         func observeOnce(name: Notification.Name, on object: NSWindow, action: @escaping () -> Void) {
