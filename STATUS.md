@@ -1,10 +1,10 @@
 # Status — Unshifty
 
 **Last updated:** 2026-05-18
-**Last session:** proved the live Loops capture is broken, then built a
-static-safe follow-up patch in `/Users/gaston/Projects/unshifty-site` that
-replaces the exposed API-key flow with a Loops form-endpoint flow compatible
-with the repo's static Hostinger deploy.
+**Last session:** recovered the real Loops form endpoint from the live Loops
+account, wired it into `/Users/gaston/Projects/unshifty-site`, promoted the
+static-safe patch to `main`, and verified real form-origin submissions reach
+Loops contacts.
 
 ## Current state
 - `main` is clean locally at `7820f02` (`v0.1.2`) and is ahead of `origin/main`
@@ -31,17 +31,16 @@ with the repo's static Hostinger deploy.
 - **New repo-local delivery and licensing docs exist.**
   `docs/LICENSE_GATE.md` and `docs/DOWNLOAD_DELIVERY.md` centralize the key
   paths, defaults keys, URLs, and helper references.
-- **Live Loops capture is still broken, but the fix path is now correctly scoped.**
-  The shipped site still uses the broken browser-side API-key flow today, but
-  the follow-up repo work proved that `unshifty-site` is a static export and
-  cannot ship Next API routes or server actions in production.
-- **A static-safe Loops patch now exists in the site repo.**
-  In `/Users/gaston/Projects/unshifty-site` branch
-  `codex/loops-server-capture` at commit `31fdb53` (`Use Loops form endpoint
-  for static signup gate`), `DownloadGate.tsx` now expects
-  `NEXT_PUBLIC_LOOPS_FORM_ENDPOINT`, posts URL-encoded form data to that public
-  form endpoint, removes the exposed API-key dependency, and only shows
-  success when Loops returns `success: true`.
+- **Live Loops capture is now fixed on the deployed site.**
+  `/Users/gaston/Projects/unshifty-site` commit `31fdb53` (`Use Loops form
+  endpoint for static signup gate`) is now on `main` and pushed to GitHub.
+  `DownloadGate.tsx` uses the Loops public form endpoint pattern compatible
+  with the repo's static Hostinger export instead of the broken browser-side
+  API-key flow.
+- **The live site no longer depends on a public Loops API key.**
+  The local build and generated static bundle now resolve
+  `NEXT_PUBLIC_LOOPS_FORM_ENDPOINT`; the old `NEXT_PUBLIC_LOOPS_API_KEY` path
+  is no longer present in exported output.
 - **A true non-Hostinger DMG origin now exists.**
   `https://raw.githubusercontent.com/gaslad/unshifty-downloads/main/Unshifty.dmg`
   serves the binary directly and returns `HTTP/2 200` from shell.
@@ -124,21 +123,23 @@ with the repo's static Hostinger deploy.
 - A real Brave session on `https://unshifty.com` loaded the live site after the
   browser check and exposed the footer `Download` link target as
   `raw.githubusercontent.com/gaslad/unshifty-downloads/main/Unshifty.dmg`.
-- The live-site Loops audit proved the current browser-side
-  `NEXT_PUBLIC_LOOPS_API_KEY` flow is broken: the public bearer token is valid,
-  but Loops rejects the cross-origin preflight, so the gate appears to succeed
-  while dropping the contact.
 - In `/Users/gaston/Projects/unshifty-site`, the first attempted "server-side"
   fix exposed a deployment constraint: `next.config.ts` sets
   `output: "export"` and `.hostinger.json` deploys `out/` to Hostinger, so
   production has no server runtime for `/api/*` routes.
-- The corrected static-safe patch on `codex/loops-server-capture` builds
-  cleanly with `npm run build`, keeps the site fully static, and the built
-  client no longer contains the Loops API key or the old `/api/trial-signup`
-  route.
-- The remaining blocker is configuration, not source shape: the real
-  account-specific Loops form endpoint URL is not present in the repo, so the
-  static-safe patch was not deployed or real-submission verified yet.
+- The corrected static-safe patch now builds cleanly with `npm run build`,
+  keeps the site fully static, and the built client no longer contains the old
+  public Loops API key flow.
+- The real Loops form endpoint was recovered from the authenticated Loops
+  account as
+  `https://app.loops.so/api/newsletter-form/cmp4zl1bg03930j1ftixk6xol`.
+- A direct production-origin Loops submission using
+  `Origin: https://unshifty.com` returned `{"success":true}` for
+  `codex-live-site-probe-20260518@example.com`.
+- Authenticated Loops audience verification confirmed both
+  `codex-loops-probe-20260518@example.com` and
+  `codex-live-site-probe-20260518@example.com` exist as subscribed contacts
+  with source `Form`.
 - `curl -sS https://unshifty.com` and `view-source:https://unshifty.com` still
   show Hostinger's `Checking your browser before accessing` HTML from
   `/hcdn-cgi/jschallenge`, so shell HTML checks are still not a trustworthy way
@@ -174,15 +175,6 @@ with the repo's static Hostinger deploy.
 - **Activation-limit handling still needs product code work.** The app repo now
   has better docs and reusable helpers, but the HTTP 422 activation-limit
   handling change itself has not been landed on this branch.
-- **The currently deployed Loops submission path is broken.** The live site
-  still sends a browser-side authorized POST directly to Loops, and that
-  preflight fails before contact creation.
-- **The Loops API key is exposed client-side on the live site.** Because the
-  deployed site still uses `NEXT_PUBLIC_LOOPS_API_KEY`, the bearer token is in
-  public JS until the static-safe patch is promoted.
-- **The static-safe patch is not deployed yet.** It needs the real
-  `NEXT_PUBLIC_LOOPS_FORM_ENDPOINT` value from Loops Forms settings, plus a
-  build/deploy pass from `/Users/gaston/Projects/unshifty-site`.
 - **Announcements unpublished.** X thread and Reddit post drafted, not live.
 
 ## 1Password / SSH agent note
