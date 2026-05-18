@@ -1,29 +1,33 @@
 # Next — Unshifty
 
-**What is our current Loops.so situation, and are we actually collecting emails from the live site?**
+**Get the real Loops form endpoint, wire it into `unshifty-site`, deploy the static-safe patch, and verify one real signup reaches Loops.**
 
 **Intelligence:** Medium
 **Effort:** Medium
-**Best-fit agent:** Codex or Claude Code — browser + site-flow + integration-audit pass.
+**Best-fit agent:** Codex or Claude Code — focused site-config + deploy verification pass.
 
 ## Goal
 
-Confirm whether the live `unshifty.com` site is still wired to Loops.so as
-expected, what exact signup path a visitor currently hits, and whether email
-submissions are likely being captured or are blocked/misconfigured.
+Promote the static-safe Loops patch in `/Users/gaston/Projects/unshifty-site`
+by replacing the live API-key flow with a Loops form endpoint that works with
+the repo's static Hostinger export, then confirm one real submission succeeds.
 
 ## What to do next
 
-1. Inspect the live site flow around the email-gated download/signup path.
-2. Identify where Loops.so is integrated in the site code or live page.
-3. Verify whether the current form action/embed/API path looks live and
-   whether a real submission would plausibly reach Loops.
-4. Record the answer plainly in `STATUS.md`: collecting, not collecting, or
-   still unverified.
+1. In Loops, open Forms → Settings and copy the real account form endpoint URL.
+2. In `/Users/gaston/Projects/unshifty-site`, set
+   `NEXT_PUBLIC_LOOPS_FORM_ENDPOINT` for the build environment and verify the
+   local bundle resolves it instead of the old API-key path.
+3. Promote branch `codex/loops-server-capture` commit `31fdb53` onto `main`,
+   build, and deploy.
+4. Run one real signup through the deployed site and confirm in Loops that the
+   contact was created or updated; then record the result plainly in
+   `STATUS.md`.
 
 ## Important context
 
-- The DMG target routing and helper-tooling cleanup are no longer the next
-  question.
-- Reuse the new `_tools` helpers when useful, but keep the next session scoped
-  to Loops/email capture rather than widening back into download/SSH work.
+- The attempted server-route fix was intentionally not shipped because
+  `unshifty-site` is a static export (`next.config.ts` → `output: "export"`,
+  `.hostinger.json` → deploy `out/`), so production cannot serve `/api/*`.
+- The local static-safe patch already removes the client API key and only needs
+  the real Loops form endpoint plus deployment/verification.
