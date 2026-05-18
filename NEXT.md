@@ -31,6 +31,6 @@ landed, record the external approval blocker without changing app code.
   is enabled, activation limit is `5`, and storefront visibility is on.
 - The remaining LemonSqueezy issue is store-level activation, not app-side
   license code or product-level key issuance.
-- On 2026-05-18, the public checkout loaded but still embedded
-  `test_mode: true`, `live_mode_enabled: false`, and
+- Re-check at 2026-05-18 20:14 AEST still showed `test_mode: true`,
+  `live_mode_enabled: false`, `kyc_status: verified`, and
   `activation_status: in_review`.

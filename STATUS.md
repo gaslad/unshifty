@@ -1,9 +1,10 @@
 # Status — Unshifty
 
 **Last updated:** 2026-05-18
-**Last session:** re-checked the LemonSqueezy launch gate and confirmed the
-public checkout payload itself still reports `test_mode: true`,
-`live_mode_enabled: false`, and store activation `in_review`.
+**Last session:** re-checked the LemonSqueezy launch gate at 2026-05-18 20:14
+AEST and confirmed the public checkout payload still reports
+`test_mode: true`, `live_mode_enabled: false`, and store activation
+`in_review`.
 
 ## Current state
 - `main` is clean locally at `7820f02` (`v0.1.2`) and is ahead of `origin/main`
@@ -179,6 +180,10 @@ public checkout payload itself still reports `test_mode: true`,
   loaded `unshifty - Checkout`, but its embedded payload still reported
   `store_id: 375001`, `product_id: 1053707`, `test_mode: true`,
   `live_mode_enabled: false`, and `activation_status: in_review`.
+- Re-check at 2026-05-18 20:14 AEST returned the same public checkout state:
+  `store_id: 375001`, `product_id: 1053707`, `test_mode: true`,
+  `live_mode_enabled: false`, `kyc_status: verified`, and
+  `activation_status: in_review`.
 - Shell reuse of the saved LemonSqueezy session now redirects through
   `auth.lemonsqueezy.com/login`, so the public checkout payload is the current
   machine-readable evidence for live-mode state.
