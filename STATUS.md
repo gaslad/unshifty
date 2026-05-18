@@ -1,10 +1,10 @@
 # Status — Unshifty
 
 **Last updated:** 2026-05-18
-**Last session:** landed LemonSqueezy activation-limit handling in the native
-app, aligned the activate request with the documented form-encoded API
-contract, and added deterministic license-manager tests for success, invalid
-key, and activation-limit responses.
+**Last session:** verified the live LemonSqueezy product settings and confirmed
+that product-level license-key generation is already enabled, but the store is
+still not launch-safe because LemonSqueezy remains in `Test mode` with store
+activation `in_review`.
 
 ## Current state
 - `main` is clean locally at `7820f02` (`v0.1.2`) and is ahead of `origin/main`
@@ -18,6 +18,15 @@ key, and activation-limit responses.
   form-encoded activation request, maps LemonSqueezy activation-limit responses
   to a specific user-facing message, and keeps unknown server failures on the
   generic connectivity path.
+- **The LemonSqueezy product itself is configured to issue keys.**
+  In the live dashboard at `app.lemonsqueezy.com/products/1053707`, the
+  `Generate license keys` toggle is enabled, `Activation limit` is set to `5`,
+  `Display product on storefront?` is enabled, and the product remains
+  `Published`.
+- **The real launch blocker is store activation, not the product toggle.**
+  The authenticated LemonSqueezy product payload still reports
+  `live_mode_enabled: false`, the dashboard shows `Test mode`, and the store
+  activation status remains `in_review`.
 - **License-gate debugging now has a stable global helper path.**
   Unshifty docs reference `/Users/gaston/Projects/_tools/bin/app-license-state`
   for defaults-based trial/license resets instead of relying on handoff-only
@@ -141,6 +150,9 @@ key, and activation-limit responses.
   activate call instead of sending JSON.
 - New `LicenseManagerTests` cover successful activation, invalid-key mapping,
   and the HTTP 422 activation-limit response path.
+- The app docs and LemonSqueezy still agree on the sold product identifiers:
+  store `375001`, product `1053707`, and checkout URL
+  `https://unshifty.lemonsqueezy.com/checkout/buy/e4294980-74f7-45a4-aad8-8299ecbdeffb`.
 - The real Loops form endpoint was recovered from the authenticated Loops
   account as
   `https://app.loops.so/api/newsletter-form/cmp4zl1bg03930j1ftixk6xol`.
@@ -154,6 +166,11 @@ key, and activation-limit responses.
 - `swift test --filter LicenseManagerTests` passed with 3/3 tests green.
 - `swift test` passed with 120/120 tests green after the license-manager
   change.
+- In the live LemonSqueezy product drawer at
+  `app.lemonsqueezy.com/products/1053707`, `Generate license keys` is on,
+  `Activation limit` is `5`, and the product is still marked `Published`.
+- Authenticated LemonSqueezy product data confirmed `test_mode: true`,
+  `live_mode_enabled: false`, and store `activation_status: in_review`.
 - `curl -sS https://unshifty.com` and `view-source:https://unshifty.com` still
   show Hostinger's `Checking your browser before accessing` HTML from
   `/hcdn-cgi/jschallenge`, so shell HTML checks are still not a trustworthy way
@@ -184,8 +201,10 @@ key, and activation-limit responses.
   fall back to `auth.hostinger.com/login`.
 - **hello@unshifty.com not routed.** hPanel → Emails → Forwarders → add
   `hello@unshifty.com` → personal inbox.
-- **LemonSqueezy license keys not enabled.** Products → Unshifty → Settings →
-  `Generate license keys` ON before any buyer can receive a key.
+- **LemonSqueezy store is still not live.** Product `1053707` is configured to
+  generate keys, but the authenticated dashboard still shows `Test mode`,
+  `live_mode_enabled: false`, and store activation `in_review`, so the checkout
+  flow is not yet launch-safe.
 - **Announcements unpublished.** X thread and Reddit post drafted, not live.
 
 ## 1Password / SSH agent note

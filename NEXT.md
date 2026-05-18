@@ -1,31 +1,31 @@
 # Next — Unshifty
 
-**Verify LemonSqueezy is launch-safe by enabling license-key generation in the live product settings and confirming the checkout flow can actually deliver a key.**
+**Finish the LemonSqueezy launch path by getting the Unshifty store out of test mode and confirming the live checkout can actually sell a key-generating license.**
 
 **Intelligence:** Medium
 **Effort:** Medium
-**Best-fit agent:** Codex or Claude Code — focused browser-assisted product-settings verification pass.
+**Best-fit agent:** Codex or Claude Code — focused browser-assisted launch-readiness verification pass.
 
 ## Goal
 
-Remove the remaining launch blocker where a paid customer could complete
-checkout but never receive a usable license key because the LemonSqueezy
-product setting is off or unverified.
+Clear the remaining LemonSqueezy operational blocker so the live marketing site
+is pointing at a checkout flow that can complete a real paid purchase and issue
+a usable license key.
 
 ## What to do next
 
-1. Open the live Unshifty LemonSqueezy product settings and confirm
-   `Generate license keys` is enabled for the sold product.
-2. If it is off, enable it and record the exact setting path and result in
-   `STATUS.md`.
-3. Verify the surrounding checkout/license flow is consistent with the app
-   assumptions in `docs/LICENSE_GATE.md`.
-4. Rewrite `STATUS.md` with the exact remaining licensing blockers after that
-   live settings check.
+1. In the authenticated LemonSqueezy dashboard, resolve the store activation
+   state that still shows `Test mode` / `activation_status: in_review`.
+2. Confirm `live_mode_enabled` becomes true for store `375001`.
+3. Re-check the live checkout URL
+   `https://unshifty.lemonsqueezy.com/checkout/buy/e4294980-74f7-45a4-aad8-8299ecbdeffb`
+   once the store is live and verify the flow is no longer test-only.
+4. Rewrite `STATUS.md` with the exact remaining launch blockers after that
+   live-mode check.
 
 ## Important context
 
-- The app-side activation-limit handling task is complete on
-  `codex/license-state-tooling`, with `swift test` green.
-- The marketing-site Loops gate is already fixed and deployed; the remaining
-  licensing risk is operational, not the signup form path.
+- Product `1053707` is already configured correctly: `Generate license keys`
+  is enabled, activation limit is `5`, and storefront visibility is on.
+- The remaining LemonSqueezy issue is store-level activation, not app-side
+  license code or product-level key issuance.
