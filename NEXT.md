@@ -1,23 +1,23 @@
 # Next — Unshifty
 
-**Review the checkpointed context-menu branch and decide whether to merge it or leave it parked.**
+**No implementation task is queued.**
 
-**Intelligence:** Medium
+**Intelligence:** Low
 **Effort:** Low
 **Best-fit agent:** Any
 
 ## Why
-Before the Settings-tabs task started, the worktree contained 16 dirty paths from
-the prior context-menu/control-fix work. Those changes were checkpointed safely
-to `codex/dirty-checkpoint-2026-05-19-1210` before starting from clean `main`.
-Current `main` and the installed app include the expanded Settings tabs and
-settings controls but not that checkpointed context-menu work.
+The checkpointed context-menu/control-fix work from
+`codex/dirty-checkpoint-2026-05-19-1210` has been reviewed, integrated onto
+current `main` through `codex/context-menu-checkpoint-integration`, validated,
+built, and lightly menu-QA'd in the installed app. The checkpoint branch can be
+treated as historical backup; its useful code/test changes are now on `main`,
+and its stale handoff edits were not merged.
 
 ## How to start
 - Read `AGENTS.md`, `STATUS.md`, and this file, then run `git status --short`.
-- Inspect `codex/dirty-checkpoint-2026-05-19-1210` with `git diff main...codex/dirty-checkpoint-2026-05-19-1210 --stat` and targeted diffs only.
-- Decide whether the checkpoint branch should be merged into `main`, kept parked for human QA, or replaced by a narrower follow-up task.
+- Wait for a fresh brief or human QA findings before starting another
+  implementation task.
 
 ## Done when
-- The checkpoint branch has an explicit disposition: merged and validated, or intentionally left parked with the reason recorded in `STATUS.md`.
-- If merged, `swift test`, `git diff --check`, `./scripts/build-app.sh --local`, installed-app identity check, and relevant visual/menu QA are recorded.
+- A fresh task is selected, or human QA findings are recorded in `STATUS.md`.
