@@ -178,6 +178,48 @@ final class PlaybackEngineTests: XCTestCase {
         XCTAssertEqual(engine.currentOffset(at: t1.addingTimeInterval(0.25)), 35, accuracy: 0.5)
     }
 
+    func testProgressFractionMapsToReadableRange() {
+        let engine = PlaybackEngine()
+        engine.configureResetOffset(20, maximumOffset: 120)
+
+        XCTAssertEqual(engine.offset(forProgress: 0), 20, accuracy: 0.001)
+        XCTAssertEqual(engine.offset(forProgress: 0.5), 70, accuracy: 0.001)
+        XCTAssertEqual(engine.offset(forProgress: 1), 120, accuracy: 0.001)
+
+        engine.setProgress(0.25)
+        XCTAssertEqual(engine.currentOffset(at: Date()), 45, accuracy: 0.001)
+    }
+
+    func testCheckpointStoresAndJumpsWithinReadableRange() {
+        let engine = PlaybackEngine()
+        engine.configureResetOffset(10, maximumOffset: 80)
+
+        engine.setCheckpoint(120)
+        XCTAssertEqual(engine.checkpointOffset ?? -1, 80, accuracy: 0.001)
+
+        engine.setOffset(20)
+        engine.jumpToCheckpoint()
+
+        XCTAssertEqual(engine.currentOffset(at: Date()), 80, accuracy: 0.001)
+    }
+
+    func testLoopRangeWrapsPlaybackBeforeEndDetection() {
+        let engine = PlaybackEngine()
+        engine.countdownEnabled = false
+        engine.speed = 20
+        engine.configureResetOffset(0, maximumOffset: 200)
+        engine.setLoopStart(40)
+        engine.setLoopEnd(80)
+
+        let t0 = Date()
+        engine.setOffset(70, at: t0)
+        engine.togglePlayback(at: t0)
+
+        XCTAssertTrue(engine.hasLoopRange)
+        XCTAssertEqual(engine.currentOffset(at: t0.addingTimeInterval(1)), 50, accuracy: 0.5)
+        XCTAssertFalse(engine.hasReachedEnd(at: t0.addingTimeInterval(20)))
+    }
+
     // MARK: - Offset math
 
     func testCurrentOffsetWhilePlaying() {

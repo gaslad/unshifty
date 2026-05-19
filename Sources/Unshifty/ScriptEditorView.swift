@@ -10,16 +10,12 @@ struct ScriptEditorView: View {
     @State private var sortOption: SortOption = .recent
     @State private var pendingDeleteID: UUID?
     @State private var showDeleteConfirm = false
-    @FocusState private var focusedField: FocusField?
+    @State private var bodyFocusRequest = UUID()
 
     enum SortOption: String, CaseIterable, Identifiable {
         case recent = "Recent"
         case alphabetical = "A–Z"
         var id: String { rawValue }
-    }
-
-    private enum FocusField {
-        case body
     }
 
     var body: some View {
@@ -95,19 +91,42 @@ struct ScriptEditorView: View {
                         .tag(script.id)
                         .listRowInsets(EdgeInsets(top: 2, leading: 8, bottom: 2, trailing: 8))
                         .contextMenu {
-                            Button("Use in Teleprompter") {
-                                library.selectScript(script.id)
+                            if script.id != library.selectedScriptID {
+                                Button {
+                                    library.selectScript(script.id)
+                                } label: {
+                                    Label("Use in Teleprompter", systemImage: "play.circle")
+                                }
                             }
-                            Button("Duplicate") {
-                                library.duplicateScript(script.id)
+
+                            Button {
+                                editorPreviewID = script.id
+                                requestBodyFocus()
+                            } label: {
+                                Label("Edit script", systemImage: "pencil")
                             }
-                            Button("Export…") {
-                                exportScript(script.id)
-                            }
+
                             Divider()
-                            Button("Delete", role: .destructive) {
+
+                            Button {
+                                library.duplicateScript(script.id)
+                            } label: {
+                                Label("Duplicate script", systemImage: "doc.on.doc")
+                            }
+
+                            Button {
+                                exportScript(script.id)
+                            } label: {
+                                Label("Export Markdown…", systemImage: "square.and.arrow.up")
+                            }
+
+                            Divider()
+
+                            Button(role: .destructive) {
                                 pendingDeleteID = script.id
                                 showDeleteConfirm = true
+                            } label: {
+                                Label("Delete script", systemImage: "trash")
                             }
                         }
                         .onTapGesture(count: 2) {
@@ -239,6 +258,30 @@ struct ScriptEditorView: View {
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contextMenu {
+                Button {
+                    let beforeIDs = Set(library.scripts.map(\.id))
+                    library.createScript()
+                    if let newID = library.scripts.first(where: { !beforeIDs.contains($0.id) })?.id {
+                        editorPreviewID = newID
+                    }
+                } label: {
+                    Label("New script", systemImage: "plus")
+                }
+
+                Button {
+                    pasteScriptFromPasteboard()
+                } label: {
+                    Label("Paste script", systemImage: "doc.on.clipboard")
+                }
+                .disabled(pasteboardScriptText == nil)
+
+                Button {
+                    importMarkdown()
+                } label: {
+                    Label("Import script…", systemImage: "square.and.arrow.down")
+                }
+            }
         } else {
             VStack(alignment: .leading, spacing: 8) {
                 TextField("Script title", text: titleBinding)
@@ -269,23 +312,14 @@ struct ScriptEditorView: View {
                 .padding(.horizontal, 12)
                 .padding(.top, 6)
 
-                TextEditor(text: markdownBinding)
-                    .font(.system(.body, design: .monospaced))
-                    .focused($focusedField, equals: .body)
-                    .padding(.horizontal, 12)
-                    .contextMenu {
-                        Button {
-                            cleanCurrentScriptForTeleprompter()
-                        } label: {
-                            Label("Clean-up the script", systemImage: "wand.and.sparkles")
-                        }
-
-                        Button {
-                            copyTeleprompterCleanupPrompt()
-                        } label: {
-                            Label("Copy AI Cleanup Prompt", systemImage: "doc.on.clipboard")
-                        }
-                    }
+                ScriptBodyTextEditor(
+                    text: markdownBinding,
+                    focusRequest: bodyFocusRequest,
+                    onCleanUp: cleanCurrentScriptForTeleprompter,
+                    onCopyCleanupPrompt: copyTeleprompterCleanupPrompt
+                )
+                .padding(.horizontal, 12)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
 
                 Divider()
 
@@ -340,7 +374,7 @@ struct ScriptEditorView: View {
 
     private func requestBodyFocus() {
         DispatchQueue.main.async {
-            focusedField = .body
+            bodyFocusRequest = UUID()
         }
     }
 
@@ -474,6 +508,21 @@ struct ScriptEditorView: View {
             if let newID = library.scripts.first(where: { !beforeIDs.contains($0.id) })?.id {
                 editorPreviewID = newID
             }
+        }
+    }
+
+    private var pasteboardScriptText: String? {
+        guard let raw = NSPasteboard.general.string(forType: .string) else { return nil }
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : raw
+    }
+
+    private func pasteScriptFromPasteboard() {
+        guard let text = pasteboardScriptText else { return }
+        let beforeIDs = Set(library.scripts.map(\.id))
+        library.createScript(title: "Pasted Script", markdown: text)
+        if let newID = library.scripts.first(where: { !beforeIDs.contains($0.id) })?.id {
+            editorPreviewID = newID
         }
     }
 

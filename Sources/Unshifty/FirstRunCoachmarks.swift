@@ -15,7 +15,7 @@ struct FirstRunCoachmarks: View {
     private static let essentialHints = [
         HintItem(symbol: "play.fill", title: "Space = play / pause", body: "Tap Space to start and stop the scroll."),
         HintItem(symbol: "hand.draw", title: "Double-click the script", body: "Edit inline right where you tap."),
-        HintItem(symbol: "cursorarrow.click.2", title: "Right-click anywhere", body: "Colors, fonts, speed, fade, countdown — everything else."),
+        HintItem(symbol: "cursorarrow.click.2", title: "Right-click in context", body: "The script, timeline, and empty canvas each show different quick actions."),
     ]
 
     private static let extraHints = [

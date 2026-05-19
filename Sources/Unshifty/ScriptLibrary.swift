@@ -33,10 +33,8 @@ final class ScriptLibrary: ObservableObject {
     }
 
     func createScript() {
-        saveCurrentScript()
-
-        let next = PromptScript(
-            title: nextUntitledScriptName(),
+        createScript(
+            title: nextScriptName(base: "Untitled Script"),
             markdown: """
             # New Script
 
@@ -46,6 +44,15 @@ final class ScriptLibrary: ObservableObject {
             - **Bold** important beats.
             - _Italicize_ delivery notes.
             """
+        )
+    }
+
+    func createScript(title: String, markdown: String) {
+        saveCurrentScript()
+
+        let next = PromptScript(
+            title: uniqueTitle(for: title),
+            markdown: markdown
         )
 
         scripts.insert(next, at: 0)
@@ -198,7 +205,7 @@ final class ScriptLibrary: ObservableObject {
 
     Drag the left edge when you want to jump from the beginning to the end in one move.
 
-    Right-click the Anchor to change text size, alignment, countdown, fade, and colors.
+    Right-click the Anchor, timeline, or empty canvas for the quick actions that fit that exact spot.
 
     Use the Themes button when you want the whole prompter to change mood fast.
 
@@ -310,8 +317,7 @@ final class ScriptLibrary: ObservableObject {
         }
     }
 
-    private func nextUntitledScriptName() -> String {
-        let base = "Untitled Script"
+    private func nextScriptName(base: String) -> String {
         let existingTitles = Set(scripts.map(\.title))
 
         guard existingTitles.contains(base) else {
@@ -324,6 +330,11 @@ final class ScriptLibrary: ObservableObject {
         }
 
         return "\(base) \(index)"
+    }
+
+    private func uniqueTitle(for proposedTitle: String) -> String {
+        let trimmed = proposedTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        return nextScriptName(base: trimmed.isEmpty ? "Untitled Script" : trimmed)
     }
 
     private static func defaultScriptsURL() -> URL {

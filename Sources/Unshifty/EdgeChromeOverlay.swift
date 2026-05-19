@@ -21,12 +21,15 @@ struct EdgeChromeOverlay: View {
     @State private var liveReadoutDeadline: Date?
     @State private var showSpeedSlider = false
     @State private var showFontSlider = false
+    @State private var showOpacitySlider = false
+    @State private var showFontSizeInput = false
 
     private let edgeThickness: CGFloat = 24
     private let orbitalDiameter: CGFloat = 48
     /// HIG floors hit-targets at 44; the design handoff suggested 40 for demoted
     /// utilities, but 44 is the accessibility-correct minimum.
     private let demotedOrbitalDiameter: CGFloat = 44
+    private let ringMenuGap: CGFloat = 12
 
     var body: some View {
         ZStack {
@@ -135,7 +138,14 @@ struct EdgeChromeOverlay: View {
             cycleTheme()
             chrome.register()
         }
-        .help("Cycle theme — \(theme.displayName)")
+        .overlay {
+            RightClickActionView {
+                AppWindowActions.openSettings()
+                chrome.register()
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .help("Cycle theme — \(theme.displayName). Right-click to open Settings.")
         .accessibilityLabel("Cycle theme. Current: \(theme.displayName)")
     }
 
@@ -150,6 +160,30 @@ struct EdgeChromeOverlay: View {
         ) {
             cycleBackgroundOpacity()
             chrome.register()
+        }
+        .overlay {
+            RightClickPopoverView(
+                isPresented: $showOpacitySlider,
+                horizontalGap: ringMenuGap,
+                preferredSize: CGSize(width: 214, height: 136)
+            ) {
+                ThemedControlPopover {
+                    KeycapSliderPopover(
+                        value: Binding(
+                            get: { appearance.backgroundOpacity },
+                            set: { appearance.backgroundOpacity = max(0.2, min(1.0, $0)) }
+                        ),
+                        range: 0.2...1.0,
+                        step: 0.01,
+                        displayLabel: { "\(Int(($0 * 100).rounded()))%" },
+                        lowLabel: "more transparent",
+                        highLabel: "solid",
+                        onActivity: { chrome.register() }
+                    )
+                }
+                .environment(\.theme, theme)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .help("Cycle background opacity — \(opacityPercentLabel)")
         .accessibilityLabel("Cycle background opacity. Current: \(opacityPercentLabel)")
@@ -279,6 +313,28 @@ struct EdgeChromeOverlay: View {
                 onActivity: { chrome.register() }
             )
         }
+        .overlay {
+            RightClickPopoverView(
+                isPresented: $showFontSizeInput,
+                horizontalGap: ringMenuGap,
+                preferredSize: CGSize(width: 194, height: 124)
+            ) {
+                ThemedControlPopover {
+                    FontSizeInputPopover(
+                        fontSize: Binding(
+                            get: { appearance.fontSize },
+                            set: {
+                                appearance.fontSize = max(18, min(120, $0))
+                                liveReadoutDeadline = Date().addingTimeInterval(0.6)
+                                chrome.register()
+                            }
+                        )
+                    )
+                }
+                .environment(\.theme, theme)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
     }
 
     private func openFontSlider() {
@@ -382,5 +438,91 @@ struct EdgeChromeOverlay: View {
 
     private var readoutBottomPadding: CGFloat {
         max(46, 74 - min(anchorSize.width, anchorSize.height) * 0.05)
+    }
+}
+
+private struct ThemedControlPopover<Content: View>: View {
+    @Environment(\.theme) private var theme
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        content()
+            .tint(theme.primary)
+            .foregroundStyle(theme.textOnPaper)
+            .background(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(theme.paper)
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .stroke(theme.borderStrong, lineWidth: 1)
+            }
+    }
+}
+
+private struct FontSizeInputPopover: View {
+    @Binding var fontSize: Double
+    @State private var draft: String = ""
+    @FocusState private var isFocused: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Font size")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.secondary)
+
+            HStack(spacing: 8) {
+                TextField("42", text: $draft)
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 72)
+                    .monospacedDigit()
+                    .focused($isFocused)
+                    .onSubmit { commitDraft() }
+
+                Text("pt")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Stepper("Adjust font size", value: $fontSize, in: 18...120, step: 1)
+                .labelsHidden()
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .frame(width: 170, alignment: .leading)
+        .onAppear {
+            draft = "\(Int(fontSize.rounded()))"
+            DispatchQueue.main.async { isFocused = true }
+        }
+        .onChange(of: fontSize) { _, newValue in
+            let rounded = "\(Int(newValue.rounded()))"
+            if draft != rounded {
+                draft = rounded
+            }
+        }
+        .onChange(of: draft) {
+            applyDraftIfComplete()
+        }
+    }
+
+    private func commitDraft() {
+        let digits = draft.filter { $0.isNumber }
+        guard !digits.isEmpty, let value = Double(digits) else { return }
+        let clamped = max(18, min(120, value))
+        if abs(fontSize - clamped) > 0.001 {
+            fontSize = clamped
+        }
+        let normalized = "\(Int(clamped.rounded()))"
+        if draft != normalized {
+            draft = normalized
+        }
+    }
+
+    private func applyDraftIfComplete() {
+        let digits = draft.filter { $0.isNumber }
+        guard let value = Double(digits), (18...120).contains(value) else { return }
+        if abs(fontSize - value) > 0.001 {
+            fontSize = value
+        }
     }
 }

@@ -1,11 +1,10 @@
 import SwiftUI
 
 extension View {
-    /// Anchor-wide right-click contextual menu. Replaces the bottom-left settings
-    /// panel as the home for set-once tertiary controls — colors, font design,
-    /// weight, alignment, opacity, fade preset.
-    func anchorContextMenu() -> some View {
-        modifier(AnchorContextMenuModifier())
+    /// Reader-focused right-click menu. Primary actions track playback state;
+    /// slower appearance controls stay behind secondary groups.
+    func anchorContextMenu(anchorSize: CGSize) -> some View {
+        modifier(AnchorContextMenuModifier(anchorSize: anchorSize))
     }
 }
 
@@ -13,14 +12,114 @@ private struct AnchorContextMenuModifier: ViewModifier {
     @EnvironmentObject private var appearance: Appearance
     @EnvironmentObject private var playback: PlaybackEngine
     @EnvironmentObject private var anchor: AnchorSettings
+    @EnvironmentObject private var library: ScriptLibrary
+    @Environment(\.openWindow) private var openWindow
+    @State private var hoverLocation: CGPoint?
+
+    let anchorSize: CGSize
 
     func body(content: Content) -> some View {
-        content.contextMenu {
+        content
+            .onContinuousHover { phase in
+                if case .active(let location) = phase {
+                    hoverLocation = location
+                }
+            }
+            .contextMenu {
+                if library.selectedScriptID == nil {
+                    emptyReaderMenu
+                } else {
+                    readerMenu
+                }
+            }
+    }
+
+    @ViewBuilder
+    private var readerMenu: some View {
+        if playback.hasReachedEnd() {
+            Button {
+                playback.restartPlayback()
+            } label: {
+                Label("Restart from beginning", systemImage: "backward.end.fill")
+            }
+        } else if playback.isPlaying {
+            Button {
+                playback.togglePlayback()
+            } label: {
+                Label("Pause here", systemImage: "pause.fill")
+            }
+        } else {
+            Button {
+                playFromContextPoint()
+            } label: {
+                Label("Play from here", systemImage: "play.fill")
+            }
+        }
+
+        Button {
+            playback.resetScroll()
+        } label: {
+            Label("Restart", systemImage: "arrow.counterclockwise")
+        }
+
+        Button {
+            playback.setCheckpoint(contextTargetOffset)
+        } label: {
+            Label("Set checkpoint", systemImage: "bookmark")
+        }
+
+        if playback.hasCheckpoint {
+            Button {
+                playback.jumpToCheckpoint()
+            } label: {
+                Label("Jump to checkpoint", systemImage: "bookmark.fill")
+            }
+        }
+
+        speedMenu
+
+        Divider()
+
+        Menu {
             cameraMenu
             textMenu
             backgroundMenu
             fadeMenu
             countdownMenu
+        } label: {
+            Label("Customize look", systemImage: "slider.horizontal.3")
+        }
+
+        Button {
+            openScriptEditor()
+        } label: {
+            Label("Open script editor", systemImage: "pencil")
+        }
+    }
+
+    @ViewBuilder
+    private var emptyReaderMenu: some View {
+        Button {
+            library.createScript()
+        } label: {
+            Label("New script", systemImage: "plus")
+        }
+    }
+
+    @ViewBuilder
+    private var speedMenu: some View {
+        Menu {
+            Button("Slow down") {
+                playback.adjustSpeed(by: -8)
+            }
+
+            Button("Speed up") {
+                playback.adjustSpeed(by: 8)
+            }
+
+            Text("Current speed: \(Int(playback.speed)) pt/s")
+        } label: {
+            Label("Adjust speed", systemImage: "speedometer")
         }
     }
 
@@ -30,7 +129,7 @@ private struct AnchorContextMenuModifier: ViewModifier {
             Toggle("Mirror Horizontally", isOn: $anchor.mirrorHorizontal)
             Toggle("Mirror Vertically", isOn: $anchor.mirrorVertical)
         } label: {
-            Label("Camera", systemImage: "camera.rotate")
+            Label("Camera mirroring", systemImage: "camera.rotate")
         }
     }
 
@@ -38,11 +137,15 @@ private struct AnchorContextMenuModifier: ViewModifier {
     private var textMenu: some View {
         Menu {
             Menu {
-                ForEach(AnchorColorPresets.text, id: \.label) { preset in
-                    Button(preset.label) { appearance.textColor = preset.color }
+                ForEach(AnchorColorPresets.text, id: \.id) { preset in
+                    Button {
+                        appearance.textColor = preset.color
+                    } label: {
+                        ColorPresetMenuLabel(title: preset.label, color: preset.color)
+                    }
                 }
             } label: {
-                Label("Color", systemImage: "paintpalette")
+                Label("Text color", systemImage: "paintpalette")
             }
 
             Picker("Alignment", selection: $appearance.textAlignment) {
@@ -51,19 +154,19 @@ private struct AnchorContextMenuModifier: ViewModifier {
                 }
             }
 
-            Picker("Font", selection: $appearance.fontDesign) {
+            Picker("Font style", selection: $appearance.fontDesign) {
                 ForEach(PromptFontDesign.allCases) { design in
                     Text(design.rawValue).tag(design)
                 }
             }
 
-            Picker("Weight", selection: $appearance.fontWeight) {
+            Picker("Font weight", selection: $appearance.fontWeight) {
                 ForEach(PromptFontWeight.allCases) { weight in
                     Text(weight.rawValue).tag(weight)
                 }
             }
         } label: {
-            Label("Text", systemImage: "textformat")
+            Label("Script text", systemImage: "textformat")
         }
     }
 
@@ -71,11 +174,15 @@ private struct AnchorContextMenuModifier: ViewModifier {
     private var backgroundMenu: some View {
         Menu {
             Menu {
-                ForEach(AnchorColorPresets.background, id: \.label) { preset in
-                    Button(preset.label) { appearance.backgroundColor = preset.color }
+                ForEach(AnchorColorPresets.background, id: \.id) { preset in
+                    Button {
+                        appearance.backgroundColor = preset.color
+                    } label: {
+                        ColorPresetMenuLabel(title: preset.label, color: preset.color)
+                    }
                 }
             } label: {
-                Label("Color", systemImage: "paintpalette")
+                Label("Background color", systemImage: "paintpalette")
             }
 
             Menu {
@@ -84,39 +191,39 @@ private struct AnchorContextMenuModifier: ViewModifier {
                 Button("50%") { appearance.backgroundOpacity = 0.50 }
                 Button("25%") { appearance.backgroundOpacity = 0.25 }
             } label: {
-                Label("Opacity", systemImage: "circle.lefthalf.filled")
+                Label("Background opacity", systemImage: "circle.lefthalf.filled")
             }
         } label: {
-            Label("Background", systemImage: "rectangle.fill")
+            Label("Reading background", systemImage: "rectangle.fill")
         }
     }
 
     @ViewBuilder
     private var fadeMenu: some View {
         Menu {
-            Button("Off") { appearance.fadeEnabled = false }
+            Button("No edge fade") { appearance.fadeEnabled = false }
             Divider()
-            Button("Light") {
+            Button("Light edge fade") {
                 appearance.fadeEnabled = true
                 appearance.fadeAmount = 0.10
             }
-            Button("Standard") {
+            Button("Standard edge fade") {
                 appearance.fadeEnabled = true
                 appearance.fadeAmount = 0.20
             }
-            Button("Heavy") {
+            Button("Strong edge fade") {
                 appearance.fadeEnabled = true
                 appearance.fadeAmount = 0.40
             }
         } label: {
-            Label("Fade", systemImage: "square.dashed")
+            Label("Edge fade", systemImage: "square.dashed")
         }
     }
 
     @ViewBuilder
     private var countdownMenu: some View {
         Menu {
-            Button("Off") { playback.countdownEnabled = false }
+            Button("No countdown") { playback.countdownEnabled = false }
             Divider()
             Button("1 second") {
                 playback.countdownEnabled = true
@@ -135,35 +242,69 @@ private struct AnchorContextMenuModifier: ViewModifier {
                 playback.countdownSeconds = 10
             }
         } label: {
-            Label("Countdown", systemImage: "timer")
+            Label("Start countdown", systemImage: "timer")
         }
+    }
+
+    private var contextTargetOffset: CGFloat {
+        let current = playback.currentOffset(at: Date())
+        guard let hoverLocation else { return current }
+        let target = current + hoverLocation.y - anchorSize.height / 2
+        return playback.clampedReadableOffset(target)
+    }
+
+    private func playFromContextPoint() {
+        playback.setOffset(contextTargetOffset)
+        if !playback.isPlaying {
+            playback.togglePlayback()
+        }
+    }
+
+    private func openScriptEditor() {
+        library.requestEditorOpenForSelectedScript()
+        openWindow(id: "script-editor")
     }
 }
 
 enum AnchorColorPresets {
     struct Preset {
+        let id: String
         let label: String
         let color: Color
     }
 
-    static let text: [Preset] = [
-        .init(label: "White", color: .white),
-        .init(label: "Black", color: .black),
-        .init(label: "Light Gray", color: Color(white: 0.85)),
-        .init(label: "Yellow", color: Color(red: 1.0, green: 0.93, blue: 0.20)),
-        .init(label: "Cyan", color: Color(red: 0.20, green: 0.85, blue: 1.0)),
-        .init(label: "Green", color: Color(red: 0.30, green: 0.85, blue: 0.40)),
-        .init(label: "Pink", color: Color(red: 1.0, green: 0.55, blue: 0.75)),
-        .init(label: "Orange", color: Color(red: 1.0, green: 0.65, blue: 0.20))
-    ]
+    static let text: [Preset] = Theme.allPresets.map { preset in
+        Preset(
+            id: "\(preset.id.rawValue)-text",
+            label: "\(preset.displayName) text",
+            color: preset.promptText
+        )
+    }
 
-    static let background: [Preset] = [
-        .init(label: "Black", color: Color(red: 0.012, green: 0.014, blue: 0.018)),
-        .init(label: "Dark Gray", color: Color(white: 0.12)),
-        .init(label: "Dark Blue", color: Color(red: 0.05, green: 0.08, blue: 0.18)),
-        .init(label: "Dark Green", color: Color(red: 0.04, green: 0.12, blue: 0.08)),
-        .init(label: "Solarized", color: Color(red: 0.00, green: 0.17, blue: 0.21)),
-        .init(label: "Cream", color: Color(red: 0.96, green: 0.93, blue: 0.85)),
-        .init(label: "White", color: .white)
-    ]
+    static let background: [Preset] = Theme.allPresets.map { preset in
+        Preset(
+            id: "\(preset.id.rawValue)-background",
+            label: "\(preset.displayName) background",
+            color: preset.promptBackground
+        )
+    }
+}
+
+private struct ColorPresetMenuLabel: View {
+    let title: String
+    let color: Color
+
+    var body: some View {
+        Label {
+            Text(title)
+        } icon: {
+            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                .fill(color)
+                .frame(width: 14, height: 14)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 3, style: .continuous)
+                        .stroke(.primary.opacity(0.18), lineWidth: 0.5)
+                }
+        }
+    }
 }

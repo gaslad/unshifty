@@ -8,6 +8,9 @@ final class PlaybackEngine: ObservableObject {
     @Published var speed: Double = 42
     @Published var countdownEnabled = true
     @Published var countdownSeconds: Int = 3
+    @Published private(set) var checkpointOffset: CGFloat?
+    @Published private(set) var loopStartOffset: CGFloat?
+    @Published private(set) var loopEndOffset: CGFloat?
 
     private var accumulatedOffset: CGFloat = 0
     private var resetOffset: CGFloat = 0
@@ -35,7 +38,8 @@ final class PlaybackEngine: ObservableObject {
             return clampedOffset(accumulatedOffset)
         }
 
-        return clampedOffset(accumulatedOffset + CGFloat(date.timeIntervalSince(playbackStartDate) * speed))
+        let rawOffset = accumulatedOffset + CGFloat(date.timeIntervalSince(playbackStartDate) * speed)
+        return loopedOffset(rawOffset)
     }
 
     func togglePlayback(at date: Date = Date()) {
@@ -52,6 +56,7 @@ final class PlaybackEngine: ObservableObject {
 
     func hasReachedEnd(at date: Date = Date(), tolerance: CGFloat = 0.5) -> Bool {
         guard let maximumOffset else { return false }
+        guard activeLoopRange == nil else { return false }
         return currentOffset(at: date) >= maximumOffset - tolerance
     }
 
@@ -109,6 +114,72 @@ final class PlaybackEngine: ObservableObject {
         setSpeed(speed + delta)
     }
 
+    var hasCheckpoint: Bool {
+        checkpointOffset != nil
+    }
+
+    var hasLoopRange: Bool {
+        activeLoopRange != nil
+    }
+
+    func setCheckpoint(_ offset: CGFloat? = nil, at date: Date = Date()) {
+        checkpointOffset = clampedOffset(offset ?? currentOffset(at: date))
+    }
+
+    func jumpToCheckpoint(at date: Date = Date()) {
+        guard let checkpointOffset else { return }
+        setOffset(checkpointOffset, at: date)
+    }
+
+    func clearCheckpoint() {
+        checkpointOffset = nil
+    }
+
+    func setLoopStart(_ offset: CGFloat, at date: Date = Date()) {
+        let start = clampedOffset(offset)
+        loopStartOffset = start
+
+        if let loopEndOffset, loopEndOffset <= start {
+            self.loopEndOffset = nil
+        }
+        if isPlaying {
+            accumulatedOffset = currentOffset(at: date)
+            playbackStartDate = date
+        }
+    }
+
+    func setLoopEnd(_ offset: CGFloat, at date: Date = Date()) {
+        let end = clampedOffset(offset)
+        loopEndOffset = end
+
+        if let loopStartOffset, end <= loopStartOffset {
+            self.loopStartOffset = nil
+        }
+        if isPlaying {
+            accumulatedOffset = currentOffset(at: date)
+            playbackStartDate = date
+        }
+    }
+
+    func clearLoop() {
+        loopStartOffset = nil
+        loopEndOffset = nil
+    }
+
+    func offset(forProgress fraction: Double) -> CGFloat {
+        let clampedFraction = min(1, max(0, fraction))
+        let upperBound = maximumOffset ?? resetOffset
+        return resetOffset + CGFloat(clampedFraction) * max(0, upperBound - resetOffset)
+    }
+
+    func setProgress(_ fraction: Double, at date: Date = Date()) {
+        setOffset(offset(forProgress: fraction), at: date)
+    }
+
+    func clampedReadableOffset(_ offset: CGFloat) -> CGFloat {
+        clampedOffset(offset)
+    }
+
     func nudge(by delta: CGFloat, at date: Date = Date()) {
         let current = currentOffset(at: date)
         accumulatedOffset = clampedOffset(current + delta)
@@ -152,5 +223,26 @@ final class PlaybackEngine: ObservableObject {
         let lowerBound = resetOffset
         let upperBound = maximumOffset ?? CGFloat.greatestFiniteMagnitude
         return min(max(lowerBound, offset), upperBound)
+    }
+
+    private var activeLoopRange: ClosedRange<CGFloat>? {
+        guard let loopStartOffset,
+              let loopEndOffset,
+              loopEndOffset > loopStartOffset + 0.5 else {
+            return nil
+        }
+
+        return loopStartOffset...loopEndOffset
+    }
+
+    private func loopedOffset(_ offset: CGFloat) -> CGFloat {
+        let clamped = clampedOffset(offset)
+        guard let range = activeLoopRange, clamped >= range.upperBound else {
+            return clamped
+        }
+
+        let span = max(1, range.upperBound - range.lowerBound)
+        let distance = clamped - range.lowerBound
+        return range.lowerBound + distance.truncatingRemainder(dividingBy: span)
     }
 }

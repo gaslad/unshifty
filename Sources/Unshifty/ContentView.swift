@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -10,6 +11,7 @@ struct ContentView: View {
     @EnvironmentObject private var coachmarks: CoachmarksState
     @EnvironmentObject private var license: LicenseManager
     @Environment(\.theme) private var theme
+    @State private var timelineContextFraction: Double = 0
 
     var body: some View {
         GeometryReader { proxy in
@@ -48,6 +50,9 @@ struct ContentView: View {
                     emptyStateCard()
                         .position(anchorCenter)
                         .transition(.opacity)
+                        .contextMenu {
+                            pageBackgroundContextMenu
+                        }
                 }
 
                 if library.isInlineEditing {
@@ -77,10 +82,26 @@ struct ContentView: View {
                                 ),
                                 width: anchorSize.width
                             )
+                            .contentShape(Rectangle())
+                            .onContinuousHover { phase in
+                                if case .active(let location) = phase {
+                                    timelineContextFraction = min(1, max(0, Double(location.x / max(1, anchorSize.width))))
+                                }
+                            }
+                            .contextMenu {
+                                timelineContextMenu(
+                                    currentProgress: appearance.playbackProgress(
+                                        in: library.renderedLines,
+                                        anchorHeight: anchorSize.height,
+                                        currentOffset: playback.currentOffset(at: context.date),
+                                        resetOffset: playback.currentResetOffset
+                                    ),
+                                    targetFraction: timelineContextFraction
+                                )
+                            }
                         }
                         .padding(.bottom, 24)
                     }
-                    .allowsHitTesting(false)
                 }
 
                 if coachmarks.visible {
@@ -121,21 +142,71 @@ struct ContentView: View {
 
     @ViewBuilder
     private var pageBackgroundContextMenu: some View {
-        Menu {
-            ForEach(AnchorColorPresets.background, id: \.label) { preset in
-                Button(preset.label) { appearance.backgroundColor = preset.color }
+        Button {
+            pasteScriptFromPasteboard()
+        } label: {
+            Label("Paste script", systemImage: "doc.on.clipboard")
+        }
+        .disabled(pasteboardScriptText == nil)
+
+        Button {
+            openImportPanel()
+        } label: {
+            Label("Import script…", systemImage: "square.and.arrow.down")
+        }
+
+        Button {
+            library.createScript()
+        } label: {
+            Label("New script", systemImage: "plus")
+        }
+    }
+
+    @ViewBuilder
+    private func timelineContextMenu(currentProgress: Double, targetFraction: Double) -> some View {
+        Text("Current: \(percentLabel(currentProgress))")
+        Text("Here: \(percentLabel(targetFraction))")
+
+        Divider()
+
+        Button {
+            playback.setProgress(targetFraction)
+        } label: {
+            Label("Jump to here", systemImage: "arrow.right.circle")
+        }
+
+        Button {
+            playback.setProgress(targetFraction)
+            if !playback.isPlaying {
+                playback.togglePlayback()
             }
         } label: {
-            Label("Background Color", systemImage: "paintpalette")
+            Label(playback.isPlaying ? "Continue from here" : "Play from here", systemImage: "play.fill")
         }
 
         Menu {
-            Button("100%") { appearance.backgroundOpacity = 1.0 }
-            Button("75%")  { appearance.backgroundOpacity = 0.75 }
-            Button("50%")  { appearance.backgroundOpacity = 0.50 }
-            Button("25%")  { appearance.backgroundOpacity = 0.25 }
+            Button("Set start here") {
+                playback.setLoopStart(playback.offset(forProgress: targetFraction))
+            }
+
+            Button("Set end here") {
+                playback.setLoopEnd(playback.offset(forProgress: targetFraction))
+            }
+
+            if playback.hasLoopRange {
+                Divider()
+                Button("Clear loop") {
+                    playback.clearLoop()
+                }
+            }
         } label: {
-            Label("Background Opacity", systemImage: "circle.lefthalf.filled")
+            Label("Loop section", systemImage: "repeat")
+        }
+
+        Button {
+            playback.resetScroll()
+        } label: {
+            Label("Restart from beginning", systemImage: "backward.end.fill")
         }
     }
 
@@ -263,6 +334,21 @@ struct ContentView: View {
         if panel.runModal() == .OK, let url = panel.url {
             _ = library.importMarkdown(from: url)
         }
+    }
+
+    private var pasteboardScriptText: String? {
+        guard let raw = NSPasteboard.general.string(forType: .string) else { return nil }
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : raw
+    }
+
+    private func pasteScriptFromPasteboard() {
+        guard let text = pasteboardScriptText else { return }
+        library.createScript(title: "Pasted Script", markdown: text)
+    }
+
+    private func percentLabel(_ progress: Double) -> String {
+        "\(Int((min(1, max(0, progress)) * 100).rounded()))%"
     }
 
     @ViewBuilder

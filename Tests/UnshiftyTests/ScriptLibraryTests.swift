@@ -77,6 +77,18 @@ final class ScriptLibraryTests: XCTestCase {
         XCTAssertEqual(library.scripts.first(where: { $0.id == originalID })?.markdown, "# Live\n\nUnsaved edit")
     }
 
+    func testCreateScriptWithProvidedBodyUsesUniqueTitleAndSelectsIt() {
+        let library = ScriptLibrary(scriptsURL: scriptsURL)
+
+        library.createScript(title: "Pasted Script", markdown: "Read this first.")
+        library.createScript(title: "Pasted Script", markdown: "Read this second.")
+
+        XCTAssertEqual(library.scripts.first?.title, "Pasted Script 2")
+        XCTAssertEqual(library.scripts.first?.markdown, "Read this second.")
+        XCTAssertEqual(library.scriptTitle, "Pasted Script 2")
+        XCTAssertEqual(library.script, "Read this second.")
+    }
+
     func testDeletingLastScriptLeavesEmptyLibraryWithoutAutoSeed() {
         let library = ScriptLibrary(scriptsURL: scriptsURL)
         library.createScript()

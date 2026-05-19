@@ -80,7 +80,7 @@ struct TeleprompterViewport: View {
         }
         .frame(width: activeViewportSize.width, height: activeViewportSize.height)
         .accessibilityLabel("Centered teleprompter reading box")
-        .anchorContextMenu()
+        .anchorContextMenu(anchorSize: activeViewportSize)
         .animation(.easeOut(duration: 0.22), value: chrome.isVisible)
         .onContinuousHover { phase in
             switch phase {

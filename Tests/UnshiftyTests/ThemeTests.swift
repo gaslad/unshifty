@@ -429,6 +429,24 @@ final class ThemeTests: XCTestCase {
                              .boringBlack, .boringGrey, .boringWhite])
     }
 
+    func testAnchorTextColorMenuUsesThemePromptTextStyles() {
+        XCTAssertEqual(AnchorColorPresets.text.map(\.id), Theme.allPresets.map { "\($0.id.rawValue)-text" })
+        XCTAssertEqual(AnchorColorPresets.text.map(\.label), Theme.allPresets.map { "\($0.displayName) text" })
+
+        for (preset, menuColor) in zip(Theme.allPresets, AnchorColorPresets.text.map(\.color)) {
+            assertSameRGBA(menuColor, preset.promptText, "\(preset.id.rawValue) text menu color")
+        }
+    }
+
+    func testAnchorBackgroundColorMenuUsesThemePromptBackgroundStyles() {
+        XCTAssertEqual(AnchorColorPresets.background.map(\.id), Theme.allPresets.map { "\($0.id.rawValue)-background" })
+        XCTAssertEqual(AnchorColorPresets.background.map(\.label), Theme.allPresets.map { "\($0.displayName) background" })
+
+        for (preset, menuColor) in zip(Theme.allPresets, AnchorColorPresets.background.map(\.color)) {
+            assertSameRGBA(menuColor, preset.promptBackground, "\(preset.id.rawValue) background menu color")
+        }
+    }
+
     // MARK: - Helpers
 
     private func assertRoundTrip(_ preset: Theme,
