@@ -142,3 +142,4 @@
 2026-05-19T11:04 | codex | unshifty-app | queued next-session right-click/context-menu rethink as the single NEXT.md task
 2026-05-19T12:10 | codex | unshifty-app | checkpointed 16 dirty context-menu/control-fix paths onto codex/dirty-checkpoint-2026-05-19-1210 before starting Settings tabs from clean main
 2026-05-19T12:21 | codex | unshifty-app | implemented native Settings tabs (Appearance, Controls, Remote), updated DESIGN.md location text, fast-forwarded main, verified swift test 125/125, rebuilt /Users/gaston/Applications/Unshifty.app, and confirmed Settings opens on Appearance by accessibility inspection
+2026-05-19T12:33 | codex | unshifty-app | expanded Settings with Appearance, Reading, Anchor, Controls, and Remote controls, fast-forwarded main to 427f94d, verified swift test 125/125, rebuilt /Users/gaston/Applications/Unshifty.app, and confirmed Settings toolbar tabs by accessibility inspection

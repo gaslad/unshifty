@@ -10,8 +10,8 @@
 Before the Settings-tabs task started, the worktree contained 16 dirty paths from
 the prior context-menu/control-fix work. Those changes were checkpointed safely
 to `codex/dirty-checkpoint-2026-05-19-1210` before starting from clean `main`.
-Current `main` and the installed app include the Settings tabs but not that
-checkpointed context-menu work.
+Current `main` and the installed app include the expanded Settings tabs and
+settings controls but not that checkpointed context-menu work.
 
 ## How to start
 - Read `AGENTS.md`, `STATUS.md`, and this file, then run `git status --short`.
