@@ -137,3 +137,4 @@
 2026-05-18T22:22 | codex | unshifty-app | checkpointed prior dirty editor/tutorial/fullscreen work onto codex/dirty-checkpoint-2026-05-18-2222 before starting draggable-ring work
 2026-05-18T22:29 | codex | unshifty-app | added persisted draggable Anchor-ring placement, merged the editor checkpoint, and verified drag in the installed fullscreen app
 2026-05-19T09:19 | codex | unshifty-app | fast-forwarded main to include draggable-ring/editor/fullscreen work, reran swift test (124/124), rebuilt local app, and confirmed fullscreen + draggable ring from main
+2026-05-19T10:54 | codex | unshifty-app | added faded total-duration progress track plus Space-at-end playback restart behavior, verified swift test (125/125) and git diff --check

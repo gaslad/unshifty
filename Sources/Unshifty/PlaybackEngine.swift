@@ -50,6 +50,19 @@ final class PlaybackEngine: ObservableObject {
         }
     }
 
+    func hasReachedEnd(at date: Date = Date(), tolerance: CGFloat = 0.5) -> Bool {
+        guard let maximumOffset else { return false }
+        return currentOffset(at: date) >= maximumOffset - tolerance
+    }
+
+    func restartPlayback(at date: Date = Date()) {
+        objectWillChange.send()
+        accumulatedOffset = resetOffset
+        countdownArmed = false
+        playbackStartDate = date
+        isPlaying = true
+    }
+
     func resetScroll(at date: Date = Date(), armsCountdown: Bool = false) {
         objectWillChange.send()
         accumulatedOffset = resetOffset

@@ -159,6 +159,25 @@ final class PlaybackEngineTests: XCTestCase {
         XCTAssertEqual(engine.currentOffset(at: t0.addingTimeInterval(2)), 50, accuracy: 0.001)
     }
 
+    func testRestartPlaybackReturnsToResetOffsetAndContinuesPlaying() {
+        let engine = PlaybackEngine()
+        engine.countdownEnabled = false
+        engine.speed = 100
+        engine.configureResetOffset(10, maximumOffset: 60)
+
+        let t0 = Date()
+        engine.togglePlayback(at: t0)
+        let t1 = t0.addingTimeInterval(1)
+
+        XCTAssertTrue(engine.hasReachedEnd(at: t1))
+
+        engine.restartPlayback(at: t1)
+
+        XCTAssertTrue(engine.isPlaying)
+        XCTAssertEqual(engine.currentOffset(at: t1), 10, accuracy: 0.001)
+        XCTAssertEqual(engine.currentOffset(at: t1.addingTimeInterval(0.25)), 35, accuracy: 0.5)
+    }
+
     // MARK: - Offset math
 
     func testCurrentOffsetWhilePlaying() {

@@ -7,8 +7,7 @@
 **Best-fit agent:** Codex — this is a narrow verification pass against known URLs and store status fields.
 
 ## Why
-The draggable-ring and editor/tutorial/fullscreen work is now landed on `main`.
-The remaining launch blocker is external store activation.
+The progress-bar and Space-at-end restart work is complete and tested. The remaining launch blocker is external store activation.
 
 ## How to start
 - Open the public checkout URL:

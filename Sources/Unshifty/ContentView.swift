@@ -149,7 +149,12 @@ struct ContentView: View {
         guard modifiers.isEmpty else { return false }
 
         if event.charactersIgnoringModifiers == " " {
-            playback.togglePlayback()
+            let date = Date()
+            if playback.hasReachedEnd(at: date) {
+                playback.restartPlayback(at: date)
+            } else {
+                playback.togglePlayback(at: date)
+            }
             return true
         }
 
@@ -265,14 +270,22 @@ struct ContentView: View {
         let clampedProgress = max(0, min(1, progress))
         let lineWidth: CGFloat = 4
 
-        Path { path in
-            path.move(to: CGPoint(x: 0, y: lineWidth / 2))
-            path.addLine(to: CGPoint(x: width * clampedProgress, y: lineWidth / 2))
+        ZStack(alignment: .leading) {
+            Path { path in
+                path.move(to: CGPoint(x: 0, y: lineWidth / 2))
+                path.addLine(to: CGPoint(x: width, y: lineWidth / 2))
+            }
+            .stroke(theme.primary.opacity(0.18), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+
+            Path { path in
+                path.move(to: CGPoint(x: 0, y: lineWidth / 2))
+                path.addLine(to: CGPoint(x: width * clampedProgress, y: lineWidth / 2))
+            }
+            .stroke(theme.primary, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+            .shadow(color: theme.primaryGlow, radius: 4, x: 0, y: 0)
+            .opacity(clampedProgress > 0 ? 1 : 0)
         }
-        .stroke(theme.primary, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-        .shadow(color: theme.primaryGlow, radius: 4, x: 0, y: 0)
         .frame(width: width, height: lineWidth)
-        .opacity(clampedProgress > 0 ? 1 : 0)
         .animation(.linear(duration: 0.12), value: clampedProgress)
     }
 }
