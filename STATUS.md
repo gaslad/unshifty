@@ -1,14 +1,14 @@
 # Status — Unshifty
 
-**Last updated:** 2026-05-19 10:54 AEST
-**Last session:** enhanced playback progress UI and Space-at-end restart behavior.
+**Last updated:** 2026-05-19 10:57 AEST
+**Last session:** enhanced playback progress UI and Space-at-end restart behavior, then rebuilt and launched the installed app.
 
 ## Current state
 - Active branch is `main`.
 - Progress UI now renders a faded full-width remaining-duration track behind the active progress stroke.
 - Unmodified Space still toggles play/pause during normal playback, but when playback is already at the configured script end it restarts from the reset offset and continues playing.
 - `codex/dirty-checkpoint-2026-05-18-2222` remains as the safety checkpoint branch for the earlier dirty snapshot.
-- Installed local app is still the previous build from `main`; this session did not run `./scripts/build-app.sh` or launch the GUI.
+- Installed local app was rebuilt from `main` with `./scripts/build-app.sh --local` and launched from `/Users/gaston/Applications/Unshifty.app`.
 
 ## Recently changed
 - `Sources/Unshifty/ContentView.swift` now layers the progress bar as a background track plus foreground active stroke without changing the existing progress calculation.
@@ -19,7 +19,9 @@
 ## Validation
 - `swift test` passed with 125/125 tests green on `main`.
 - `git diff --check` passed.
-- No manual GUI visual QA was run because this was not a theme/palette closeout and the repo rules prohibit launching GUI apps unless explicitly requested or required by the build flow.
+- `./scripts/build-app.sh --local` completed and installed `/Users/gaston/Applications/Unshifty.app`.
+- `open -n /Users/gaston/Applications/Unshifty.app` launched the installed app; `pgrep -fl Unshifty` showed `/Users/gaston/Applications/Unshifty.app/Contents/MacOS/Unshifty`.
+- `/Users/gaston/Projects/_tools/bin/app-build-identity-check --app /Users/gaston/Applications/Unshifty.app --expect-bundle-id com.gaston.unshifty --expect-name Unshifty` passed and reported build stamp `main @ 10445c1 (2026-05-19 10:56)`.
 
 ## Known issues / blockers
 - LemonSqueezy store approval remains an external launch blocker from the prior session: store `375001` was still `activation_status: in_review`, `test_mode: true`, and `live_mode_enabled: false` at the last check on 2026-05-18 20:14 AEST.
