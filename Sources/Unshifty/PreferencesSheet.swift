@@ -6,19 +6,24 @@ struct PreferencesSheet: View {
     @EnvironmentObject private var globalHotkeys: GlobalHotkeyManager
     @EnvironmentObject private var menuBar: MenuBarController
     @EnvironmentObject private var remote: RemoteControlManager
+    @State private var selectedTab: PreferencesTab = .appearance
 
     var body: some View {
-        TabView {
+        TabView(selection: $selectedTab) {
             appearanceSettings
                 .tabItem { Label("Appearance", systemImage: "paintpalette") }
+                .tag(PreferencesTab.appearance)
 
             controlsSettings
                 .tabItem { Label("Controls", systemImage: "keyboard") }
+                .tag(PreferencesTab.controls)
 
             remoteSettings
                 .tabItem { Label("Remote", systemImage: "gamecontroller") }
+                .tag(PreferencesTab.remote)
         }
         .frame(width: 520, height: 560)
+        .onAppear { selectedTab = .appearance }
     }
 
     private var appearanceSettings: some View {
@@ -73,6 +78,12 @@ struct PreferencesSheet: View {
         }
         return "Game Controller"
     }
+}
+
+private enum PreferencesTab: Hashable {
+    case appearance
+    case controls
+    case remote
 }
 
 private struct PreferencesTabForm<Content: View>: View {
