@@ -96,6 +96,9 @@ struct UnshiftyApp: App {
 
         Settings {
             PreferencesSheet()
+                .environmentObject(appearance)
+                .environmentObject(playback)
+                .environmentObject(anchor)
                 .environmentObject(globalHotkeys)
                 .environmentObject(menuBar)
                 .environmentObject(remote)

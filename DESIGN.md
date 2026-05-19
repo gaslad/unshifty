@@ -506,6 +506,10 @@ macOS sheets, not floating modals. `xl` rounded, 24px padding, 480–560px wide
 unless content demands more. Single primary action bottom-right, secondary
 ("Cancel") to its left, tertiary ghost ("Learn more") far left.
 
+Settings use the native macOS Settings scene with top toolbar tabs, not a
+custom sidebar or in-content tab strip. Current tabs are **Appearance**,
+**Reading**, **Anchor**, **Controls**, and **Remote**.
+
 ### The Anchor (signature)
 
 - 3px stroke in `primary` (Toxic Orange).
