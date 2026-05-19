@@ -1,24 +1,21 @@
 # Next — Unshifty
 
-**Re-check LemonSqueezy store approval and confirm checkout has moved out of test mode for launch.**
+**Rethink and redesign the current right-click/context-menu options across the app.**
 
-**Intelligence:** Low
-**Effort:** Low
-**Best-fit agent:** Codex — this is a narrow verification pass against known URLs and store status fields.
+**Intelligence:** Medium
+**Effort:** Medium
+**Best-fit agent:** Claude Code — this needs product judgment, UI inventory, and likely multi-file menu cleanup rather than a mechanical patch.
 
 ## Why
-The progress-bar and Space-at-end restart work is complete and tested. The remaining launch blocker is external store activation.
+Recent development work has made the existing right-click options stale. Before adding more commands, the next session should inventory every context menu, decide which actions still belong there, remove outdated choices, and align the menus with the current Unshifty workflows.
 
 ## How to start
-- Open the public checkout URL:
-  `https://unshifty.lemonsqueezy.com/checkout/buy/e4294980-74f7-45a4-aad8-8299ecbdeffb`.
-- Confirm whether checkout payload values have changed from
-  `test_mode: true`, `live_mode_enabled: false`, and `activation_status: in_review`.
-- If still in review, record exact observed fields in `STATUS.md` with the new
-  timestamp and keep app code unchanged.
+- Read `AGENTS.md`, `STATUS.md`, and this file, then run `git status --short`.
+- Load the menu/shortcut domain files from `AGENTS.md`: `Sources/Unshifty/TeleprompterCommands.swift`, `GlobalHotkeys.swift`, `RemoteControl.swift`, `MenuBarController.swift`, and `WindowConfigurator.swift`.
+- Search for context menu surfaces with `rg -n "contextMenu|ContextMenu|right-click|right click|menu" Sources/Unshifty Tests/UnshiftyTests`.
+- Produce a short inventory of current right-click options before editing, then propose the new menu model and implement the agreed cleanup.
 
 ## Done when
-- Store status is confirmed as approved/live or still in review with exact field
-  values captured.
-- `STATUS.md` reflects the latest launch-gate state with concrete timestamped
-  evidence.
+- Every right-click/context-menu surface has been reviewed against current product behavior.
+- Outdated options are removed or replaced with current actions and labels.
+- Normal menu/shortcut behavior still works, with `swift test` passing and any visual/menu QA recorded in `STATUS.md`.

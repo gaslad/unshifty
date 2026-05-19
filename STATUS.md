@@ -1,7 +1,7 @@
 # Status — Unshifty
 
-**Last updated:** 2026-05-19 10:57 AEST
-**Last session:** enhanced playback progress UI and Space-at-end restart behavior, then rebuilt and launched the installed app.
+**Last updated:** 2026-05-19 11:04 AEST
+**Last session:** enhanced playback progress UI, rebuilt/launched the installed app, then queued a context-menu rethink for the next session.
 
 ## Current state
 - Active branch is `main`.
@@ -24,4 +24,5 @@
 - `/Users/gaston/Projects/_tools/bin/app-build-identity-check --app /Users/gaston/Applications/Unshifty.app --expect-bundle-id com.gaston.unshifty --expect-name Unshifty` passed and reported build stamp `main @ 10445c1 (2026-05-19 10:56)`.
 
 ## Known issues / blockers
+- Current right-click/context-menu options are out of date after recent development work and need a full product/UI rethink next.
 - LemonSqueezy store approval remains an external launch blocker from the prior session: store `375001` was still `activation_status: in_review`, `test_mode: true`, and `live_mode_enabled: false` at the last check on 2026-05-18 20:14 AEST.
