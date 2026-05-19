@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Three-column swatch grid in Preferences → Theme.
+/// Three-column swatch grid in Settings → Appearance.
 /// Each cell shows three swatch chips (ink, primary, paper) plus the preset's
 /// display name and mood pill. Selected cell carries a 2px primary ring.
 struct ThemePickerView: View {

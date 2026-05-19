@@ -626,8 +626,8 @@ hover micro-animations collapse to instant.
 
 ## Theme presets
 
-Twelve locked presets ship in the macOS app. Picker lives in **Preferences →
-Theme** (`Cmd+,`); selection persists across launches. **`toxic_dark` is the
+Twelve locked presets ship in the macOS app. Picker lives in **Settings →
+Appearance** (`Cmd+,`); selection persists across launches. **`toxic_dark` is the
 default** — marketing and App Store screenshots stay on it.
 
 Spec for the layer:
