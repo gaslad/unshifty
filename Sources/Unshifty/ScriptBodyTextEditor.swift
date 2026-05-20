@@ -52,13 +52,7 @@ struct ScriptBodyTextEditor: NSViewRepresentable {
         guard let textView = context.coordinator.textView else { return }
 
         if textView.string != text {
-            context.coordinator.isApplyingExternalTextChange = true
-            let selectedRange = textView.selectedRange()
-            textView.string = text
-            let safeLocation = min(selectedRange.location, (text as NSString).length)
-            let safeLength = min(selectedRange.length, max(0, (text as NSString).length - safeLocation))
-            textView.setSelectedRange(NSRange(location: safeLocation, length: safeLength))
-            context.coordinator.isApplyingExternalTextChange = false
+            context.coordinator.replaceTextFromExternalUpdate(text)
         }
 
         context.coordinator.applyStyle()
@@ -83,6 +77,40 @@ struct ScriptBodyTextEditor: NSViewRepresentable {
         func textDidChange(_ notification: Notification) {
             guard !isApplyingExternalTextChange, let textView else { return }
             parent.text = textView.string
+            updateLayoutFrame(in: textView.enclosingScrollView)
+        }
+
+        func replaceTextFromExternalUpdate(_ newText: String) {
+            guard let textView else { return }
+            let previousText = textView.string
+            registerWholeTextUndo(restoring: previousText)
+            applyWholeText(newText)
+        }
+
+        private func restoreWholeTextFromUndo(_ text: String) {
+            guard let textView else { return }
+            let currentText = textView.string
+            registerWholeTextUndo(restoring: currentText)
+            applyWholeText(text)
+            parent.text = text
+        }
+
+        private func registerWholeTextUndo(restoring text: String) {
+            textView?.undoManager?.registerUndo(withTarget: self) { coordinator in
+                coordinator.restoreWholeTextFromUndo(text)
+            }
+            textView?.undoManager?.setActionName("Clean-up the script")
+        }
+
+        private func applyWholeText(_ text: String) {
+            guard let textView else { return }
+            isApplyingExternalTextChange = true
+            let selectedRange = textView.selectedRange()
+            textView.string = text
+            let safeLocation = min(selectedRange.location, (text as NSString).length)
+            let safeLength = min(selectedRange.length, max(0, (text as NSString).length - safeLocation))
+            textView.setSelectedRange(NSRange(location: safeLocation, length: safeLength))
+            isApplyingExternalTextChange = false
             updateLayoutFrame(in: textView.enclosingScrollView)
         }
 
