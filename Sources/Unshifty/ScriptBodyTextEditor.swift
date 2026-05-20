@@ -7,6 +7,7 @@ struct ScriptBodyTextEditor: NSViewRepresentable {
     let focusRequest: UUID
     let onCleanUp: () -> Void
     let onCopyCleanupPrompt: () -> Void
+    let onSendToChatGPT: () -> Void
 
     func makeCoordinator() -> Coordinator {
         Coordinator(parent: self)
@@ -109,6 +110,7 @@ struct ScriptBodyTextEditor: NSViewRepresentable {
 
             let aiItem = NSMenuItem(title: "AI cleanup", action: nil, keyEquivalent: "")
             let aiMenu = NSMenu()
+            aiMenu.addItem(item("Clean with ChatGPT", action: #selector(sendToChatGPT), symbol: "sparkles"))
             aiMenu.addItem(item("Copy cleanup prompt", action: #selector(copyCleanupPrompt), symbol: "doc.on.clipboard"))
             aiItem.submenu = aiMenu
             menu.addItem(.separator())
@@ -177,6 +179,10 @@ struct ScriptBodyTextEditor: NSViewRepresentable {
 
         @objc private func copyCleanupPrompt() {
             parent.onCopyCleanupPrompt()
+        }
+
+        @objc private func sendToChatGPT() {
+            parent.onSendToChatGPT()
         }
 
         @objc private func trimToSelection() {

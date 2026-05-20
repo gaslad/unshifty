@@ -41,7 +41,9 @@ enum TeleprompterScriptFormatter {
         var paragraphBuffer: [String] = []
 
         let normalized = source.replacingOccurrences(of: "\r\n", with: "\n")
-        let lines = collapseTranscriptSpacerBlanks(in: normalized)
+        let withoutFrontmatter = stripYAMLFrontmatter(normalized)
+        let withoutCodeBlocks = stripFencedCodeBlocks(withoutFrontmatter)
+        let lines = collapseTranscriptSpacerBlanks(in: withoutCodeBlocks)
 
         for rawLine in lines {
             var line = rawLine.trimmingCharacters(in: .whitespaces)
@@ -225,6 +227,34 @@ enum TeleprompterScriptFormatter {
             return true
         }
 
+        if isBareTimestamp(trimmed) {
+            return true
+        }
+
+        if isAgentStatusBanner(trimmed) {
+            return true
+        }
+
+        if isCommitLine(trimmed) {
+            return true
+        }
+
+        if isFilePathOrFilenameOnly(trimmed) {
+            return true
+        }
+
+        if isDiffStatsLine(trimmed) {
+            return true
+        }
+
+        if isShellCommandLine(trimmed) {
+            return true
+        }
+
+        if isUIChromeToken(trimmed) {
+            return true
+        }
+
         return false
     }
 
@@ -261,7 +291,15 @@ enum TeleprompterScriptFormatter {
             "audience:",
             "source:",
             "status:",
-            "draft:"
+            "draft:",
+            "date:",
+            "author:",
+            "tags:",
+            "slug:",
+            "category:",
+            "description:",
+            "name:",
+            "summary:"
         ]
 
         if keys.contains(where: { stripped.hasPrefix($0) }) {
@@ -386,6 +424,198 @@ enum TeleprompterScriptFormatter {
             .split(whereSeparator: \.isWhitespace)
             .joined(separator: " ")
             .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private static func isBareTimestamp(_ line: String) -> Bool {
+        let pattern = #"^(?:\d{1,2}:)?\d{1,2}:\d{2}$"#
+        return line.range(of: pattern, options: .regularExpression) != nil
+    }
+
+    private static func isAgentStatusBanner(_ line: String) -> Bool {
+        let lower = line.lowercased()
+
+        if lower == "done" || lower == "done." {
+            return true
+        }
+
+        if line.range(of: #"^(Worked|Working) for\b"#, options: .regularExpression) != nil {
+            return true
+        }
+
+        let activityVerbs = ["Edited", "Created", "Read", "Listed", "Explored", "Ran", "Added", "Updated", "Modified", "Deleted", "Renamed", "Moved", "Copied"]
+        for verb in activityVerbs {
+            let pattern = "^\(verb)\\s+(\\d+\\s+)?(file|files|command|commands|directory|directories)\\b"
+            if line.range(of: pattern, options: .regularExpression) != nil {
+                return true
+            }
+        }
+
+        if line.range(of: #"^Running\s+\S"#, options: .regularExpression) != nil {
+            return true
+        }
+
+        if line.range(of: #"^Committed\s+\d+\s+(file|files)\b"#, options: .regularExpression) != nil {
+            return true
+        }
+
+        return false
+    }
+
+    private static func isCommitLine(_ line: String) -> Bool {
+        if line.range(of: #"^Committed:\s+[0-9a-f]{7,40}\b"#, options: .regularExpression) != nil {
+            return true
+        }
+
+        if line.range(of: #"^[0-9a-f]{7,40}$"#, options: .regularExpression) != nil {
+            return true
+        }
+
+        if line.range(of: #"^commit\s+[0-9a-f]{7,40}\b"#, options: [.regularExpression, .caseInsensitive]) != nil {
+            return true
+        }
+
+        return false
+    }
+
+    private static func isFilePathOrFilenameOnly(_ line: String) -> Bool {
+        guard !line.contains(" ") else { return false }
+
+        if line.hasPrefix("/") || line.hasPrefix("~/") || line.hasPrefix("./") {
+            return true
+        }
+
+        let pattern = #"^[A-Za-z0-9_.\-/]+\.[A-Za-z0-9]{1,6}$"#
+        if line.range(of: pattern, options: .regularExpression) != nil {
+            return true
+        }
+
+        return false
+    }
+
+    private static func isDiffStatsLine(_ line: String) -> Bool {
+        if line.range(of: #"^[+\-]\d+(\s+[+\-]\d+)*$"#, options: .regularExpression) != nil {
+            return true
+        }
+
+        if line.range(of: #"^\d+\s+files?\s+changed\b"#, options: [.regularExpression, .caseInsensitive]) != nil {
+            return true
+        }
+
+        return false
+    }
+
+    private static func isShellCommandLine(_ line: String) -> Bool {
+        let firstToken = line.split(whereSeparator: \.isWhitespace).first.map(String.init) ?? ""
+        let commands: Set<String> = ["cd", "ls", "git", "npm", "pnpm", "yarn", "swift", "xcodebuild", "bash", "sh", "zsh", "make", "cargo", "go", "python", "python3", "pip", "rm", "mv", "cp", "mkdir", "touch", "open", "chmod", "chown", "sudo", "brew", "docker"]
+
+        if commands.contains(firstToken) {
+            return true
+        }
+
+        if firstToken.hasPrefix("./") {
+            return true
+        }
+
+        return false
+    }
+
+    private static func isUIChromeToken(_ line: String) -> Bool {
+        let chrome: Set<String> = ["open", "undo", "review", "edit", "delete", "duplicate", "copy", "paste", "cut", "save", "cancel", "ok", "apply", "discard", "close"]
+
+        let lower = line.lowercased()
+        if chrome.contains(lower) {
+            return true
+        }
+
+        if line.range(of: #"^Show\s+\d+\s+more\b"#, options: .regularExpression) != nil {
+            return true
+        }
+
+        if line.range(of: #"^Document\s*[·•|]\s*"#, options: .regularExpression) != nil {
+            return true
+        }
+
+        return false
+    }
+
+    private static func stripYAMLFrontmatter(_ source: String) -> String {
+        let lines = source.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+
+        var firstNonEmpty: Int?
+        for (index, line) in lines.enumerated() {
+            if !line.trimmingCharacters(in: .whitespaces).isEmpty {
+                firstNonEmpty = index
+                break
+            }
+        }
+
+        guard let start = firstNonEmpty,
+              lines[start].trimmingCharacters(in: .whitespaces) == "---" else {
+            return source
+        }
+
+        var closingIndex: Int?
+        for index in (start + 1)..<lines.count {
+            if lines[index].trimmingCharacters(in: .whitespaces) == "---" {
+                closingIndex = index
+                break
+            }
+        }
+
+        guard let close = closingIndex, close > start + 1 else { return source }
+
+        for index in (start + 1)..<close {
+            let trimmed = lines[index].trimmingCharacters(in: .whitespaces)
+            if trimmed.isEmpty { continue }
+            if !looksLikeYAMLEntry(trimmed) {
+                return source
+            }
+        }
+
+        return lines[(close + 1)...].joined(separator: "\n")
+    }
+
+    private static func looksLikeYAMLEntry(_ line: String) -> Bool {
+        if line.hasPrefix("- ") || line.hasPrefix("-\t") {
+            return true
+        }
+
+        guard let colonIndex = line.firstIndex(of: ":") else {
+            return false
+        }
+
+        let key = line[..<colonIndex]
+        guard !key.isEmpty, key.count <= 32 else { return false }
+
+        for char in key {
+            if !(char.isLetter || char.isNumber || char == "_" || char == "-" || char == " ") {
+                return false
+            }
+        }
+
+        return true
+    }
+
+    private static func stripFencedCodeBlocks(_ source: String) -> String {
+        let lines = source.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        var output: [String] = []
+        var insideFence = false
+
+        for line in lines {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            let isFenceMarker = trimmed.hasPrefix("```") || trimmed.hasPrefix("~~~")
+
+            if isFenceMarker {
+                insideFence.toggle()
+                continue
+            }
+
+            if !insideFence {
+                output.append(line)
+            }
+        }
+
+        return output.joined(separator: "\n")
     }
 
     private static let productionLabels: Set<String> = [

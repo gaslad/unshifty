@@ -11,6 +11,9 @@ struct ScriptEditorView: View {
     @State private var pendingDeleteID: UUID?
     @State private var showDeleteConfirm = false
     @State private var bodyFocusRequest = UUID()
+    @State private var cleanupPreview: CleanupPreview?
+    @State private var cleanupAlreadyClean = false
+    @State private var chatGPTHintVisible = false
 
     enum SortOption: String, CaseIterable, Identifiable {
         case recent = "Recent"
@@ -60,6 +63,18 @@ struct ScriptEditorView: View {
             }
         } message: {
             Text("This cannot be undone.")
+        }
+        .alert("Already prompter-ready", isPresented: $cleanupAlreadyClean) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text("The cleaner didn't find anything to change.")
+        }
+        .sheet(item: $cleanupPreview) { preview in
+            CleanupPreviewSheet(
+                preview: preview,
+                onApply: { applyCleanup(preview) },
+                onCancel: { cleanupPreview = nil }
+            )
         }
     }
 
@@ -292,22 +307,40 @@ struct ScriptEditorView: View {
 
                 Divider()
 
-                HStack(spacing: 8) {
-                    Spacer()
+                VStack(alignment: .trailing, spacing: 4) {
+                    HStack(spacing: 8) {
+                        Spacer()
 
-                    Button {
-                        cleanCurrentScriptForTeleprompter()
-                    } label: {
-                        Label("Clean-up the script", systemImage: "wand.and.sparkles")
-                    }
-                    .buttonStyle(.borderedProminent)
+                        Button {
+                            cleanCurrentScriptForTeleprompter()
+                        } label: {
+                            Label("Clean-up the script", systemImage: "wand.and.sparkles")
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .help("Preview a teleprompter-ready version. You'll approve before it replaces the script.")
 
-                    Button {
-                        copyTeleprompterCleanupPrompt()
-                    } label: {
-                        Label("Copy AI Cleanup Prompt", systemImage: "doc.on.clipboard")
+                        Button {
+                            sendCurrentScriptToChatGPT()
+                        } label: {
+                            Label("Clean with ChatGPT", systemImage: "sparkles")
+                        }
+                        .buttonStyle(.bordered)
+                        .help("Copies the prompt + script and opens chatgpt.com. Paste with ⌘V.")
+
+                        Button {
+                            copyTeleprompterCleanupPrompt()
+                        } label: {
+                            Label("Copy AI Cleanup Prompt", systemImage: "doc.on.clipboard")
+                        }
+                        .buttonStyle(.bordered)
                     }
-                    .buttonStyle(.bordered)
+
+                    if chatGPTHintVisible {
+                        Text("Prompt + script copied. Paste in ChatGPT with ⌘V.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .transition(.opacity)
+                    }
                 }
                 .padding(.horizontal, 12)
                 .padding(.top, 6)
@@ -316,7 +349,8 @@ struct ScriptEditorView: View {
                     text: markdownBinding,
                     focusRequest: bodyFocusRequest,
                     onCleanUp: cleanCurrentScriptForTeleprompter,
-                    onCopyCleanupPrompt: copyTeleprompterCleanupPrompt
+                    onCopyCleanupPrompt: copyTeleprompterCleanupPrompt,
+                    onSendToChatGPT: sendCurrentScriptToChatGPT
                 )
                 .padding(.horizontal, 12)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -452,8 +486,16 @@ struct ScriptEditorView: View {
               let script = library.scripts.first(where: { $0.id == id }) else { return }
 
         let cleaned = TeleprompterScriptFormatter.cleanForReading(script.markdown)
-        guard cleaned != script.markdown else { return }
-        library.updateScript(id: id, markdown: cleaned)
+        guard cleaned != script.markdown else {
+            cleanupAlreadyClean = true
+            return
+        }
+        cleanupPreview = CleanupPreview(scriptID: id, original: script.markdown, cleaned: cleaned)
+    }
+
+    private func applyCleanup(_ preview: CleanupPreview) {
+        library.updateScript(id: preview.scriptID, markdown: preview.cleaned)
+        cleanupPreview = nil
     }
 
     private func copyTeleprompterCleanupPrompt() {
@@ -466,6 +508,32 @@ struct ScriptEditorView: View {
             TeleprompterScriptFormatter.prompt(for: script.markdown),
             forType: .string
         )
+    }
+
+    private func sendCurrentScriptToChatGPT() {
+        guard let id = editorPreviewID,
+              let script = library.scripts.first(where: { $0.id == id }) else { return }
+
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(
+            TeleprompterScriptFormatter.prompt(for: script.markdown),
+            forType: .string
+        )
+
+        if let url = URL(string: "https://chatgpt.com/") {
+            NSWorkspace.shared.open(url)
+        }
+
+        withAnimation(.easeInOut(duration: 0.2)) {
+            chatGPTHintVisible = true
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
+            withAnimation(.easeInOut(duration: 0.3)) {
+                chatGPTHintVisible = false
+            }
+        }
     }
 
     private func saveAndReturnToReader() {
@@ -535,5 +603,83 @@ struct ScriptEditorView: View {
         if panel.runModal() == .OK, let url = panel.url {
             try? script.markdown.data(using: .utf8)?.write(to: url, options: [.atomic])
         }
+    }
+}
+
+struct CleanupPreview: Identifiable {
+    let id = UUID()
+    let scriptID: UUID
+    let original: String
+    let cleaned: String
+}
+
+struct CleanupPreviewSheet: View {
+    let preview: CleanupPreview
+    let onApply: () -> Void
+    let onCancel: () -> Void
+
+    @State private var showOriginal = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Cleaned script preview")
+                        .font(.headline)
+                    Text(summary)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Toggle(isOn: $showOriginal) {
+                    Text("Show original")
+                }
+                .toggleStyle(.switch)
+                .controlSize(.small)
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 18)
+            .padding(.bottom, 10)
+
+            Divider()
+
+            ScrollView {
+                Text(showOriginal ? preview.original : preview.cleaned)
+                    .font(.system(.body, design: .default))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .textSelection(.enabled)
+                    .padding(20)
+            }
+            .background(Color(nsColor: .textBackgroundColor))
+
+            Divider()
+
+            HStack {
+                Text("Apply will replace your script. Cmd-Z still undoes the change inside the editor.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button("Cancel", role: .cancel) { onCancel() }
+                    .keyboardShortcut(.cancelAction)
+                Button {
+                    onApply()
+                } label: {
+                    Text("Apply cleaned version")
+                }
+                .buttonStyle(.borderedProminent)
+                .keyboardShortcut(.defaultAction)
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 14)
+        }
+        .frame(minWidth: 640, minHeight: 480)
+    }
+
+    private var summary: String {
+        let originalLines = preview.original.split(separator: "\n", omittingEmptySubsequences: false).count
+        let cleanedLines = preview.cleaned.split(separator: "\n", omittingEmptySubsequences: false).count
+        let originalWords = preview.original.split(whereSeparator: \.isWhitespace).count
+        let cleanedWords = preview.cleaned.split(whereSeparator: \.isWhitespace).count
+        return "\(originalLines) lines → \(cleanedLines) lines · \(originalWords) words → \(cleanedWords) words"
     }
 }
