@@ -1,48 +1,32 @@
 # Status — Unshifty
 
-**Last updated:** 2026-05-19 12:43 AEST
-**Last session:** integrated the checkpointed context-menu/control-fix work onto current `main`, rebuilt the installed local app, and verified the reader right-click menu is active.
+**Last updated:** 2026-05-20 10:51 AEST
+**Last session:** committed the cleanup-UX changes, rebuilt the local app, and found the installed app still performs in-place cleanup instead of showing the preview sheet.
 
 ## Current state
 - Active branch is `main`.
-- `codex/settings-all-controls` was fast-forwarded into `main` at `427f94d`.
-- `codex/context-menu-checkpoint-integration` was fast-forwarded into `main` at `99da19a`.
-- The useful code/test content from `codex/dirty-checkpoint-2026-05-19-1210` is now integrated into `main`; its stale handoff file edits were intentionally not merged.
-- Settings now uses a native macOS top tab row with `Appearance`, `Reading`, `Anchor`, `Controls`, and `Remote`.
-- `Appearance` contains theme, script text size, text color, alignment, font, weight, background color, background opacity, and theme color reset controls.
-- `Reading` contains speed, progress bar, rewind countdown, countdown seconds, fade toggle, and fade amount controls.
-- `Anchor` contains Anchor size, lock, overlay float, Anchor ring, mirror, and reset-position controls.
-- `Controls` contains the global hotkey and menu-bar toggles, and `Remote` contains the game-controller toggle.
-- Settings explicitly defaults back to `Appearance` on open so macOS tab restoration does not leave the window on `Remote`.
-- `DESIGN.md` now documents the native top-toolbar Settings tab model and current tab names.
-- Right-click menus are now context-sensitive for the reader, progress bar, editor body, script rows, and empty canvas.
-- Reader right-clicks expose playback-state actions, restart, checkpoint, speed, `Customize look`, and `Open script editor`.
-- The progress bar can jump/play from a target point and set/clear loop bounds.
-- The editor body uses an AppKit-backed text editor to offer selection-aware cleanup, trim, highlight, pause, paste, and delete actions.
-- Ring keycaps keep left-click behavior while right-clicking opens Settings, opacity, or font-size popovers without taking hover/left-click hit testing.
-- Installed local app was rebuilt from clean `main` and installed at `/Users/gaston/Applications/Unshifty.app` with build stamp `main @ 99da19a (2026-05-19 12:42)`.
-- `codex/dirty-checkpoint-2026-05-18-2222` remains as the safety checkpoint branch for the earlier dirty snapshot.
+- Cleanup UX source changes were committed at `4d9cb64`.
+- `TeleprompterScriptFormatter.cleanForReading` now strips: bare clock timestamps, agent status banners (`Worked for…`, `Done.`, `Running…`, `Edited N files`, `Created N files…`), commit lines (`Committed: <sha>`, bare hex SHAs), file paths and bare filenames, diff stats (`+71 -21`, `N files changed`), shell-command lines (`cd`, `git`, `npm`, `./`), UI chrome (`Open`, `Undo`, `Review`, `Show N more`, `Document · MD`), YAML frontmatter (validated by key:value heuristic so demo-script `---` scene breaks still survive), fenced code blocks, and expanded metadata keys (`date`, `author`, `tags`, `slug`, `category`, `description`, `name`, `summary`).
+- `ScriptEditorView` no longer overwrites the script in place. `Clean-up the script` now opens a `CleanupPreviewSheet` with the cleaned text, a "Show original" toggle, a summary line (`N lines → M lines · N words → M words`), and Apply/Cancel buttons. An alert fires if the script is already prompter-ready.
+- A new `Clean with ChatGPT` button copies `TeleprompterScriptFormatter.prompt(for:)` + script to the pasteboard and opens `https://chatgpt.com/` via `NSWorkspace`. A caption appears below the buttons for ~6s: "Prompt + script copied. Paste in ChatGPT with ⌘V."
+- The right-click "AI cleanup" submenu in the editor body now exposes both `Clean with ChatGPT` and `Copy cleanup prompt`.
+- All 140 tests pass (`swift test`), including 9 new tests covering the new patterns and an end-to-end chat-transcript fixture.
+- Installed app at `/Users/gaston/Applications/Unshifty.app` was rebuilt from `4d9cb64`, but the build stamp included `-dirty` because handoff files were still modified.
+- Manual smoke found the visible `Clean-up the script` button still rewrites the script in place instead of showing `CleanupPreviewSheet`. Treat the preview-sheet path as not verified in the running bundle.
+- LemonSqueezy store approval remains an external launch blocker — store `375001` was `activation_status: in_review`, `test_mode: true`, `live_mode_enabled: false` at the last check on 2026-05-18 20:14 AEST.
 
 ## Recently changed
-- `Sources/Unshifty/PreferencesSheet.swift` now exposes the main persisted controls across Appearance, Reading, Anchor, Controls, and Remote tabs.
-- `Sources/Unshifty/PreferencesSheet.swift` adds a reusable settings slider row for compact native grouped forms.
-- `Sources/Unshifty/UnshiftyApp.swift` injects `Appearance`, `PlaybackEngine`, and `AnchorSettings` into the Settings scene.
-- `DESIGN.md` records the native macOS Settings scene with top toolbar tabs as the settings-navigation standard.
-- `Sources/Unshifty/AnchorContextMenu.swift`, `Sources/Unshifty/ContentView.swift`, and `Sources/Unshifty/EdgeChromeOverlay.swift` now own context-specific right-click actions.
-- `Sources/Unshifty/RightClickActionView.swift` adds right-click-only AppKit event-monitor and popover bridges.
-- `Sources/Unshifty/ScriptBodyTextEditor.swift` adds the selection-aware AppKit script body editor.
-- `Sources/Unshifty/PlaybackEngine.swift` adds checkpoint, loop range, progress-to-offset, and clamped readable offset helpers.
-- `Sources/Unshifty/ScriptLibrary.swift` can create uniquely titled scripts from supplied pasted/imported body text.
-- Playback, script-library, and theme tests cover the new checkpoint/loop/progress/title/color-menu behavior.
+- `Sources/Unshifty/TeleprompterScriptFormatter.swift` adds YAML/code-fence pre-passes, a YAML validator, and detector helpers for bare timestamps, agent banners, commit lines, file paths, diff stats, shell commands, and UI chrome; expands the metadata-key list.
+- `Sources/Unshifty/ScriptEditorView.swift` introduces `CleanupPreview` and `CleanupPreviewSheet`, replaces the in-place clean with a sheet presenter, adds the `Clean with ChatGPT` button + inline hint, and wires the `onSendToChatGPT` callback.
+- `Sources/Unshifty/ScriptBodyTextEditor.swift` adds the `onSendToChatGPT` parameter and surfaces `Clean with ChatGPT` in the right-click AI submenu.
+- `Tests/UnshiftyTests/TeleprompterScriptFormatterTests.swift` adds 9 tests covering each new pattern plus a full agent-transcript fixture.
 
 ## Validation
-- `swift test` passed with 131/131 tests green on `main`.
-- `git diff --check` passed.
-- `./scripts/build-app.sh --local` completed and installed `/Users/gaston/Applications/Unshifty.app`.
-- `/Users/gaston/Projects/_tools/bin/app-build-identity-check --app /Users/gaston/Applications/Unshifty.app --expect-bundle-id com.gaston.unshifty --expect-name Unshifty` passed and reported build stamp `main @ 99da19a (2026-05-19 12:42)`.
-- `open -n /Users/gaston/Applications/Unshifty.app` launched the installed app.
-- System Events accessibility inspection confirmed the Settings window title is `Appearance`, size is `560x728`, and toolbar buttons are `Appearance`, `Reading`, `Anchor`, `Controls`, and `Remote`.
-- Computer Use right-clicked the reader and confirmed the context menu contains `Play from here`, `Restart`, `Set checkpoint`, `Adjust speed`, `Customize look`, and `Open script editor`, including nested theme-derived text/background color menus.
+- `swift test` passed: 140/140 tests green.
+- `./scripts/build-app.sh --local` passed and installed `/Users/gaston/Applications/Unshifty.app`.
+- `/Users/gaston/Projects/_tools/bin/app-build-identity-check --app /Users/gaston/Applications/Unshifty.app --expect-bundle-id com.gaston.unshifty --expect-name Unshifty` passed and reported `main @ 4d9cb64-dirty (2026-05-20 10:30)`.
+- Manual smoke launched the installed app and reproduced the in-place cleanup behavior.
 
 ## Known issues / blockers
-- LemonSqueezy store approval remains an external launch blocker from the prior session: store `375001` was still `activation_status: in_review`, `test_mode: true`, and `live_mode_enabled: false` at the last check on 2026-05-18 20:14 AEST.
+- LemonSqueezy store still in review (external blocker).
+- 2026-05-20 smoke failure after commit `4d9cb64`: in installed `/Users/gaston/Applications/Unshifty.app`, clicking `Clean-up the script` still rewrites the editor text in place (observed text changed directly to cleaned output) instead of presenting `CleanupPreviewSheet` with Apply/Cancel. Stop condition hit; no further commits made in this session.
