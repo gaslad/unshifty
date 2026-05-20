@@ -494,7 +494,8 @@ struct ScriptEditorView: View {
     }
 
     private func applyCleanup(_ preview: CleanupPreview) {
-        library.updateScript(id: preview.scriptID, markdown: preview.cleaned)
+        guard let scriptID = preview.scriptID else { return }
+        library.updateScript(id: scriptID, markdown: preview.cleaned)
         cleanupPreview = nil
     }
 
@@ -608,7 +609,7 @@ struct ScriptEditorView: View {
 
 struct CleanupPreview: Identifiable {
     let id = UUID()
-    let scriptID: UUID
+    let scriptID: UUID?
     let original: String
     let cleaned: String
 }

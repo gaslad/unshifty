@@ -18,6 +18,7 @@ struct TeleprompterViewport: View {
     @State private var inlineEditorInitialScrollOffset: CGFloat = 0
     @State private var inlineEditorInitialCaretPoint: CGPoint?
     @State private var inlineEditEntryPlaybackOffset: CGFloat = 0
+    @State private var inlineCleanupPreview: CleanupPreview?
     @State private var anchorMoveStartCenter: CGPoint?
     /// Actual rendered height of the script content, measured via `GeometryReader`.
     /// Estimates from `estimatedLineHeight` ignore text wrapping, so long
@@ -139,6 +140,13 @@ struct TeleprompterViewport: View {
         .onExitCommand {
             guard isInlineEditing else { return }
             endInlineEditing(syncVisibleRegion: true)
+        }
+        .sheet(item: $inlineCleanupPreview) { preview in
+            CleanupPreviewSheet(
+                preview: preview,
+                onApply: { applyInlineCleanup(preview) },
+                onCancel: { inlineCleanupPreview = nil }
+            )
         }
     }
 
@@ -474,15 +482,30 @@ struct TeleprompterViewport: View {
         guard !isInlineCleaning else { return }
 
         let cleaned = TeleprompterScriptFormatter.cleanForReading(library.script)
-        if cleaned != library.script {
-            if let selectedScriptID = library.selectedScriptID {
-                library.updateScript(id: selectedScriptID, markdown: cleaned)
-            } else {
-                library.script = cleaned
-            }
-            inlineEditorScrollOffset = 0
+        guard cleaned != library.script else {
+            runInlineCleaningFeedback()
+            return
         }
 
+        inlineCleanupPreview = CleanupPreview(
+            scriptID: library.selectedScriptID,
+            original: library.script,
+            cleaned: cleaned
+        )
+    }
+
+    private func applyInlineCleanup(_ preview: CleanupPreview) {
+        if let selectedScriptID = preview.scriptID {
+            library.updateScript(id: selectedScriptID, markdown: preview.cleaned)
+        } else {
+            library.script = preview.cleaned
+        }
+        inlineCleanupPreview = nil
+        inlineEditorScrollOffset = 0
+        runInlineCleaningFeedback()
+    }
+
+    private func runInlineCleaningFeedback() {
         isInlineCleaning = true
         registerPointerActivity()
 
