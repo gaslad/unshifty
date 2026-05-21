@@ -187,7 +187,7 @@ the signed path was not validated.
 
 **Activation API:** `POST https://api.lemonsqueezy.com/v1/licenses/activate` — no auth header; `license_key` + `instance_name` in JSON body. Response: `{ "activated": true/false, ... }`.
 
-**LemonSqueezy product:** store ID `375001` at `unshifty.lemonsqueezy.com`, product ID `1053707`. Checkout URL: `https://unshifty.lemonsqueezy.com/checkout/buy/e4294980-74f7-45a4-aad8-8299ecbdeffb`. License key generation must be **ON** in the product settings or buyers won't receive a key.
+**LemonSqueezy product:** store ID `375001` at `unshifty.lemonsqueezy.com`, live product ID `1074691`. Checkout URL: `https://unshifty.lemonsqueezy.com/checkout/buy/71a4afdc-212f-492b-9562-59dfb93c05e0`. License key generation must be **ON** in the product settings or buyers won't receive a key.
 
 **Testing the gate locally:**
 

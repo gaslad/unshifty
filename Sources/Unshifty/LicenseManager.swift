@@ -8,7 +8,7 @@ final class LicenseManager: ObservableObject {
     @Published var activationError: String?
 
     static let checkoutURL = URL(
-        string: "https://unshifty.lemonsqueezy.com/checkout/buy/e4294980-74f7-45a4-aad8-8299ecbdeffb"
+        string: "https://unshifty.lemonsqueezy.com/checkout/buy/71a4afdc-212f-492b-9562-59dfb93c05e0"
     )!
 
     typealias RequestPerformer = @Sendable (URLRequest) async throws -> (Data, URLResponse)
