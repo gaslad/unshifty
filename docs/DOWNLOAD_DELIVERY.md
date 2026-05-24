@@ -42,6 +42,13 @@ the body looks like a browser challenge page instead of the expected file.
   proving the DMG is missing.
 - If the raw GitHub URL returns `status_code=200` with binary-like output and
   no challenge markers, that is the current trusted shell-side download path.
+- If the raw GitHub URL returns `404: Not Found`, first verify that
+  `gaslad/unshifty-downloads` is public. A private downloads repo makes the
+  public raw URL return 404 even when authenticated GitHub can see
+  `Unshifty.dmg`. After restoring public visibility, the `/main/Unshifty.dmg`
+  raw edge can keep a cached 404 for a few minutes; the equivalent
+  `https://raw.githubusercontent.com/gaslad/unshifty-downloads/refs/heads/main/Unshifty.dmg`
+  path is a useful immediate probe.
 - Browser-visible proof still matters. This helper explains shell/browser
   mismatches; it does not replace a real browser check when the human-facing
   outcome matters.

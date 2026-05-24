@@ -7,7 +7,9 @@
 **Best-fit agent:** Any
 
 ## Why
-The Clean-up preview flow is now implemented across both the Scripts editor and inline Anchor editor, rebuilt into `/Users/gaston/Applications/Unshifty.app`, and smoke-verified in the installed app.
+The live DMG download URL was restored by making `gaslad/unshifty-downloads`
+public again. The current raw GitHub URL used by the site returns binary DMG
+bytes, and no follow-up implementation task is needed in this repo.
 
 ## How to start
 - Read `AGENTS.md`, `STATUS.md`, and this file, then run `git status --short`.
