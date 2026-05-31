@@ -1,19 +1,18 @@
 # Next — Unshifty
 
-**No implementation task is queued.**
+**Wait for a fresh implementation brief or human QA finding.**
 
 **Intelligence:** Low
 **Effort:** Low
-**Best-fit agent:** Any
+**Best-fit agent:** Any — no repo implementation task is currently queued.
 
 ## Why
-The live DMG download URL was restored by making `gaslad/unshifty-downloads`
-public again. The current raw GitHub URL used by the site returns binary DMG
-bytes, and no follow-up implementation task is needed in this repo.
+The immediate local blocker was the expired trial gate. The local UserDefaults state has been reset to a fresh trial, the installed app was relaunched once, and there is no known follow-up implementation task in this repo.
 
 ## How to start
-- Read `AGENTS.md`, `STATUS.md`, and this file, then run `git status --short`.
-- Wait for a fresh brief or human QA findings before starting another implementation task.
+- Read `AGENTS.md`, `STATUS.md`, and this file.
+- Run `git status --short`; if dirty, invoke `repo-clean-workflow` before editing.
+- If the next brief involves licensing, start with `docs/LICENSE_GATE.md` and `/Users/gaston/Projects/_tools/bin/app-license-state`.
 
 ## Done when
 - A fresh task is selected, or human QA findings are recorded in `STATUS.md`.

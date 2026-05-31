@@ -148,3 +148,5 @@
 2026-05-20T10:51 | codex | unshifty-app | committed cleanup UX at 4d9cb64, rebuilt /Users/gaston/Applications/Unshifty.app, identity check passed with dirty stamp, and smoke found Clean-up still rewrites in place instead of opening preview sheet
 2026-05-20T11:00 | codex | unshifty-app | fixed inline Clean-up to use preview sheet, added undo support for cleanup apply, verified swift test 140/140, rebuilt /Users/gaston/Applications/Unshifty.app at a879d0f, and smoke-verified preview/Cancel/Apply/undo/ChatGPT flow
 2026-05-24T18:31 | codex | unshifty-app | restored live DMG download by making gaslad/unshifty-downloads public again; verified raw GitHub DMG URL returns binary bytes and documented the private-repo 404 failure mode
+2026-05-25T22:31 | codex | unshifty-app | wired live Lemon Squeezy checkout, verified 140 tests, rebuilt app, and queued branch promotion
+2026-05-25T22:33 | codex | unshifty-app | reset local Unshifty trial defaults and relaunched the installed app
